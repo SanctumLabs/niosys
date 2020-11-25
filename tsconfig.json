@@ -12,8 +12,6 @@
         "paths": {
             "@app": ["app.ts"],
             "@config": ["config.ts"],
-            "@database/*": ["database/*"],
-            "@repository/*": ["database/repository/*"],
             "@core/*": ["core/*"],
             "@jwt": ["core/jwt/JWT.ts"],
             "@logger": ["core/logger.ts"],
