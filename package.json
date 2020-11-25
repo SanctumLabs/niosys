@@ -1,0 +1,17 @@
+{
+  "name": "notification-system",
+  "private": true,
+  "description": "Notification System",
+  "main": "server.js",
+  "version": "1.0.0",
+  "scripts": {
+
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "pre-push": "npm test",
+      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
+    }
+  }
+}
