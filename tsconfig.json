@@ -13,7 +13,7 @@
             "@app": ["app.ts"],
             "@config": ["config.ts"],
             "@core/*": ["core/*"],
-            "@jwt": ["core/jwt/JWT.ts"],
+            "@sdk": ["sdk/index.ts"],
             "@logger": ["core/logger.ts"],
             "@routes": ["routes/index.ts"],
             "@security/*": ["security/*"],
