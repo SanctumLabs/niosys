@@ -3,3 +3,4 @@ coverage/
 keys/
 node_modules/
 *.md
+webpack.config.js

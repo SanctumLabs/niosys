@@ -2,7 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import logger from '@logger';
 import bodyParser from 'body-parser';
 import helmet from 'helmet';
-import { corsUrl, environment } from '@config';
+// import { corsUrl, environment } from '@config';
 import routes from '@routes';
 
 process.on('uncaughtException', (e) => {
@@ -67,3 +67,5 @@ app.use('/api/notification-service/', routes);
 //     ApiError.handle(new InternalError(), res);
 //   }
 // });
+
+export default app;

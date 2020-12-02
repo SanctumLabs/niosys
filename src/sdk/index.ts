@@ -5,3 +5,5 @@ admin.initializeApp({
   credential: admin.credential.applicationDefault(),
   databaseURL: `https://${dbname}.firebaseio.com`,
 });
+
+export default admin;

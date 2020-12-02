@@ -5,3 +5,4 @@ build/
 .eslintrc.js
 .pretterrc.js
 server/
+webpack.config.js
