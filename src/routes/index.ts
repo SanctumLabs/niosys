@@ -32,7 +32,7 @@ router.post('/v1/', validator(schema), async (request: Request, response: Respon
     response.status(200).send({ message: 'Notification sent sucessfully' });
   } catch (error) {
     logger.error(`Failed to send notification to ${request.body.device_tokens}. Err: ${error}`);
-    response.status(400).send('Failed to send notification');
+    response.status(400).send({ message: 'Failed to send notification' });
   }
 });
 
