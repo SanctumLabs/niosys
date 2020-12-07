@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-headless-svc
+  namespace: comms
+  labels: &NotificationLabels
+    app: notification-system
+    stack: backend
+    tier: comms
+    role: notifications
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector: *NotificationLabels
+  ports:
+    - name: http
+      port: 4000
+      protocol: TCP
+      targetPort: http
