@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { Response } from 'express';
 
 // Helper code for the API consumer to understand the error and handle it accordingly

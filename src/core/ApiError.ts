@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { Response } from 'express';
 import { environment } from '@config';
 import {

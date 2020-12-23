@@ -12,7 +12,9 @@
     "clean": "rm -rf build",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test": "jest --runInBand --verbose",
+    "test": "jest --runInBand",
+    "lint": "eslint 'src/*/**/*.{js,ts,tsx}'",
+    "lint:fix": "eslint 'src/*/**/*.{js,ts,tsx}' --fix",
     "watch:build": "webpack --watch",
     "watch:server": "nodemon"
   },
@@ -57,6 +59,7 @@
     "npm-run-all": "^4.1.5",
     "pm2": "^4.5.0",
     "prettier": "^2.2.0",
+    "ts-jest": "^26.4.4",
     "ts-loader": "^8.0.11",
     "ts-node": "^9.0.0",
     "typescript": "^4.1.2",

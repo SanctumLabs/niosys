@@ -1,5 +1,4 @@
 module.exports = {
-  runner: 'tsc',
   testEnvironment: 'node',
   displayName: {
     name: 'NotificationSystem',
