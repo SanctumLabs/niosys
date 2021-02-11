@@ -42,17 +42,11 @@ spec:
                   name: notification-conf
                   key: env
 
-            - name: DB_NAME
+            - name: PROJECT_ID
               valueFrom:
                 secretKeyRef:
                   name: notification-crypt
-                  key: dbname
-
-            - name: SERVER_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: notification-crypt
-                  key: serverkey
+                  key: projectId
 
           ports:
             - name: http
