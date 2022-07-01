@@ -1,71 +1,49 @@
-import express, { Request, Response, NextFunction } from 'express';
+import 'reflect-metadata';
+import { Request, Response, NextFunction } from 'express';
+import loggerMiddleware from '@middleware/logger';
+import responsesMiddleware from '@middleware/responses';
+import notFoundMiddleware from '@middleware/notfound';
+import errorMiddleware from '@middleware/error';
+import headerMiddleware from '@middleware/headers';
+import corsMiddleware from '@middleware/cors';
+import config from '@config';
+import { urlEncoder, jsonParser } from '@middleware/body';
+import server from '@server';
+// import DatabaseClient from '@dbClient';
 import logger from '@logger';
-import bodyParser from 'body-parser';
-import helmet from 'helmet';
-// import { corsUrl, environment } from '@config';
-import routes from '@routes';
+import routes from 'api/routes';
 
-process.on('uncaughtException', (e) => {
-  logger.error(`UncaughtException ${e}`);
-});
+server.setConfig((app) => {
+  app.use(headerMiddleware);
+  app.use(jsonParser);
+  app.use(urlEncoder);
+  app.use(corsMiddleware);
+  app.use(loggerMiddleware);
+  app.use(responsesMiddleware);
+  app.use(notFoundMiddleware);
+  app.use(errorMiddleware);
 
-const app = express();
+  app.disable('x-powered-by');
 
-app.use(helmet());
-
-app.disable('x-powered-by');
-app.use(bodyParser.json({ limit: '10mb' }));
-app.use(bodyParser.urlencoded({ limit: '10mb', extended: true, parameterLimit: 50000 }));
-
-// log all incoming requests
-app.use(async (request: Request, response: Response, next: NextFunction) => {
-  const start = Date.now();
-
-  // this will pause the control flow until the endpoint handler is resolved
-  await next();
-  const responseTime = Date.now() - start;
-  logger.info(
-    `Method: ${request.method}, StatusCode: ${response.statusCode}, URL: ${request.url}, - ResponseTime: ${responseTime} ms`,
-  );
-});
-
-// apply default header responses
-app.use(async (request: Request, response: Response, next: NextFunction) => {
-  response.set({
-    'Content-Type': 'application/json',
-    'X-Frame-Options': 'DENY',
-    'X-Content-Type-Options': 'nosniff',
-    'X-XSS-Protection': '1; mode=block',
+  app.use('/health', (request: Request, response: Response) => {
+    return response.json({ status: 'I am OK! :)' }).status(200);
   });
-  await next();
+  
+  app.use('/api/notification-service/', routes);
 });
 
-// health endpoint
-app.get('/health', async (request: Request, response: Response) => {
-  return response
-    .json({
-      status: 'I am OK! :)',
-    })
-    .status(200);
-});
+// db.connect()
+//   .catch((e) => {
+//     logger.error(`Failed DB connection ${e}`);
+//     throw e 
+//   })
+//   .finally( async () => {
+//     await db.disconnect()
+//   });
 
-// use routes
-app.use('/api/notification-service/', routes);
-
-// catch 404 and forward to error handler
-// app.use((req, res, next) => next(new NotFoundError()));
-
-// // Middleware Error Handler
-// app.use((err: Error, req: Request, res: Response) => {
-//   if (err instanceof ApiError) {
-//     ApiError.handle(err, res);
-//   } else {
-//     if (environment === 'development') {
-//       logger.error(`Failure Registered Name: ${err.name}, message: ${err.message}`);
-//       return res.status(500).send(err.message);
-//     }
-//     ApiError.handle(new InternalError(), res);
-//   }
-// });
-
-export default app;
+server
+  .build()
+  .listen(config.env.port)
+  .on('listening', () => {
+    logger.info(`Application started on ${config.env.port}`)
+  });

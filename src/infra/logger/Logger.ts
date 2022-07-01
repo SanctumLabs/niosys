@@ -1,9 +1,9 @@
 import { createLogger, transports, format } from 'winston';
-import { environment } from '@config';
+import config from '@config';
 
-const logLevel = environment === 'development' ? 'debug' : 'warn';
+const logLevel = config.env.environment === 'development' ? 'debug' : 'warn';
 
-export default createLogger({
+const logger = createLogger({
   transports: [
     new transports.Console({
       level: logLevel,
@@ -13,3 +13,5 @@ export default createLogger({
   ],
   exitOnError: false, // do not exit on handled exceptions
 });
+
+export default logger;

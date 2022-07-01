@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "experimentalDecorators": true,
         "module": "commonjs",
         "allowJs": true,
         "esModuleInterop": true,
@@ -11,17 +12,23 @@
         "baseUrl": "src",
         "paths": {
             "@app": ["app.ts"],
-            "@config": ["config.ts"],
+            "@infra/*": ["infra/*"],
+            "@di/*": ["infra/di/*"],
+            "@middleware/*": ["infra/middleware/*"],
+            "@server": ["infra/server/index.ts"],
+            "@logger": ["infra/logger/index.ts"],
+            "@config": ["config/index.ts"],
             "@core/*": ["core/*"],
-            "@sdk": ["sdk/index.ts"],
-            "@logger": ["core/logger.ts"],
-            "@routes": ["routes/index.ts"],
-            "@security/*": ["security/*"],
-            "@authentication/*": ["security/authentication/*"],
-            "@authorization/*": ["security/authorization/*"],
-            "@authUtils": ["security/authUtils/index.ts"],
+            "@domain/*": ["core/domain/*"],
+            "@entities/*": ["core/entities/*"],
+            "@api": ["api/"],
+            "@restapi": ["api/rest/index.ts"],
+            "@services": ["services/index.ts"],
+            "@emailSvc": ["services/email/index.ts"],
+            "@smsSvc": ["services/sms/index.ts"],
+            "@pushSvc": ["services/push/index.ts"],
+            "@database/*": ["database/*"],
             "@utils/*": ["utils/*"],
-            "app-request": ["types/app-request.d.ts"]
         }
     },
     "include": [
