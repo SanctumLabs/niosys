@@ -26,7 +26,7 @@
             "@services": ["services/index.ts"],
             "@emailSvc": ["services/email/index.ts"],
             "@smsSvc": ["services/sms/index.ts"],
-            "@pushSvc": ["services/push/index.ts"],
+            "@notificationSvc": ["services/notification/index.ts"],
             "@database/*": ["database/*"],
             "@utils/*": ["utils/*"],
         }

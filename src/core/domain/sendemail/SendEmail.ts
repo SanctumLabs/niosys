@@ -1,13 +1,13 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import User, { UserName, UserPassword, UserRoleCode, UserEmail } from '@modules/users/domain/models';
-import { SendEmailRequest, SendEmailResponse } from './SendEmail.types';
 import Name from '@domain/Name';
 import UniqueEntityId from '@entities/UniqueEntityId';
-import { RegistrationErrors } from './RegistrationErrors';
 import Result from '@core/tools/monad/Result';
-import EmailService from 'services/email';
 import { left } from '@core/tools/monad/Left';
+import { RegistrationErrors } from './RegistrationErrors';
+import { SendEmailRequest, SendEmailResponse } from './SendEmail.types';
+import EmailService from './EmailSvc';
 import UseCase from '../usecase/UseCase';
 
 @injectable()

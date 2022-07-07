@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import validator from '@utils/validators';
-import notificationSdk from 'services/push';
+import notificationSdk from 'services/notification';
 import logger from '@core/logger';
 import schema from './schema';
 

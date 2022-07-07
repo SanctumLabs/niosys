@@ -34,7 +34,7 @@ module.exports = {
       '@services': path.resolve('src/services/index.ts'),
       '@emailSvc': path.resolve('src/services/email/index.ts'),
       '@smsSvc': path.resolve('src/services/sms/index.ts'),
-      '@pushSvc': path.resolve('src/services/push/index.ts'),
+      '@notificationSvc': path.resolve('src/services/notification/index.ts'),
       '@utils': path.resolve('src/utils/'),
     },
   },

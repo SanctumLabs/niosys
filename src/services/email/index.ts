@@ -1,3 +1,3 @@
-import EmailSvc from './EmailSvc';
+import EmailSvc from './EmailSvcImpl';
 
 export default EmailSvc;

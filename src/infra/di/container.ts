@@ -1,12 +1,15 @@
 import { makeLoggerMiddleware } from 'inversify-logger-middleware';
 import { Container } from 'inversify';
 import config from '@config';
-import SendEmail from '@core/domain/sendemail';
-import EmailSvc from '@emailSvc';
-import SendSms from '@core/domain/sendsms';
-import SmsSvc from '@smsSvc';
-import SendPushNotification from '@core/domain/sendnotification';
-import PushNotificationSvc from '@pushSvc';
+import SendEmail from '@domain/sendemail';
+import EmailSvc from '@domain/sendemail/EmailSvc';
+import EmailService from '@emailSvc';
+import SendSms from '@domain/sendsms';
+import SmsService from '@domain/sendsms/SmsSvc';
+import SmsServiceImpl from '@smsSvc';
+import SendNotification from '@domain/sendnotification';
+import NotificationSvc from '@domain/sendnotification/NotificationSvc';
+import NotificationServiceImpl from '@notificationSvc';
 import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
@@ -20,10 +23,10 @@ if (config.env.environment === 'development') {
 }
 
 container.bind<SendEmail>(modules.SendEmail).to(SendEmail);
-container.bind<EmailSvc>(modules.EmailSvc).to(EmailSvc);
+container.bind<EmailSvc>(modules.EmailSvc).to(EmailService);
 container.bind<SendSms>(modules.SendSms).to(SendSms);
-container.bind<SmsSvc>(modules.SmsSvc).to(SmsSvc);
-container.bind<SendPushNotification>(modules.SendPushNotification).to(SendPushNotification);
-container.bind<PushNotificationSvc>(modules.PushNotificationSvc).to(PushNotificationSvc);
+container.bind<SmsService>(modules.SmsSvc).to(SmsServiceImpl);
+container.bind<SendNotification>(modules.SendPushNotification).to(SendNotification);
+container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceImpl);
 
 export default container;
