@@ -3,12 +3,24 @@ import { Either } from "@utils/monad/Either";
 import Result from "@utils/monad/Result";
 import { SendEmailErrors } from "./SendEmailErrors";
 
-export interface SendEmailRequest {
+type EmailParticipant = {
+    email: string;
+    name?: string
+}
+
+type EmailAttachment = {
+    filename: string;
+    content: string;
+}
+
+export type SendEmailRequest = {
+    from: EmailParticipant;
+    to: EmailParticipant;
+    cc?: EmailParticipant | null | undefined;
+    bcc?: EmailParticipant | null | undefined;
     subject: string;
-    from: string;
-    to: string;
     message: string;
-    attachments?: string[];
+    attachments?: EmailAttachment[] | null | undefined;
 }
 
 export type SendEmailResponse = Either<

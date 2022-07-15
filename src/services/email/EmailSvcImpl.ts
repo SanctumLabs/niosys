@@ -1,9 +1,10 @@
 import { inject, injectable } from 'inversify'
 import EmailSvc from "@domain/sendemail/EmailSvc";
+import { SendEmailRequest } from '@core/domain/sendemail/SendEmail.types';
 
 @injectable()
 export default class EmailService implements EmailSvc {
-    sendEmail(toEmail: string, fromEmail: string, subject: string, message: string): Promise<void> {
+    sendEmail(request: SendEmailRequest): Promise<void> {
         throw new Error("Method not implemented.");
     }
 }

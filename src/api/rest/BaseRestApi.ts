@@ -1,7 +1,8 @@
 import * as express from 'express'
+import { JsonContent, HttpResponseMessage, BaseHttpController } from "inversify-express-utils";
 import logger from '@logger';
 
-export default abstract class BaseRestApi {
+export default abstract class BaseRestApi extends BaseHttpController {
   // or even private
   protected req: express.Request;
   protected res: express.Response;
@@ -10,16 +11,12 @@ export default abstract class BaseRestApi {
     return res.status(code).json({ message })
   }
 
-  public ok<T> (res: express.Response, dto?: T) {
-    if (!!dto) {
-      return res.status(200).json(dto);
+  public success<T> (res: express.Response, dto?: T) {
+    if (dto) {
+      return this.ok(dto);
     } else {
-      return res.sendStatus(200);
+      return this.ok();
     }
-  }
-
-  public created (res: express.Response) {
-    return res.sendStatus(201);
   }
 
   public clientError (message?: string) {
@@ -38,12 +35,11 @@ export default abstract class BaseRestApi {
     return BaseRestApi.jsonResponse(this.res, 403, message ? message : 'Forbidden');
   }
 
-  public notFound (message?: string) {
-    return BaseRestApi.jsonResponse(this.res, 404, message ? message : 'Not found');
-  }
-
-  public conflict (message?: string) {
-    return BaseRestApi.jsonResponse(this.res, 409, message ? message : 'Conflict');
+  public conflict_ (message?: string): HttpResponseMessage {
+    const response = new HttpResponseMessage(409)
+    const content = new JsonContent({ message })
+    response.content = content
+    return response
   }
 
   public tooMany (message?: string) {
