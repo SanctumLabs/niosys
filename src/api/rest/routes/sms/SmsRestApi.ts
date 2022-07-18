@@ -3,9 +3,16 @@ import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/sendemail';
-import BaseRestApi from '../BaseRestApi';
+import config from '@config';
+import BaseRestApi from '../../BaseRestApi';
 
-@controller('/api/v1/notifications/sms')
+const {
+  app: {
+    basePath
+  }
+} = config;
+
+@controller(`${basePath}/sms`)
 export default class SmsRestApi extends BaseRestApi {
   private sendEmail: SendEmail;
     

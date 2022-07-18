@@ -1,4 +1,4 @@
-import bodyParser from 'body-parser';
+import * as bodyParser from 'body-parser';
 
 export const jsonParser = bodyParser.json({ limit: '10mb' });
 

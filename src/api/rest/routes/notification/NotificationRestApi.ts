@@ -3,9 +3,16 @@ import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendNotification from '@core/domain/sendnotification';
-import BaseRestApi from '../BaseRestApi';
+import config from '@config';
+import BaseRestApi from '../../BaseRestApi';
 
-@controller('/api/v1/notifications/push')
+const {
+  app: {
+    basePath
+  }
+} = config;
+
+@controller(`${basePath}/notifications`)
 export default class NotificationRestApi extends BaseRestApi {
   private sendNotification: SendNotification;
     

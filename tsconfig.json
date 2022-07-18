@@ -9,7 +9,7 @@
         "moduleResolution": "node",
         "sourceMap": true,
         "outDir": "build",
-        "baseUrl": "src",
+        "baseUrl": "./src",
         "paths": {
             "@app": ["app.ts"],
             "@infra/*": ["infra/*"],
@@ -22,7 +22,7 @@
             "@domain/*": ["core/domain/*"],
             "@entities/*": ["core/entities/*"],
             "@api": ["api/"],
-            "@restapi": ["api/rest/index.ts"],
+            "@restapi/*": ["api/rest/routes/*"],
             "@services": ["services/index.ts"],
             "@emailSvc": ["services/email/index.ts"],
             "@smsSvc": ["services/sms/index.ts"],
@@ -34,5 +34,5 @@
     "include": [
         "src/**/*"
     ],
-    "exclude": ["node_modules", "build", "dist",".vscode"]
+    "exclude": ["node_modules/**/*", "build", "dist",".vscode"]
 }

@@ -12,8 +12,8 @@ import NotificationSvc from '@domain/sendnotification/NotificationSvc';
 import NotificationServiceImpl from '@notificationSvc';
 import modules from './modules';
 import '@restapi/email';
-import '@restapi/sms';
-import '@restapi/push';
+// import '@restapi/sms';
+// import '@restapi/notification';
 
 const container = new Container();
 

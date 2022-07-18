@@ -12,9 +12,9 @@ type EmailAttachmentDto = {
 
 export type EmailRequestDto = {
     from: EmailParticipantDto;
-    to: EmailParticipantDto;
-    cc?: EmailParticipantDto;
-    bcc?: EmailParticipantDto;
+    to: EmailParticipantDto[];
+    cc?: EmailParticipantDto[];
+    bcc?: EmailParticipantDto[];
     subject: string;
     message: string;
     attachments?: EmailAttachmentDto[];
@@ -32,9 +32,9 @@ export type EmailRequestDto = {
 
   export const emailRequestSchema = Joi.object().keys({
     from: emailParticipantSchema,
-    to: emailParticipantSchema,
-    cc: emailParticipantSchema.optional(),
-    bcc: emailParticipantSchema.optional(),
+    to: Joi.array().min(1).items(emailParticipantSchema),
+    cc: Joi.array().optional().min(1).items(emailParticipantSchema),
+    bcc: Joi.array().optional().min(1).items(emailParticipantSchema),
     subject: Joi.string().required(),
     message: Joi.string().required(),
     attachments: Joi.array().optional().min(1).items(emailAttachmentSchema)

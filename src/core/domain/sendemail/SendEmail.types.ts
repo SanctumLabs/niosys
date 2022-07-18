@@ -15,9 +15,9 @@ type EmailAttachment = {
 
 export type SendEmailRequest = {
     from: EmailParticipant;
-    to: EmailParticipant;
-    cc?: EmailParticipant | null | undefined;
-    bcc?: EmailParticipant | null | undefined;
+    to: EmailParticipant[];
+    cc?: EmailParticipant[] | null | undefined;
+    bcc?: EmailParticipant[] | null | undefined;
     subject: string;
     message: string;
     attachments?: EmailAttachment[] | null | undefined;

@@ -22,7 +22,7 @@ export default class EmailParticipant extends ValueObject<EmailParticipantProps>
         return this.props.name;
     }
     
-    public static create ({email, name}: { email: string, name?: string}): Result<EmailParticipant> {
+    public static create ({ email, name }: { email: string, name?: string}): Result<EmailParticipant> {
         const userEmailOrError = UserEmail.create(email)
         
         if (userEmailOrError.isFailure) {

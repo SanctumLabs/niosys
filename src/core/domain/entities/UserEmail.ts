@@ -26,7 +26,7 @@ export default class UserEmail extends ValueObject<UserEmailProps> {
 
   public static create (email: string): Result<UserEmail> {
     if (!this.isValidEmail(email)) {
-      return Result.fail<UserEmail>('Email address not valid');
+      return Result.fail<UserEmail>(`Email ${email} not valid`);
     } else {
       return Result.ok<UserEmail>(
         new UserEmail({ value: this.format(email) })

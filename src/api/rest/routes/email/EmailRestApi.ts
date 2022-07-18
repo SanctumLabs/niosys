@@ -1,13 +1,13 @@
-import { Response } from 'express';
+import { Response, Request } from 'express';
 import { inject } from 'inversify';
-import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
+import { controller, httpPost, request, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/sendemail';
 import config from '@config';
 import logger from '@logger';
-import BaseRestApi from '../BaseRestApi';
+import BaseRestApi from '../../BaseRestApi';
 import { EmailRequestDto, emailRequestSchema } from './Email.dto';
-import { schemaValidator } from '../../utils/validator';
+import { schemaValidator } from '../../../utils/validator';
 
 const {
   app: {
@@ -31,7 +31,7 @@ export default class EmailRestApi extends BaseRestApi {
     } catch (error) {
       this.badRequest(error.message);
     }
-
+    
     const { from, to, cc, bcc, subject, message, attachments } = payload;
 
     try {

@@ -25,7 +25,7 @@ module.exports = {
       '@logger': path.resolve('src/infra/logger/index.ts'),
       '@config': path.resolve('src/config/index.ts'),
       '@api': path.resolve('src/api/'),
-      '@restapi': path.resolve('src/api/rest/index.ts'),
+      '@restapi': path.resolve('src/api/rest/routes/'),
       '@core': path.resolve('src/core/'),
       '@domain': path.resolve('src/core/domain/'),
       '@entities': path.resolve('src/core/entities/'),

@@ -47,6 +47,7 @@ module.exports = {
     '^.+\\.ts$': 'ts-jest',
   },
   moduleNameMapper: {
+    '^@restapi': '<rootDir>/src/api/rest/routes/index.ts',
     '^@app': '<rootDir>/src/app.ts',
     '^@config': '<rootDir>/src/config.ts',
     '^@database': '<rootDir>/src/database',
@@ -61,6 +62,5 @@ module.exports = {
     '^@authorization/(.*)$': '<rootDir>/src/security/authorization/$1',
     '^@authUtils': '<rootDir>/src/security/authUtils/index.ts',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
-    'app-request': '<rootDir>/src/types/app-request.d.ts',
   },
 };

@@ -1,7 +1,6 @@
 import Joi from '@hapi/joi';
 import { Request, Response, NextFunction } from 'express';
 import logger from '@logger';
-import { BadRequestError } from '@core/ApiError';
 
 export default (schema: Joi.ObjectSchema) => (
   req: Request,
@@ -17,7 +16,7 @@ export default (schema: Joi.ObjectSchema) => (
     const message = details.map((i) => i.message.replace(/['"]+/g, '')).join(',');
     logger.error(`ValidationError: ${message}`);
 
-    throw new BadRequestError(message);
+    throw new Error(message);
   } catch (error) {
     logger.error(`ValidationError: ${error}`);
     next(error);

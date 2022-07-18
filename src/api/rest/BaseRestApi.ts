@@ -3,7 +3,6 @@ import { JsonContent, HttpResponseMessage, BaseHttpController } from "inversify-
 import logger from '@logger';
 
 export default abstract class BaseRestApi extends BaseHttpController {
-  // or even private
   protected req: express.Request;
   protected res: express.Response;
 
@@ -46,10 +45,8 @@ export default abstract class BaseRestApi extends BaseHttpController {
     return BaseRestApi.jsonResponse(this.res, 429, message ? message : 'Too many requests');
   }
 
-  public fail (error: Error | string) {
+  public fail (error: Error) {
     logger.error(error);
-    return this.res.status(500).json({
-      message: error.toString()
-    })
+    this.internalServerError(error)
   }
 }
