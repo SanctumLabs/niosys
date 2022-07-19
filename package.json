@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "scripts": {
     "prestart:dev": "npm run build",
-    "start:dev": "NODE_ENV=development npm run watch:server",
+    "start:dev": "NODE_ENV=development npm-run-all --parallel watch:build watch:server",
     "serve": "node -r dotenv/config --inspect=5858 build/server.js",
     "build": "webpack",
     "prebuild": "npm run clean",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@hapi/joi": "^17.1.1",
+    "axios": "^0.27.2",
     "body-parser": "^1.20.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
@@ -87,6 +88,6 @@
     "@smsSvc": "build/services/sms/index.ts",
     "@notificationSvc": "build/services/notification/index.ts",
     "@database/*": "build/database",
-    "@utils/*": "build/utils" 
+    "@utils/*": "build/utils"
   }
 }

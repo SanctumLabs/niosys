@@ -10,6 +10,7 @@ import SmsServiceImpl from '@smsSvc';
 import SendNotification from '@domain/sendnotification';
 import NotificationSvc from '@domain/sendnotification/NotificationSvc';
 import NotificationServiceImpl from '@notificationSvc';
+import RestClient from '@restClient';
 import modules from './modules';
 import '@restapi/email';
 // import '@restapi/sms';
@@ -28,5 +29,6 @@ container.bind<SendSms>(modules.SendSms).to(SendSms);
 container.bind<SmsService>(modules.SmsSvc).to(SmsServiceImpl);
 container.bind<SendNotification>(modules.SendPushNotification).to(SendNotification);
 container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceImpl);
+container.bind<RestClient>(modules.RestClient).to(RestClient);
 
 export default container;

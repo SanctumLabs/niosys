@@ -23,6 +23,7 @@ module.exports = {
       '@middleware': path.resolve('src/infra/middleware'),
       '@server': path.resolve('src/infra/server/index.ts'),
       '@logger': path.resolve('src/infra/logger/index.ts'),
+      '@restClient': path.resolve('src/infra/api/RestClient.ts'),
       '@config': path.resolve('src/config/index.ts'),
       '@api': path.resolve('src/api/'),
       '@restapi': path.resolve('src/api/rest/routes/'),

@@ -5,5 +5,5 @@ export default {
     NotificationSvc: Symbol.for('NotificationSvc'),
     SendSms: Symbol.for('SendSms'),
     SmsSvc: Symbol.for('SmsSvc'),
+    RestClient: Symbol.for('RestClient'),
 };
-  

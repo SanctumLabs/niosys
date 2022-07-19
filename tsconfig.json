@@ -17,6 +17,7 @@
             "@middleware/*": ["infra/middleware/*"],
             "@server": ["infra/server/index.ts"],
             "@logger": ["infra/logger/index.ts"],
+            "@restClient": ["infra/api/RestClient.ts"],
             "@config": ["config/index.ts"],
             "@core/*": ["core/*"],
             "@domain/*": ["core/domain/*"],
