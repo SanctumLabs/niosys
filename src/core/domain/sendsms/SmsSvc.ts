@@ -1,3 +1,5 @@
+import { SendSmsRequest } from "./SendSms.types";
+
 export default interface SmsSvc {
-    sendSms(phoneNumber: string, message: string): Promise<void>;
+    sendSms(request: SendSmsRequest): Promise<void>;
 }

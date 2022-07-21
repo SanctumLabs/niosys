@@ -1,5 +1,6 @@
 import Result from "@utils/monad/Result";
 import ValueObject from "@core/entities/ValueObject";
+import { isEmailValid } from "@utils/utils";
 
 interface UserEmailProps {
     value: string;
@@ -15,17 +16,12 @@ export default class UserEmail extends ValueObject<UserEmailProps> {
     super(props);
   }
 
-  private static isValidEmail (email: string) {
-    var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  }
-
   private static format (email: string): string {
     return email.trim().toLowerCase();
   }
 
   public static create (email: string): Result<UserEmail> {
-    if (!this.isValidEmail(email)) {
+    if (!isEmailValid(email)) {
       return Result.fail<UserEmail>(`Email ${email} not valid`);
     } else {
       return Result.ok<UserEmail>(

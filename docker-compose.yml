@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:12
+    container_name: auriga-db
+    environment:
+      POSTGRES_USER: aurigaUser
+      POSTGRES_PASSWORD: aurigaPassword
+      POSTGRES_DB: aurigadb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+
+  cache:
+    image: redis:7.0.0
+    hostname: redis
+    container_name: auriga-cache
+    ports:
+      - 6379:6379
+    volumes:
+      - cache:/data
+
+volumes:
+  db:
+  cache:

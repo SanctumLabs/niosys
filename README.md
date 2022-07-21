@@ -1,3 +1,3 @@
-# Notification System
+# Auriga
 
-Server that interfaces with notification providers to handle Push Notifications.
+Notification System handling sending out notifications to users & systems

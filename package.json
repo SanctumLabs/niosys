@@ -17,7 +17,8 @@
     "lint": "eslint 'src/*/**/*.{js,ts,tsx}'",
     "lint:fix": "eslint 'src/*/**/*.{js,ts,tsx}' --fix",
     "watch:build": "webpack --watch",
-    "watch:server": "nodemon"
+    "watch:server": "nodemon",
+    "typeorm": "typeorm-ts-node-commonjs"
   },
   "dependencies": {
     "@hapi/joi": "^17.1.1",
@@ -35,7 +36,9 @@
     "jsonwebtoken": "^8.5.1",
     "lodash": "^4.17.21",
     "nanoid": "^4.0.0",
+    "pg": "^8.7.3",
     "reflect-metadata": "^0.1.13",
+    "typeorm": "^0.3.7",
     "winston": "^3.8.1"
   },
   "devDependencies": {

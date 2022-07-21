@@ -6,4 +6,6 @@ export default {
     SendSms: Symbol.for('SendSms'),
     SmsSvc: Symbol.for('SmsSvc'),
     RestClient: Symbol.for('RestClient'),
+    DatabaseClient: Symbol.for('DatabaseClient'),
+    UserRepository: Symbol.for('UserRepository'),
 };

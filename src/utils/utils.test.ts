@@ -1,7 +1,8 @@
 import {
     camelCaseObjectKeys,
     snakeCaseObjectKeys,
-    isEmailValid
+    isEmailValid,
+    isPhoneValid
 } from './utils';
   
   describe('Utils', () => {
@@ -49,6 +50,20 @@ import {
       it('should return true for valid emails', () => {
         const validEmail = 'johndoe@example.com';
         const result = isEmailValid(validEmail);
+        expect(result).toEqual(true);
+      });
+    });
+
+    describe('isPhoneValid', () => {
+      it('should return false for invalid phone', () => {
+        const invalidPhone = 'johndoe@';
+        const result = isPhoneValid(invalidPhone);
+        expect(result).toEqual(false);
+      });
+  
+      it('should return true for valid phone number', () => {
+        const validPhone = '254700000000';
+        const result = isPhoneValid(validPhone);
         expect(result).toEqual(true);
       });
     });

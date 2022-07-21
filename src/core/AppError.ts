@@ -1,5 +1,5 @@
 import Result from "../utils/monad/Result";
-import UseCaseError from "./domain/usecase/UseCaseError";
+import UseCaseError from "./usecase/UseCaseError";
 import logger from "@logger";
 
 export namespace AppError {

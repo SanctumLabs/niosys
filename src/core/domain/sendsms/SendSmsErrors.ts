@@ -1,5 +1,12 @@
 import Result from "@utils/monad/Result"
-import UseCaseError from "../usecase/UseCaseError"
+import UseCaseException from "../../usecase/exceptions";
+import UseCaseError from "../../usecase/UseCaseError"
+
+export class SendSmsException extends UseCaseException {
+  constructor(public message: string = 'send sms error') {
+    super(message);
+  }
+}
 
 export namespace SendSmsErrors {
 

@@ -11,6 +11,9 @@ import SendNotification from '@domain/sendnotification';
 import NotificationSvc from '@domain/sendnotification/NotificationSvc';
 import NotificationServiceImpl from '@notificationSvc';
 import RestClient from '@restClient';
+import DatabaseClient from '@dbClient';
+import UserRepository from '@core/domain/users/UserRepository';
+import UserRepositoryImpl from '@database/users/UserRepositoryImpl';
 import modules from './modules';
 import '@restapi/email';
 // import '@restapi/sms';
@@ -30,5 +33,7 @@ container.bind<SmsService>(modules.SmsSvc).to(SmsServiceImpl);
 container.bind<SendNotification>(modules.SendPushNotification).to(SendNotification);
 container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceImpl);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
+container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
+container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 
 export default container;

@@ -1,6 +1,6 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
-import UseCase from '../usecase/UseCase';
+import UseCase from '../../usecase/UseCase';
 import { SendNotificationRequest, SendNotificationResponse } from './SendNotification.types';
 import NotificationSvc from './NotificationSvc';
 
