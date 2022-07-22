@@ -29,7 +29,7 @@ export default class EmailRestApi extends BaseRestApi {
     try {
       schemaValidator(emailRequestSchema, payload);
     } catch (error) {
-      this.badRequest(error.message);
+      this.badRequest((error as Error).message);
     }
     
     const { from, to, cc, bcc, subject, message, attachments } = payload;
@@ -39,7 +39,7 @@ export default class EmailRestApi extends BaseRestApi {
         from, to, cc, bcc, subject, message, attachments
       })
 
-      if (sendEmailResult.isLeft) {
+      if (sendEmailResult.isLeft()) {
         const error = sendEmailResult.value
         logger.error(`SendEmail Error:`, error)
 
@@ -48,7 +48,7 @@ export default class EmailRestApi extends BaseRestApi {
 
       return this.ok({ message: "Email sent" })
     } catch (error) {
-      return this.fail(error)
+      return this.fail(error as Error)
     }
   }
 }

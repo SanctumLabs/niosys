@@ -16,7 +16,7 @@ export default class Name extends ValueObject<NameProps> {
     }
     
     public static create (name: string): Result<Name> {
-        if (name === undefined || name === null || name.length <= 2 || name.length > 100) {
+        if (!name || name.length <= 2 || name.length > 100) {
             return Result.fail<Name>('Name must be greater than 2 chars and less than 100.')
         } else {
             return Result.ok<Name>(new Name({ value: name }));

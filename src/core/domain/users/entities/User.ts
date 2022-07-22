@@ -3,6 +3,7 @@ import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Result from '@utils/monad/Result';
 import Guard from '@utils/validators/Guard';
 import Name from '@core/entities/Name';
+import UserDevice from '@core/domain/devices/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 
 type FullName = {
@@ -14,7 +15,8 @@ type FullName = {
 export type UserProps = {
     name: FullName;
     email: UserEmail;
-    phoneNumber: UserPhone;
+    phoneNumber?: UserPhone;
+    devices: UserDevice[];
     createdOn?: Date;
     updatedOn?: Date;
 };
@@ -29,7 +31,6 @@ export default class User extends AggregateRoot<UserProps> {
       { argument: props.name.firstName, argumentName: 'firstName' },
       { argument: props.name.lastName, argumentName: 'lastName' },
       { argument: props.email, argumentName: 'email' },
-      { argument: props.phoneNumber, argumentName: 'phoneNumber' }
     ])
 
     if (!entityResult.succeeded) {
@@ -72,6 +73,10 @@ export default class User extends AggregateRoot<UserProps> {
   
   get phoneNumber(): UserPhone {
     return this.entity.phoneNumber;
+  }
+
+  get devices(): UserDevice[] {
+    return this.entity.devices;
   }
   
   get createdOn(): Date | null {

@@ -7,7 +7,10 @@ import { Column, Entity, ManyToOne } from "typeorm";
 })
 export class DeviceModel extends BaseEntity {
     @Column({ name: 'device_token', type: 'varchar', unique: true })
-    deviceToken: string
+    token: string
+
+    @Column({ name: 'device_type', type: 'varchar' })
+    type: string
 
     @Column({ name: 'last_logged_in_at', type: 'timestamp' })
     lastLoggedInAt: Date

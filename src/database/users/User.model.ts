@@ -12,12 +12,12 @@ export class UserModel extends BaseEntity {
         type: 'varchar',
         unique: true,
     })
-    uid: string
+    uid!: string;
     
     @Column({
         type: 'varchar',
     })
-    firstname: string
+    firstname!: string;
 
     @Column({
         type: 'varchar',
@@ -28,20 +28,20 @@ export class UserModel extends BaseEntity {
     @Column({
         type: 'varchar',
     })
-    lastname: string
+    lastname!: string;
 
     @Column({
-        type: 'varchar',        
+        type: 'varchar',
     })
-    email: string
+    email!: string;
 
-    @Column({ name: 'phone_number', type: 'varchar', })
-    phoneNumber: string
+    @Column({ name: 'phone_number', type: 'varchar', unique: true, nullable: true })
+    phoneNumber?: string
 
     @OneToMany(() => DeviceModel, (device) => device.user)
-    devices: DeviceModel
+    devices!: DeviceModel[];
 
     @OneToOne(() => CountryModel)
-    @JoinColumn({ name:'country_code', referencedColumnName: 'id' })
-    countryCode: CountryModel
+    @JoinColumn({ name: 'country_code', referencedColumnName: 'id' })
+    countryCode!: CountryModel;
 }

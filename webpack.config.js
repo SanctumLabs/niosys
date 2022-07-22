@@ -32,6 +32,8 @@ module.exports = {
       '@restapi': path.resolve('src/api/rest/routes/'),
       '@core': path.resolve('src/core/'),
       '@domain': path.resolve('src/core/domain/'),
+      '@userRepository': path.resolve('src/core/domain/users/UserRepository.ts'),
+      '@deviceRepository': path.resolve('src/core/domain/devices/DeviceRepository.ts'),
       '@entities': path.resolve('src/core/entities/'),
       '@database': path.resolve('src/database/'),
       '@core': path.resolve('src/core/'),

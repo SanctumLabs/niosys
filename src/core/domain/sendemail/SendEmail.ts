@@ -8,6 +8,7 @@ import EmailService from './EmailSvc';
 import UseCase from '../../usecase/UseCase';
 import { EmailParticipant, EmailSubject, EmailMessage, EmailAttachment } from './entities';
 import { validateEmailParticipant } from './utils';
+import { right } from '@utils/monad/Right';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {
@@ -36,8 +37,10 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     
     try {
       await this.emailSvc.sendEmail(request)
+      return right({}) as SendEmailResponse
     } catch (error) {
-      return left(new SendEmailException(error)) as SendEmailResponse
+      const e = error as Error
+      return left(new SendEmailException(e.message)) as SendEmailResponse
     }
   }
 }

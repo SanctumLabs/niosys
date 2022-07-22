@@ -3,8 +3,7 @@ import { JsonContent, HttpResponseMessage, BaseHttpController } from "inversify-
 import logger from '@logger';
 
 export default abstract class BaseRestApi extends BaseHttpController {
-  protected req: express.Request;
-  protected res: express.Response;
+  protected res!: express.Response;
 
   public static jsonResponse (res: express.Response, code: number, message: string) {
     return res.status(code).json({ message })

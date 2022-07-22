@@ -1,13 +1,15 @@
 {
     "compilerOptions": {
         "experimentalDecorators": true,
-        "module": "commonjs",
+        "module": "esnext",
         "allowJs": true,
         "esModuleInterop": true,
         "target": "ESNext",
         "noImplicitAny": true,
         "moduleResolution": "node",
         "sourceMap": true,
+        "strict": true,
+        "noEmit": true,
         "outDir": "build",
         "baseUrl": "./src",
         "paths": {
@@ -24,6 +26,8 @@
             "@envConfig": ["config/env.ts"],
             "@core/*": ["core/*"],
             "@domain/*": ["core/domain/*"],
+            "@userRepository": ["core/domain/users/UserRepository.ts"],
+            "@deviceRepository": ["core/domain/devices/DeviceRepository.ts"],
             "@entities/*": ["core/entities/*"],
             "@api": ["api/"],
             "@restapi/*": ["api/rest/routes/*"],

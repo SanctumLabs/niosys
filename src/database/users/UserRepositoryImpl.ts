@@ -7,23 +7,59 @@ import types from '@di/modules';
 import { UserModel } from "./User.model";
 import logger from "@logger";
 import UserMapper from "./Mapper";
+import { DeviceModel } from "@database/devices/Device.model";
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
   private dbClient: DatabaseClient;
   private repo: Repository<UserModel>;
+  private deviceRepo: Repository<DeviceModel>;
 
   constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient) {
     this.dbClient = databaseClient;
     this.repo = this.dbClient.repository(UserModel)
+    this.deviceRepo = this.dbClient.repository(DeviceModel);
   }
 
-  async findById(id: string): Promise<User> {
+  async create(user: User): Promise<User> {
+    try {
+      const { id, firstName, middleName, lastName, email, phoneNumber, devices } = user;
+
+      const userEntity = new UserModel()
+      userEntity.uid = id.toValue()
+      userEntity.firstname = firstName.value;
+      userEntity.middlename = middleName ?  middleName.value : undefined;
+      userEntity.lastname = lastName.value;
+      userEntity.email = email.value;
+      userEntity.phoneNumber = phoneNumber.value;
+
+      const deviceEntities = devices.map(({ token, type }) => {
+        const deviceEntity = new DeviceModel()
+        deviceEntity.token = token;
+        deviceEntity.type = type;
+        deviceEntity.user = userEntity;
+        return deviceEntity;
+      })
+      
+      this.deviceRepo.save(deviceEntities)
+      const savedUser = await this.repo.save(userEntity);
+      return UserMapper.toDomain(savedUser)
+    } catch (error) {
+      logger.error(`Failed to create user ${user}`, error)
+      throw new Error(`Failed to create user ${user}`);
+    }
+  }
+
+  async findById(id: string): Promise<User | null> {
     try {
       const user = await this.repo.findOneBy({
         uid: id
       })
-      return UserMapper.toDomain(user)
+
+      if (user) {
+        return UserMapper.toDomain(user)
+      } 
+      return null
     } catch (error) {
       logger.error(`Failed to get user by id ${id}`, error)
       return null
@@ -38,9 +74,6 @@ export default class UserRepositoryImpl implements UserRepository {
     throw new Error("Method not implemented.");
   }
 
-  create(user: User): Promise<User> {
-    throw new Error("Method not implemented.");
-  }
 
   updateInfo(user: User): Promise<User> {
     throw new Error("Method not implemented.");
@@ -50,8 +83,16 @@ export default class UserRepositoryImpl implements UserRepository {
     throw new Error("Method not implemented.");
   }
 
-  exists(t: User): Promise<boolean> {
-    throw new Error("Method not implemented.");
+  async exists(u: User): Promise<boolean> {
+    try {
+      const user = await this.repo.findOneBy({
+        email: u.email.value
+      })
+      return user === null;
+    } catch (error) {
+      logger.error(`Failed to check existence of user ${u}. Error: ${error}`)
+      throw new Error(`Failed to check existence of user ${u.email}`)
+    }
   }
 
   delete(t: User): Promise<any> {

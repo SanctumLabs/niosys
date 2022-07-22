@@ -3,11 +3,11 @@ version: "3.8"
 services:
   db:
     image: postgres:12
-    container_name: auriga-db
+    container_name: niosys-db
     environment:
-      POSTGRES_USER: aurigaUser
-      POSTGRES_PASSWORD: aurigaPassword
-      POSTGRES_DB: aurigadb
+      POSTGRES_USER: niosysUser
+      POSTGRES_PASSWORD: niosysPassword
+      POSTGRES_DB: niosysdb
     ports:
       - "5432:5432"
     volumes:
@@ -16,7 +16,7 @@ services:
   cache:
     image: redis:7.0.0
     hostname: redis
-    container_name: auriga-cache
+    container_name: niosys-cache
     ports:
       - 6379:6379
     volumes:

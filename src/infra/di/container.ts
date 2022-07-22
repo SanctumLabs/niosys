@@ -14,10 +14,14 @@ import RestClient from '@restClient';
 import DatabaseClient from '@dbClient';
 import UserRepository from '@core/domain/users/UserRepository';
 import UserRepositoryImpl from '@database/users/UserRepositoryImpl';
+import DeviceRepository from '@core/domain/devices/DeviceRepository';
+import DeviceRepositoryImpl from '@database/devices/DeviceRepositoryImpl';
+import RegisterUser from '@core/domain/users/registeruser';
 import modules from './modules';
 import '@restapi/email';
-// import '@restapi/sms';
-// import '@restapi/notification';
+import '@restapi/sms';
+import '@restapi/notification';
+import '@restapi/users';
 
 const container = new Container();
 
@@ -35,5 +39,7 @@ container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceI
 container.bind<RestClient>(modules.RestClient).to(RestClient);
 container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
+container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
+container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
 
 export default container;
