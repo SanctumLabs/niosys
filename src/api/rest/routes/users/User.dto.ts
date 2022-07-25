@@ -14,6 +14,18 @@ export type UserRegistrationRequestDto = {
   devices?: UserDeviceDto[];
 };
 
+export type UserResponseDto = {
+  id: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string;
+  createdOn?: Date;
+  updatedOn?: Date;
+  devices?: UserDeviceDto[];
+};
+
 const userDeviceSchema = Joi.object().keys({
   token: Joi.string().required(),
   type: Joi.string().optional(),

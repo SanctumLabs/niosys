@@ -89,6 +89,7 @@
     "@logger": "build/infra/logger/index.js",
     "@restClient": "build/infra/api/RestClient.js",
     "@dbClient": "build/infra/db/index.js",
+    "@datasource": "build/infra/db/Datasource.js",
     "@config": "build/config/index.js",
     "@dbConfig": "build/config/db.js",
     "@envConfig": "build/config/env.js",

@@ -1,40 +1,17 @@
 import { injectable } from 'inversify';
 import { DataSource, EntityManager, EntityTarget, Repository } from 'typeorm';
 import logger from '@logger';
-import dbConfig from '@dbConfig';
-import env from '@envConfig';
-import { UserModel } from '@database/users/User.model';
-import { DeviceModel } from '@database/devices/Device.model';
-import { CountryModel } from '@database/countries/Country.model';
-
-const { type, host, port, user, password, name } = dbConfig;
-const { environment } = env;
+import PrimaryDataSource from './DataSource';
 
 @injectable()
 export default class DatabaseClient {
   private datasource: DataSource;
 
   constructor() {
-    this.datasource = new DataSource({
-      // @ts-ignore
-      type,
-      host,
-      port: port as number,
-      username: user,
-      password,
-      database: name,
-      synchronize: true,
-      logging: environment === 'development',
-      entities: [UserModel, DeviceModel, CountryModel],
-      // entities: ['build/**/*.model.{js,ts}'],
-      migrations: [],
-      subscribers: [],
-    });
-
+    this.datasource = PrimaryDataSource;
   }
 
   repository<T>(entity: EntityTarget<T>): Repository<T> {
-    logger.debug(`HasMetadata: ${this.datasource.hasMetadata(entity)}`)
     return this.datasource.getRepository(entity)
   }
 

@@ -15,7 +15,7 @@ export default class UserDevice extends Entity<DeviceProps> {
   }
 
   get id(): string {
-    return this.id;
+    return this._id.toValue();
   }
 
   get token(): string {
@@ -24,6 +24,18 @@ export default class UserDevice extends Entity<DeviceProps> {
 
   get type(): string {
     return this.entity.type;
+  }
+
+  get lastLoggedInAt(): Date {
+    return this.entity.lastLoggedInAt;
+  }
+
+  get createdOn(): Date | undefined {
+    return this.entity.createdOn;
+  }
+
+  get updatedOn(): Date | undefined {
+    return this.entity.updatedOn;
   }
 
   public static create(props: DeviceProps): Result<UserDevice> {

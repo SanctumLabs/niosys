@@ -49,8 +49,8 @@ export default class User extends AggregateRoot<UserProps> {
     }
   }
 
-  get identifier(): UniqueEntityId {
-    return this._id;
+  get uid(): string {
+    return this._id.toValue();
   }
 
   get fullName(): string {

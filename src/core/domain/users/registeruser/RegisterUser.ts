@@ -90,8 +90,8 @@ export default class RegisterUser
         ) as RegistrationResponse;
       }
 
-      await this.userRepo.create(user);
-      return right({...user }) as RegistrationResponse;
+      const createdUser = await this.userRepo.create(user);
+      return right(Result.ok<User>(createdUser)) as RegistrationResponse;
     } catch (error) {
       logger.error(`Encountered errors in user registration user`, error)
       return left(

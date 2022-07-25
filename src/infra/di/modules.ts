@@ -10,4 +10,5 @@ export default {
   UserRepository: Symbol.for('UserRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),
   RegisterUser: Symbol.for('RegisterUser'),
+  GetUserById: Symbol.for('GetUserById'),
 };

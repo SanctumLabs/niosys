@@ -41,7 +41,7 @@ export class UserModel extends BaseEntity {
   @Column({ name: 'phone_number', type: 'varchar', unique: true, nullable: true })
   phoneNumber?: string;
 
-  @OneToMany(() => DeviceModel, (device) => device.user)
+  @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true })
   devices!: DeviceModel[];
 
   @OneToOne(() => CountryModel)

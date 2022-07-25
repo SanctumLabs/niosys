@@ -61,6 +61,7 @@ module.exports = {
     '^@core/(.*)$': '<rootDir>/src/core/$1',
     '^@restClient': '<rootDir>/src/infra/api/RestClient.ts',
     '^@dbClient': '<rootDir>/src/infra/db/index.ts',
+    '^@datasource': '<rootDir>/src/infra/db/Datasource.ts',
     '^@logger': '<rootDir>/src/core/logger.ts',
     '^@routes': '<rootDir>/src/routes/index.ts',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',

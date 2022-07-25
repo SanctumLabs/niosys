@@ -7,8 +7,8 @@ import DatabaseClient from '@infra/db';
 import types from '@di/modules';
 import { UserModel } from './User.model';
 import logger from '@logger';
-import UserMapper from './Mapper';
 import { DeviceModel } from '@database/devices/Device.model';
+import UserMapper from './Mapper';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
@@ -39,10 +39,11 @@ export default class UserRepositoryImpl implements UserRepository {
         deviceEntity.token = token;
         deviceEntity.type = type;
         deviceEntity.user = userEntity;
+        deviceEntity.lastLoggedInAt = new Date();
         return deviceEntity;
       });
+      userEntity.devices = deviceEntities;
 
-      this.deviceRepo.save(deviceEntities);
       const savedUser = await this.repo.save(userEntity);
       return UserMapper.toDomain(savedUser);
     } catch (error) {
@@ -53,8 +54,13 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async findById(id: string): Promise<User | null> {
     try {
-      const user = await this.repo.findOneBy({
-        uid: id,
+      const user = await this.repo.findOne({
+        where: {
+          uid: id
+        },
+        relations: {
+          devices: true
+        }
       });
 
       if (user) {
@@ -63,7 +69,7 @@ export default class UserRepositoryImpl implements UserRepository {
       return null;
     } catch (error) {
       logger.error(`Failed to get user by id ${id}`, error);
-      return null;
+      throw new Error(`Failed to find user by id ${id}`);
     }
   }
 
@@ -88,7 +94,7 @@ export default class UserRepositoryImpl implements UserRepository {
       const user = await this.repo.findOneBy({
         email: u.email.value,
       });
-      return user === null;
+      return user !== null;
     } catch (error) {
       logger.error(`Failed to check existence of user ${JSON.stringify(u)}. Error: ${error}`);
       throw new Error(`Failed to check existence of user ${u.email}`);

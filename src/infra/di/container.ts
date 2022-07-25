@@ -17,6 +17,7 @@ import UserRepositoryImpl from '@database/users/UserRepositoryImpl';
 import DeviceRepository from '@core/domain/devices/DeviceRepository';
 import DeviceRepositoryImpl from '@database/devices/DeviceRepositoryImpl';
 import RegisterUser from '@core/domain/users/registeruser';
+import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
 import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
@@ -41,5 +42,6 @@ container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
 container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
+container.bind<GetUserById>(modules.GetUserById).to(GetUserById);
 
 export default container;
