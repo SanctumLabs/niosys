@@ -1,5 +1,5 @@
-import { SendSmsRequest } from "./SendSms.types";
+import { SendSmsRequest } from './SendSms.types';
 
 export default interface SmsSvc {
-    sendSms(request: SendSmsRequest): Promise<void>;
+  sendSms(request: SendSmsRequest): Promise<void>;
 }

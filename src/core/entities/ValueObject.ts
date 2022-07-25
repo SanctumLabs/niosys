@@ -1,5 +1,5 @@
 interface ValueObjectProps {
-    [index: string]: any;
+  [index: string]: any;
 }
 
 /**
@@ -7,23 +7,23 @@ interface ValueObjectProps {
  * equality through their structrual property.
  */
 export default abstract class ValueObject<T extends ValueObjectProps> {
-    public props: T;
+  public props: T;
 
-    constructor(props: T) {
-        let baseProps: any = {
-            ...props,
-        };
+  constructor(props: T) {
+    const baseProps: any = {
+      ...props,
+    };
 
-        this.props = baseProps;
+    this.props = baseProps;
+  }
+
+  public equals(other?: ValueObject<T>): boolean {
+    if (other === null || other === undefined) {
+      return false;
     }
-
-    public equals(other?: ValueObject<T>): boolean {
-        if (other === null || other === undefined) {
-            return false;
-        }
-        if (other.props === undefined) {
-            return false;
-        }
-        return JSON.stringify(this.props) === JSON.stringify(other.props);
+    if (other.props === undefined) {
+      return false;
     }
+    return JSON.stringify(this.props) === JSON.stringify(other.props);
+  }
 }

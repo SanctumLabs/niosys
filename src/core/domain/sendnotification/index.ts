@@ -1,3 +1,3 @@
-import SendNotification from './SendNotification'
+import SendNotification from './SendNotification';
 
 export default SendNotification;

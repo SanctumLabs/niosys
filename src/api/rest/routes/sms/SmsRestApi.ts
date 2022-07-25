@@ -7,15 +7,13 @@ import config from '@config';
 import BaseRestApi from '../../BaseRestApi';
 
 const {
-  app: {
-    basePath
-  }
+  app: { basePath },
 } = config;
 
 @controller(`${basePath}/sms`)
 export default class SmsRestApi extends BaseRestApi {
   private sendEmail: SendEmail;
-    
+
   constructor(@inject(types.SendEmail) sendEmail: SendEmail) {
     super();
     this.sendEmail = sendEmail;

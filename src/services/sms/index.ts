@@ -1,3 +1,3 @@
-import SmsService from "./SmsSvcImpl";
+import SmsService from './SmsSvcImpl';
 
 export default SmsService;

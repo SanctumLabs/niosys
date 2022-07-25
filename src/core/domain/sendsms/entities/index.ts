@@ -1,7 +1,4 @@
-import SmsMessage from "./SmsMessage";
-import SmsParticipant from "./SmsParticipant";
+import SmsMessage from './SmsMessage';
+import SmsParticipant from './SmsParticipant';
 
-export {
-    SmsMessage,
-    SmsParticipant
-}
+export { SmsMessage, SmsParticipant };

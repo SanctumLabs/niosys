@@ -1,12 +1,18 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 export abstract class BaseEntity {
-    @PrimaryGeneratedColumn()
-    id: number
+  @PrimaryGeneratedColumn()
+  id!: number;
 
-    @CreateDateColumn()
-    createdOn: Date
+  @CreateDateColumn({ name: 'created_on' })
+  createdOn!: Date;
 
-    @UpdateDateColumn()
-    updatedOn: Date
+  @UpdateDateColumn({ name: 'updated_on' })
+  updatedOn!: Date;
 }

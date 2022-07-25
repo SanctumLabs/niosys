@@ -3,4 +3,4 @@
  * and from one domain to another.
  * The generic T can be of any type & that has been left to the call site
  */
- export default interface Mapper<T> {}
+export default interface Mapper<T> {}

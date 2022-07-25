@@ -1,6 +1,6 @@
-import Result from "@utils/monad/Result"
-import UseCaseException from "../../usecase/exceptions";
-import UseCaseError from "../../usecase/UseCaseError";
+import Result from '@utils/monad/Result';
+import UseCaseException from '../../usecase/exceptions';
+import UseCaseError from '../../usecase/UseCaseError';
 
 export class SendEmailException extends UseCaseException {
   constructor(public message: string = 'send email error') {
@@ -9,20 +9,19 @@ export class SendEmailException extends UseCaseException {
 }
 
 export namespace SendEmailErrors {
-
-  export class InvalidEmail extends Result<UseCaseError> {    
-    constructor (email: string) {
+  export class InvalidEmail extends Result<UseCaseError> {
+    constructor(email: string) {
       super(false, {
-        message: `The email ${email} is invalid`
-      } as UseCaseError)
+        message: `The email ${email} is invalid`,
+      } as UseCaseError);
     }
   }
 
-  export class InvalidMessage extends Result<UseCaseError> {    
-    constructor (message: string) {
+  export class InvalidMessage extends Result<UseCaseError> {
+    constructor(message: string) {
       super(false, {
-        message: `The message ${message} is invalid`
-      } as UseCaseError)
+        message: `The message ${message} is invalid`,
+      } as UseCaseError);
     }
   }
 }

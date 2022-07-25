@@ -10,15 +10,13 @@ import { EmailRequestDto, emailRequestSchema } from './Email.dto';
 import { schemaValidator } from '../../../utils/validator';
 
 const {
-  app: {
-    basePath
-  }
+  app: { basePath },
 } = config;
 
 @controller(`${basePath}/email`)
 export default class EmailRestApi extends BaseRestApi {
   private sendEmailSvc: SendEmail;
-    
+
   constructor(@inject(types.SendEmail) sendEmail: SendEmail) {
     super();
     this.sendEmailSvc = sendEmail;
@@ -31,24 +29,30 @@ export default class EmailRestApi extends BaseRestApi {
     } catch (error) {
       this.badRequest((error as Error).message);
     }
-    
+
     const { from, to, cc, bcc, subject, message, attachments } = payload;
 
     try {
       const sendEmailResult = await this.sendEmailSvc.execute({
-        from, to, cc, bcc, subject, message, attachments
-      })
+        from,
+        to,
+        cc,
+        bcc,
+        subject,
+        message,
+        attachments,
+      });
 
       if (sendEmailResult.isLeft()) {
-        const error = sendEmailResult.value
-        logger.error(`SendEmail Error:`, error)
+        const error = sendEmailResult.value;
+        logger.error(`SendEmail Error:`, error);
 
-        return this.badRequest(error.getValue())
+        return this.badRequest(error.getValue());
       }
 
-      return this.ok({ message: "Email sent" })
+      return this.ok({ message: 'Email sent' });
     } catch (error) {
-      return this.fail(error as Error)
+      return this.fail(error as Error);
     }
   }
 }

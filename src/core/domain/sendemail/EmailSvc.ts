@@ -1,5 +1,5 @@
-import { SendEmailRequest } from "./SendEmail.types";
+import { SendEmailRequest } from './SendEmail.types';
 
 export default interface EmailSvc {
-    sendEmail(request: SendEmailRequest): Promise<void>
+  sendEmail(request: SendEmailRequest): Promise<void>;
 }

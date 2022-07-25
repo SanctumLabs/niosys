@@ -7,18 +7,18 @@ import UserDevice from '@core/domain/devices/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 
 type FullName = {
-    firstName: Name;
-    middleName?: Name;
-    lastName: Name;
-}
+  firstName: Name;
+  middleName?: Name;
+  lastName: Name;
+};
 
 export type UserProps = {
-    name: FullName;
-    email: UserEmail;
-    phoneNumber?: UserPhone;
-    devices: UserDevice[];
-    createdOn?: Date;
-    updatedOn?: Date;
+  name: FullName;
+  email: UserEmail;
+  phoneNumber?: UserPhone;
+  devices: UserDevice[];
+  createdOn?: Date;
+  updatedOn?: Date;
 };
 
 export default class User extends AggregateRoot<UserProps> {
@@ -31,16 +31,19 @@ export default class User extends AggregateRoot<UserProps> {
       { argument: props.name.firstName, argumentName: 'firstName' },
       { argument: props.name.lastName, argumentName: 'lastName' },
       { argument: props.email, argumentName: 'email' },
-    ])
+    ]);
 
     if (!entityResult.succeeded) {
       return Result.fail<User>(entityResult.message);
     } else {
-      const user = new User({
-        ...props,
-        createdOn: props.createdOn ? props.createdOn: new Date,
-        updatedOn: props.updatedOn ? props.updatedOn: new Date,
-      }, id);
+      const user = new User(
+        {
+          ...props,
+          createdOn: props.createdOn ? props.createdOn : new Date(),
+          updatedOn: props.updatedOn ? props.updatedOn : new Date(),
+        },
+        id,
+      );
 
       return Result.ok<User>(user);
     }
@@ -59,7 +62,7 @@ export default class User extends AggregateRoot<UserProps> {
     return this.entity.name.firstName;
   }
 
-  get middleName(): Name | null {
+  get middleName(): Name | undefined {
     return this.entity.name.middleName;
   }
 
@@ -70,20 +73,20 @@ export default class User extends AggregateRoot<UserProps> {
   get email(): UserEmail {
     return this.entity.email;
   }
-  
-  get phoneNumber(): UserPhone {
+
+  get phoneNumber(): UserPhone | undefined{
     return this.entity.phoneNumber;
   }
 
   get devices(): UserDevice[] {
     return this.entity.devices;
   }
-  
-  get createdOn(): Date | null {
+
+  get createdOn(): Date | undefined {
     return this.entity.createdOn;
   }
 
-  get updatedOn(): Date | null {
+  get updatedOn(): Date | undefined {
     return this.entity.updatedOn;
   }
 }

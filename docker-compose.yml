@@ -4,6 +4,7 @@ services:
   db:
     image: postgres:12
     container_name: niosys-db
+    hostname: db
     environment:
       POSTGRES_USER: niosysUser
       POSTGRES_PASSWORD: niosysPassword
@@ -15,7 +16,7 @@ services:
 
   cache:
     image: redis:7.0.0
-    hostname: redis
+    hostname: cache
     container_name: niosys-cache
     ports:
       - 6379:6379

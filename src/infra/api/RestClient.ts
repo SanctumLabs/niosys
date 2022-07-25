@@ -7,8 +7,8 @@ export default class RestClient {
 
   public constructor() {
     this.axiosInstance = axios.create({
-        responseType: 'json',
-      });
+      responseType: 'json',
+    });
   }
 
   async get<T>(path: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {

@@ -1,3 +1,3 @@
-import EmailRestApi from "./EmailRestApi";
+import EmailRestApi from './EmailRestApi';
 
 export default EmailRestApi;

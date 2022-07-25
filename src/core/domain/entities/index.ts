@@ -1,7 +1,4 @@
-import UserEmail from "./UserEmail";
-import UserPhone from "./UserPhone";
+import UserEmail from './UserEmail';
+import UserPhone from './UserPhone';
 
-export {
-    UserEmail,
-    UserPhone,
-}
+export { UserEmail, UserPhone };

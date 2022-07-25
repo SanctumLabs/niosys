@@ -1,5 +1,3 @@
-import UserDevice from "./UserDevice";
+import UserDevice from './UserDevice';
 
-export { 
-    UserDevice
-}
+export { UserDevice };

@@ -21,26 +21,36 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
   async execute(request: SendEmailRequest): Promise<SendEmailResponse> {
     const { from, to, cc, bcc, subject, message, attachments } = request;
 
-    const senderOrError = EmailParticipant.create({ email: from.email, name: from.name })
-    const toRecipientOrError = to.map(validateEmailParticipant)
-    const ccRecipientOrError = cc ? cc.map(validateEmailParticipant) : [Result.ok()]
-    const bccRecipientOrError = bcc ? bcc.map(validateEmailParticipant) : [Result.ok()]
-    const subjectOrError = EmailSubject.create(subject)
-    const messageOrError = EmailMessage.create(message)
-    const attachmentsOrError = attachments ? attachments.map(({ filename, content }) => EmailAttachment.create({ filename, content })) : [Result.ok()]
+    const senderOrError = EmailParticipant.create({ email: from.email, name: from.name });
+    const toRecipientOrError = to.map(validateEmailParticipant);
+    const ccRecipientOrError = cc ? cc.map(validateEmailParticipant) : [Result.ok()];
+    const bccRecipientOrError = bcc ? bcc.map(validateEmailParticipant) : [Result.ok()];
+    const subjectOrError = EmailSubject.create(subject);
+    const messageOrError = EmailMessage.create(message);
+    const attachmentsOrError = attachments
+      ? attachments.map(({ filename, content }) => EmailAttachment.create({ filename, content }))
+      : [Result.ok()];
 
-    const results = Result.combine([senderOrError, ...toRecipientOrError, ...ccRecipientOrError, ...bccRecipientOrError, subjectOrError, messageOrError, ...attachmentsOrError]);
-    
+    const results = Result.combine([
+      senderOrError,
+      ...toRecipientOrError,
+      ...ccRecipientOrError,
+      ...bccRecipientOrError,
+      subjectOrError,
+      messageOrError,
+      ...attachmentsOrError,
+    ]);
+
     if (results.isFailure) {
       return left(Result.fail<void>(results.error)) as SendEmailResponse;
     }
-    
+
     try {
-      await this.emailSvc.sendEmail(request)
-      return right({}) as SendEmailResponse
+      await this.emailSvc.sendEmail(request);
+      return right({}) as SendEmailResponse;
     } catch (error) {
-      const e = error as Error
-      return left(new SendEmailException(e.message)) as SendEmailResponse
+      const e = error as Error;
+      return left(new SendEmailException(e.message)) as SendEmailResponse;
     }
   }
 }

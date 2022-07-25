@@ -14,7 +14,6 @@ module.exports = {
   extends: [
     'eslint:recommended',
     'prettier',
-    'prettier/@typescript-eslint',
     'plugin:@typescript-eslint/recommended',
     'plugin:prettier/recommended',
   ],

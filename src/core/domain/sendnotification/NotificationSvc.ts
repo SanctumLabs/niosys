@@ -1,3 +1,3 @@
 export default interface NotificationSvc {
-    sendNotification(message: string): Promise<void>;
+  sendNotification(message: string): Promise<void>;
 }

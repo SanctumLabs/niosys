@@ -10,30 +10,31 @@ import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
 
 const {
-  app: {
-    basePath
-  }
+  app: { basePath },
 } = config;
 
 @controller(`${basePath}/users`)
 export default class UserRestApi extends BaseRestApi {
   private registerUserSvc: RegisterUser;
-    
+
   constructor(@inject(types.RegisterUser) registerUser: RegisterUser) {
     super();
     this.registerUserSvc = registerUser;
   }
 
   @httpPost('/register')
-  async registerUser(@requestBody() payload: UserRegistrationRequestDto, @response() res: Response) {
+  async registerUser(
+    @requestBody() payload: UserRegistrationRequestDto,
+    @response() res: Response,
+  ) {
     try {
       schemaValidator(userRegistrationRequestSchema, payload);
     } catch (error) {
       this.badRequest((error as Error).message);
     }
-    
-    const { firstName, middleName, lastName, email, phoneNumber, devices } = payload
-    const deviceTokens = devices ? devices.map(({ token, type }) => ({token, type}) ) : [];
+
+    const { firstName, middleName, lastName, email, phoneNumber, devices } = payload;
+    const deviceTokens = devices ? devices.map(({ token, type }) => ({ token, type })) : [];
 
     try {
       const registerUserResult = await this.registerUserSvc.execute({
@@ -43,18 +44,22 @@ export default class UserRestApi extends BaseRestApi {
         email,
         phoneNumber,
         deviceTokens,
-      })
+      });
+      
+      const value = registerUserResult.value;
 
       if (registerUserResult.isLeft()) {
-        const error = registerUserResult.value
-        logger.error(`Registration Error:`, error)
-
-        return this.badRequest(error.getValue())
+        const error = value.error;
+        logger.error(`Registration Error:`, error);
+        return res.status(400).json({ error })
       }
 
-      return this.ok({ message: "Successfully registered user" })
+      const user = value.getValue();
+
+      return res.status(200).json({ message: 'Successfully registered user', user });
     } catch (error) {
-      this.fail(error as Error)
+      logger.error(`Failed to register new user.`, error);
+      return res.status(500).json({error});
     }
   }
 }

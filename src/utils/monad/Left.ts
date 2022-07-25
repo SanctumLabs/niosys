@@ -1,5 +1,5 @@
-import { Either } from "./Either";
-import Right from "./Right";
+import { Either } from './Either';
+import Right from './Right';
 
 export const left = <L, A>(l: L): Either<L, A> => {
   return new Left(l);

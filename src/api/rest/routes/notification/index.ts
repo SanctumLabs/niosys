@@ -1,3 +1,3 @@
-import NotificationRestApi from "./NotificationRestApi";
+import NotificationRestApi from './NotificationRestApi';
 
 export default NotificationRestApi;

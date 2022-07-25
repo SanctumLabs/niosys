@@ -7,15 +7,13 @@ import config from '@config';
 import BaseRestApi from '../../BaseRestApi';
 
 const {
-  app: {
-    basePath
-  }
+  app: { basePath },
 } = config;
 
 @controller(`${basePath}/notifications`)
 export default class NotificationRestApi extends BaseRestApi {
   private sendNotification: SendNotification;
-    
+
   constructor(@inject(types.SendPushNotification) sendNotification: SendNotification) {
     super();
     this.sendNotification = sendNotification;

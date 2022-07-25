@@ -1,19 +1,19 @@
-import Result from "@utils/monad/Result";
-import Entity from "@core/entities/Entity";
+import Result from '@utils/monad/Result';
+import Entity from '@core/entities/Entity';
 
 interface DeviceProps {
-    token: string;
-    type: string;
-    lastLoggedInAt: Date;
-    createdOn?: Date;
-    updatedOn?: Date;
+  token: string;
+  type: string;
+  lastLoggedInAt: Date;
+  createdOn?: Date;
+  updatedOn?: Date;
 }
 
 export default class UserDevice extends Entity<DeviceProps> {
-  private constructor (props: DeviceProps) {
+  private constructor(props: DeviceProps) {
     super(props);
   }
-  
+
   get id(): string {
     return this.id;
   }
@@ -32,10 +32,10 @@ export default class UserDevice extends Entity<DeviceProps> {
     } else {
       return Result.ok<UserDevice>(
         new UserDevice({
-            ...props,
-            createdOn: props.createdOn ? props.createdOn: new Date,
-            updatedOn: props.updatedOn ? props.updatedOn: new Date, 
-          })
+          ...props,
+          createdOn: props.createdOn ? props.createdOn : new Date(),
+          updatedOn: props.updatedOn ? props.updatedOn : new Date(),
+        }),
       );
     }
   }

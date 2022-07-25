@@ -1,4 +1,4 @@
-import UniqueEntityId from "./UniqueEntityId";
+import UniqueEntityId from './UniqueEntityId';
 
 /**
  * Represents an event that occurred in the domain.
@@ -6,6 +6,6 @@ import UniqueEntityId from "./UniqueEntityId";
  * @param {UniqueEntityId} aggregateId The unique id of the domain event
  */
 export interface DomainEvent {
-    dateTimeOccurred: Date;
-    aggregateId(): UniqueEntityId;
+  dateTimeOccurred: Date;
+  aggregateId(): UniqueEntityId;
 }

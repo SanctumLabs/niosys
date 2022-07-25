@@ -7,17 +7,21 @@ import snakeCase from 'lodash/snakeCase';
  * @param {Object} obj input object
  * @returns {Object} object with the keys camel cased
  * */
-export const camelCaseObjectKeys = (obj: Record<string | number, unknown>): Record<string | number, unknown> => {
-    return mapKeys(obj, (v, k) => camelCase(k));
+export const camelCaseObjectKeys = (
+  obj: Record<string | number, unknown>,
+): Record<string | number, unknown> => {
+  return mapKeys(obj, (v, k) => camelCase(k));
 };
-  
+
 /**
  * Returns the same object with the keys snake cased
  * @param {Object} obj input object
  * @returns {Object} object with the keys snake cased
  * */
-export const snakeCaseObjectKeys = (obj: Record<string | number, unknown>): Record<string | number, unknown> => {
-    return mapKeys(obj, (v, k) => snakeCase(k));
+export const snakeCaseObjectKeys = (
+  obj: Record<string | number, unknown>,
+): Record<string | number, unknown> => {
+  return mapKeys(obj, (v, k) => snakeCase(k));
 };
 
 /**
@@ -25,13 +29,13 @@ export const snakeCaseObjectKeys = (obj: Record<string | number, unknown>): Reco
  * @param {string} email input
  * @returns {boolean} true if valid, false if not
  * */
- export const isEmailValid = (email: string): boolean => {
-    const re =
-      /^(([^<>()\\[\]\\.,;:\s@"]+(\.[^<>()\\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  };
+export const isEmailValid = (email: string): boolean => {
+  const re =
+    /^(([^<>()\\[\]\\.,;:\s@"]+(\.[^<>()\\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  return re.test(email);
+};
 
 export const isPhoneValid = (phone: string): boolean => {
-  const re = /^\(?([0-9]{3})\)?([ .-]?)([0-9]{3})\2([0-9]+)$/;
+  const re = /^\+*\(?([0-9]{3})\)?([ .-]?)([0-9]{3})\2([0-9]+)$/;
   return re.test(phone);
-}
+};

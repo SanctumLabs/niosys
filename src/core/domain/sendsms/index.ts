@@ -1,3 +1,3 @@
-import SendSms from './SendSms'
+import SendSms from './SendSms';
 
 export default SendSms;

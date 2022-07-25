@@ -1,3 +1,3 @@
-import logger from "./Logger";
+import logger from './Logger';
 
 export default logger;

@@ -1,11 +1,6 @@
-import EmailAttachment from "./EmailAttachment";
-import EmailMessage from "./EmailMessage";
-import EmailParticipant from "./EmailParticipant";
-import EmailSubject from "./EmailSubject";
+import EmailAttachment from './EmailAttachment';
+import EmailMessage from './EmailMessage';
+import EmailParticipant from './EmailParticipant';
+import EmailSubject from './EmailSubject';
 
-export {
-    EmailSubject,
-    EmailMessage,
-    EmailParticipant,
-    EmailAttachment
-}
+export { EmailSubject, EmailMessage, EmailParticipant, EmailAttachment };

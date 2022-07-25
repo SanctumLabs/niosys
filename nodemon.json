@@ -10,7 +10,7 @@
         "**/*.spec.ts"
     ],
     "watch": ["src/", "build"],
-    "exec": "npm run serve",
+    "exec": "npm run start",
     "env": {
       "NODE_ENV": "development"
     },

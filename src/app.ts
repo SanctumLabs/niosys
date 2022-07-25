@@ -1,5 +1,5 @@
-import 'module-alias/register'
 import 'reflect-metadata';
+import 'module-alias/register'
 import { Request, Response } from 'express';
 import server from '@server';
 import responsesMiddleware from '@middleware/responses';
@@ -10,6 +10,8 @@ import config from '@config';
 import { urlEncoder, jsonParser } from '@middleware/body';
 import DatabaseClient from '@dbClient';
 import logger from '@logger';
+
+const db = new DatabaseClient();
 
 server.setConfig((app) => {
   // @ts-ignore
@@ -26,7 +28,10 @@ server.setConfig((app) => {
   app.disable('x-powered-by');
 
   app.use('/health', (request: Request, response: Response) => {
-    return response.json({ status: 'I am OK! :)' }).status(200);
+    if (db.isConnected()) {
+      return response.json({ status: 'I am OK! :)' }).status(200);
+    }
+    return response.json({ status: 'I am not OK! :(' }).status(500);
   });
 });
 
@@ -36,8 +41,6 @@ server
   () => { logger.info(`Application started on ${config.env.port}`) }
   )
   .on('listening', () => {
-    const db = new DatabaseClient();
-    
     db.connect()
       .catch((e) => {
         logger.error(`Failed DB connection ${e}`);
