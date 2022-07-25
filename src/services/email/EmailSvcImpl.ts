@@ -22,7 +22,9 @@ export default class EmailService implements EmailSvc {
       bcc: request.bcc ? request.bcc.map((recipient) => recipient) : undefined,
       subject: request.subject,
       message: request.message,
-      attachments: request.attachments ? request.attachments.map((attachment) => attachment) : undefined,
+      attachments: request.attachments
+        ? request.attachments.map((attachment) => attachment)
+        : undefined,
     };
 
     try {

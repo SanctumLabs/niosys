@@ -6,15 +6,18 @@ import { DeviceModel } from './Device.model';
 
 export default class DeviceMapper implements Mapper<UserDevice> {
   public static toDomain(entity: DeviceModel): UserDevice {
-    const { token, type, lastLoggedInAt, createdOn, updatedOn } = entity;
+    const { deviceId, token, type, user, lastLoggedInAt, createdOn, updatedOn } = entity;
 
     const deviceOrError = UserDevice.create({
+      userId: user.uid,
       token,
       type,
       lastLoggedInAt,
       createdOn,
       updatedOn,
-    });
+    }, 
+      new UniqueEntityId(deviceId),
+    );
 
     deviceOrError.isFailure
       ? logger.error(`Failed to map device entity to domain`, deviceOrError.error)

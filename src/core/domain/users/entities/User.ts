@@ -74,7 +74,7 @@ export default class User extends AggregateRoot<UserProps> {
     return this.entity.email;
   }
 
-  get phoneNumber(): UserPhone | undefined{
+  get phoneNumber(): UserPhone | undefined {
     return this.entity.phoneNumber;
   }
 

@@ -35,7 +35,12 @@ export default abstract class AggregateRoot<T> extends Entity<T> {
     const clazz = Reflect.getPrototypeOf(this);
     const domainEventClass = Reflect.getPrototypeOf(domainEvent);
     if (clazz && domainEventClass) {
-      logger.info(`[Domain Event Created]:`, clazz.constructor.name, '===>', domainEventClass.constructor.name);
+      logger.info(
+        `[Domain Event Created]:`,
+        clazz.constructor.name,
+        '===>',
+        domainEventClass.constructor.name,
+      );
     }
   }
 }

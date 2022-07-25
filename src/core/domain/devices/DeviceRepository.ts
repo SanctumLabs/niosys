@@ -2,15 +2,15 @@ import Repository from '@core/adapters/Repository';
 import { UserDevice } from './entities';
 
 export default interface DeviceRepository extends Repository<UserDevice> {
-  findById(id: string): Promise<UserDevice>;
+  findById(id: string): Promise<UserDevice | null>;
 
   findAllByType(type: string): Promise<UserDevice[]>;
 
-  findByToken(token: string): Promise<UserDevice>;
+  findByToken(token: string): Promise<UserDevice | null>;
 
-  create(user: UserDevice): Promise<UserDevice>;
+  create(device: UserDevice): Promise<UserDevice | null>;
 
-  updateInfo(user: UserDevice): Promise<UserDevice>;
+  updateInfo(device: UserDevice): Promise<UserDevice>;
 
-  remove(user: UserDevice): Promise<void>;
+  remove(device: UserDevice): Promise<void>;
 }

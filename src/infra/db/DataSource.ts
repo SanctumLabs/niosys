@@ -9,16 +9,16 @@ const { type, host, port, user, password, name } = dbConfig;
 const { environment } = env;
 
 export default new DataSource({
-    // @ts-ignore
-    type,
-    host,
-    port: port as number,
-    username: user,
-    password,
-    database: name,
-    synchronize: true,
-    logging: environment === 'development',
-    entities: [UserModel, DeviceModel, CountryModel],
-    migrations: [],
-    subscribers: [],
+  // @ts-ignore
+  type,
+  host,
+  port: port as number,
+  username: user,
+  password,
+  database: name,
+  synchronize: true,
+  logging: environment === 'development',
+  entities: [UserModel, DeviceModel, CountryModel],
+  migrations: [],
+  subscribers: [],
 });

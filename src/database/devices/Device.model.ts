@@ -6,6 +6,9 @@ import { Column, Entity, ManyToOne } from 'typeorm';
   name: 'devices',
 })
 export class DeviceModel extends BaseEntity {
+  @Column({ name: 'device_id', type: 'varchar', unique: true })
+  deviceId!: string;
+
   @Column({ name: 'device_token', type: 'varchar', unique: true })
   token!: string;
 

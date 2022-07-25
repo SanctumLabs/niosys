@@ -28,6 +28,8 @@ export default class RegisterUser
     const { firstName, middleName, lastName, email, phoneNumber, deviceTokens, countryCode } =
       param;
 
+    const userId = new UniqueEntityId();
+
     const firstNameOrError = Name.create(firstName);
     const middleNameOrError = middleName ? Name.create(middleName) : Result.ok(undefined);
     const lastNameOrError = Name.create(lastName);
@@ -35,7 +37,7 @@ export default class RegisterUser
     const phoneOrError = phoneNumber ? UserPhone.create(phoneNumber) : Result.ok(undefined);
     const devicesOrError = deviceTokens
       ? deviceTokens.map(({ token, type }) =>
-          UserDevice.create({ token, type, lastLoggedInAt: new Date() }),
+          UserDevice.create({ token, type, lastLoggedInAt: new Date(), userId: userId.toValue() }),
         )
       : [Result.ok(undefined)];
 
@@ -49,7 +51,7 @@ export default class RegisterUser
     ]);
 
     if (results.isFailure) {
-      logger.error(`Encountered errors in registering user ${results}`, results)
+      logger.error(`Encountered errors in registering user ${results}`, results);
       return left(Result.fail<void>(results.error)) as RegistrationResponse;
     }
 
@@ -59,8 +61,8 @@ export default class RegisterUser
       const emailValue = emailOrError.getValue()!;
       const middleNameValue = middleNameOrError.getValue();
       const phoneValue = phoneOrError.getValue()!;
-      const devicesValue = devicesOrError.map((device) => device.getValue()!)
-        
+      const devicesValue = devicesOrError.map((device) => device.getValue()!);
+
       const userOrError = User.create(
         {
           name: {
@@ -72,11 +74,11 @@ export default class RegisterUser
           phoneNumber: phoneValue,
           devices: devicesValue,
         },
-        new UniqueEntityId(),
+        userId,
       );
 
       if (userOrError.isFailure) {
-        logger.error(`Encountered error in creating user ${userOrError}`, userOrError)
+        logger.error(`Encountered error in creating user ${userOrError}`, userOrError);
         return left(Result.fail<void>(userOrError.error)) as RegistrationResponse;
       }
 
@@ -93,7 +95,7 @@ export default class RegisterUser
       const createdUser = await this.userRepo.create(user);
       return right(Result.ok<User>(createdUser)) as RegistrationResponse;
     } catch (error) {
-      logger.error(`Encountered errors in user registration user`, error)
+      logger.error(`Encountered errors in user registration user`, error);
       return left(
         new RegistrationErrors.RegistrationException((error as Error).message),
       ) as RegistrationResponse;

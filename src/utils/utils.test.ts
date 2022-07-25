@@ -61,7 +61,7 @@ describe('Utils', () => {
       const result = isPhoneValid(validPhone);
       expect(result).toEqual(true);
     });
-    
+
     it('should return true for valid phone number with plus', () => {
       const validPhone = '+254700000000';
       const result = isPhoneValid(validPhone);

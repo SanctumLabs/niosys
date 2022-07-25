@@ -1,4 +1,4 @@
-import "reflect-metadata";
+import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
 import { Repository } from 'typeorm';
 import { User } from '@core/domain/users/entities';
@@ -34,8 +34,9 @@ export default class UserRepositoryImpl implements UserRepository {
       userEntity.email = email.value;
       userEntity.phoneNumber = phoneNumber ? phoneNumber.value : undefined;
 
-      const deviceEntities = devices.map(({ token, type }) => {
+      const deviceEntities = devices.map(({ id, token, type }) => {
         const deviceEntity = new DeviceModel();
+        deviceEntity.deviceId = id;
         deviceEntity.token = token;
         deviceEntity.type = type;
         deviceEntity.user = userEntity;
@@ -56,11 +57,11 @@ export default class UserRepositoryImpl implements UserRepository {
     try {
       const user = await this.repo.findOne({
         where: {
-          uid: id
+          uid: id,
         },
         relations: {
-          devices: true
-        }
+          devices: true,
+        },
       });
 
       if (user) {

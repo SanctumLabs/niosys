@@ -12,11 +12,11 @@ export default class DatabaseClient {
   }
 
   repository<T>(entity: EntityTarget<T>): Repository<T> {
-    return this.datasource.getRepository(entity)
+    return this.datasource.getRepository(entity);
   }
 
   manager(): EntityManager {
-    return this.datasource.manager
+    return this.datasource.manager;
   }
 
   async connect() {
@@ -39,7 +39,7 @@ export default class DatabaseClient {
     }
   }
 
-  isConnected(): boolean {  
-    return this.datasource.isInitialized
+  isConnected(): boolean {
+    return this.datasource.isInitialized;
   }
 }
