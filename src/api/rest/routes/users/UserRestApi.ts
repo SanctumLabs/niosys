@@ -9,24 +9,15 @@ import {
   response,
 } from 'inversify-express-utils';
 import types from '@di/modules';
-import config from '@config';
 import RegisterUser from '@core/domain/users/registeruser';
 import logger from '@logger';
-import {
-  UserRegistrationRequestDto,
-  userRegistrationRequestSchema,
-  UserResponseDto,
-} from './User.dto';
+import { UserRegistrationRequestDto, userRegistrationRequestSchema } from './User.dto';
 import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
 import UserMapper from './Mapper';
 import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
 
-const {
-  app: { basePath },
-} = config;
-
-@controller(`${basePath}/users`)
+@controller(`/users`)
 export default class UserRestApi extends BaseRestApi {
   private registerUserSvc: RegisterUser;
   private getUserByIdSvc: GetUserById;

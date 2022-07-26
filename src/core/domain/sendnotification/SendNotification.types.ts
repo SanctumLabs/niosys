@@ -3,9 +3,33 @@ import { Either } from '@utils/monad/Either';
 import Result from '@utils/monad/Result';
 import { SendNotificationErrors } from './SendNotificationErrors';
 
-export type SendNotificationRequest = {
-  recipients: string[];
+type EmailAttachmentRequest = {
+  filename: string;
+  content: string;
+};
+
+type EmailRequest = {
+  subject: string;
   message: string;
+  attachments?: EmailAttachmentRequest[];
+};
+
+type SmsRequestRequest = {
+  message: string;
+};
+
+type PushRequest = {
+  title: string;
+  message: string;
+};
+
+export type SendNotificationRequest = {
+  userId: string;
+  channels: {
+    email: EmailRequest;
+    sms: SmsRequestRequest;
+    push: PushRequest;
+  };
 };
 
 export type SendNotificationResponse = Either<

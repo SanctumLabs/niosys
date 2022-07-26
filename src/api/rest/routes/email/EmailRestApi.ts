@@ -3,17 +3,12 @@ import { inject } from 'inversify';
 import { controller, httpPost, request, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/sendemail';
-import config from '@config';
 import logger from '@logger';
 import BaseRestApi from '../../BaseRestApi';
-import { EmailRequestDto, emailRequestSchema } from './Email.dto';
+import { EmailRequestDto, emailRequestSchema } from '../notification/dto/Email.dto';
 import { schemaValidator } from '../../../utils/validator';
 
-const {
-  app: { basePath },
-} = config;
-
-@controller(`${basePath}/email`)
+@controller(`/email`)
 export default class EmailRestApi extends BaseRestApi {
   private sendEmailSvc: SendEmail;
 

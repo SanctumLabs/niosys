@@ -9,7 +9,6 @@ import {
   response,
 } from 'inversify-express-utils';
 import types from '@di/modules';
-import config from '@config';
 import logger from '@logger';
 import RegisterDevice from '@core/domain/devices/registerdevice';
 import { GetDeviceById } from '@core/domain/devices/getdevice';
@@ -18,11 +17,7 @@ import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
 import DeviceMapper from './Mapper';
 
-const {
-  app: { basePath },
-} = config;
-
-@controller(`${basePath}/devices`)
+@controller(`/devices`)
 export default class DeviceRestApi extends BaseRestApi {
   private registerDeviceSvc: RegisterDevice;
   private getDeviceByIdSvc: GetDeviceById;

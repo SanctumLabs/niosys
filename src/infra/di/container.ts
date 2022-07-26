@@ -19,13 +19,13 @@ import DeviceRepositoryImpl from '@database/devices/DeviceRepositoryImpl';
 import RegisterUser from '@core/domain/users/registeruser';
 import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
 import RegisterDevice from '@core/domain/devices/registerdevice';
+import { GetDeviceById } from '@core/domain/devices/getdevice';
 import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
 import '@restapi/notification';
 import '@restapi/users';
 import '@restapi/devices';
-import { GetDeviceById } from '@core/domain/devices/getdevice';
 
 const container = new Container();
 

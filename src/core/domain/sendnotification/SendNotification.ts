@@ -14,9 +14,7 @@ export default class SendNotification
     this.notificationSvc = notificationSvc;
   }
 
-  execute(
-    request?: SendNotificationRequest,
-  ): Promise<SendNotificationResponse> | Promise<Promise<SendNotificationResponse>> {
+  async execute(request: SendNotificationRequest): Promise<SendNotificationResponse> | Promise<SendNotificationResponse> {
     throw new Error('Method not implemented.');
   }
 }

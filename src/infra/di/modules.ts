@@ -1,6 +1,7 @@
 export default {
   SendEmail: Symbol.for('SendEmail'),
   EmailSvc: Symbol.for('EmailSvc'),
+  SendNotification: Symbol.for('SendNotification'),
   SendPushNotification: Symbol.for('SendPushNotification'),
   NotificationSvc: Symbol.for('NotificationSvc'),
   SendSms: Symbol.for('SendSms'),

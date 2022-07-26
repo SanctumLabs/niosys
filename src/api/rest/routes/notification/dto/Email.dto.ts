@@ -1,20 +1,11 @@
 import Joi from '@hapi/joi';
 
-type EmailParticipantDto = {
-  email: string;
-  name?: string;
-};
-
 type EmailAttachmentDto = {
   filename: string;
   content: string;
 };
 
 export type EmailRequestDto = {
-  from: EmailParticipantDto;
-  to: EmailParticipantDto[];
-  cc?: EmailParticipantDto[];
-  bcc?: EmailParticipantDto[];
   subject: string;
   message: string;
   attachments?: EmailAttachmentDto[];
