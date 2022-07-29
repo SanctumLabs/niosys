@@ -23,7 +23,7 @@ export type NotificationRequestDto = {
 
 export default Joi.object().keys({
   userId: Joi.string().required(),
-  title: Joi.string().required(),
+  notificationType: Joi.string(),
   channels: Joi.object()
     .keys({
       email: emailRequestSchema,

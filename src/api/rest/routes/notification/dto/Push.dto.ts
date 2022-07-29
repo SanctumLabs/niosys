@@ -7,5 +7,5 @@ export type PushRequestDto = {
 
 export const pushNotificationSchema = Joi.object().keys({
   title: Joi.string().required(),
-  body: Joi.string().required(),
+  message: Joi.string().required(),
 });

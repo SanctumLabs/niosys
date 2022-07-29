@@ -8,6 +8,7 @@
     "prestart:dev": "npm run build",
     "start": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/app.js",
     "start:dev": "NODE_ENV=development concurrently \"npm run watch:build\" \"npm run watch:server\"",
+    "start:workers": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/workers/index.js",
     "build": "npx tsc",
     "prebuild": "npm run clean",
     "clean": "rm -rf build",
@@ -23,6 +24,7 @@
   },
   "dependencies": {
     "@hapi/joi": "^17.1.1",
+    "amqplib": "^0.10.1",
     "axios": "^0.27.2",
     "body-parser": "^1.20.0",
     "cookie-parser": "^1.4.6",
@@ -39,6 +41,7 @@
     "module-alias": "^2.2.2",
     "nanoid": "3.3.4",
     "pg": "^8.7.3",
+    "redis": "^4.2.0",
     "reflect-metadata": "^0.1.13",
     "typeorm": "^0.3.7",
     "winston": "^3.8.1"
@@ -46,6 +49,7 @@
   "devDependencies": {
     "@commitlint/cli": "^17.0.3",
     "@commitlint/config-conventional": "^17.0.3",
+    "@types/amqplib": "^0.8.2",
     "@types/body-parser": "^1.19.2",
     "@types/cookie-parser": "^1.4.3",
     "@types/cors": "^2.8.12",
@@ -83,16 +87,18 @@
   "_moduleAliases": {
     "@app": "build/app.ts",
     "@infra": "build/infra",
-    "@di": "build/infra/di",
+    "@di": "build/infra/di/",
     "@middleware": "build/infra/middleware",
     "@server": "build/infra/server/index.js",
     "@logger": "build/infra/logger/index.js",
     "@restClient": "build/infra/api/RestClient.js",
     "@dbClient": "build/infra/db/index.js",
+    "@queueClient": "build/infra/queue/index.js",
     "@datasource": "build/infra/db/Datasource.js",
     "@config": "build/config/index.js",
     "@dbConfig": "build/config/db.js",
     "@envConfig": "build/config/env.js",
+    "@queueConfig": "build/config/queue.js",
     "@core": "build/core",
     "@domain": "build/core/domain",
     "@entities": "build/core/entities",
@@ -100,11 +106,12 @@
     "@deviceRepository": "build/core/domain/devices/DeviceRepository.js",
     "@api": "build/api/",
     "@restapi": "build/api/rest/routes",
-    "@services": "build/services/index.ts",
+    "@services": "build/services/index.js",
     "@emailSvc": "build/services/email/index.js",
     "@smsSvc": "build/services/sms/index.js",
     "@notificationSvc": "build/services/notification/index.js",
     "@database/*": "build/database",
-    "@utils/*": "build/utils"
+    "@utils/*": "build/utils",
+    "@workers": "build/workers/"
   }
 }

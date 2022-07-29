@@ -9,10 +9,6 @@ export type EmailAttachmentDto = {
 };
 
 export type EmailRequestDto = {
-  from: EmailParticipantDto;
-  to: EmailParticipantDto[];
-  cc?: EmailParticipantDto[];
-  bcc?: EmailParticipantDto[];
   attachments?: EmailAttachmentDto[];
   subject: string;
   message: string;

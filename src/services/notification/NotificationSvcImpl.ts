@@ -1,47 +1,65 @@
-import { injectable } from 'inversify';
-import * as admin from 'firebase-admin';
-// import { projectId } from '@config';
+import { inject, injectable } from 'inversify';
+import types from '@di/modules';
 import logger from '@logger';
-import NotificationSvc from '@domain/sendnotification/NotificationSvc';
-// import notificationSdk from 'services/notification';
+import NotificationSvc, { NotificationRequest } from '@domain/sendnotification/NotificationSvc';
+import QueueSvc from '@core/adapters/QueueSvc';
 
 @injectable()
 export default class NotificationServiceImpl implements NotificationSvc {
-  constructor() {
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-      // projectId: projectId,
-    });
+  private emailQueueSvc: QueueSvc;
+  private smsQueueSvc: QueueSvc;
+  private iosQueueSvc: QueueSvc;
+  private androidQueueSvc: QueueSvc;
+
+  constructor(
+    @inject(types.EmailQueue) emailQueueSvc: QueueSvc,
+    @inject(types.SmsQueue) smsQueueSvc: QueueSvc,
+    @inject(types.IosPushQueue) iosQueueSvc: QueueSvc,
+    @inject(types.AndroidPushQueue) androidQueueSvc: QueueSvc,
+  ) {
+    this.emailQueueSvc = emailQueueSvc;
+    this.smsQueueSvc = smsQueueSvc;
+    this.iosQueueSvc = iosQueueSvc;
+    this.androidQueueSvc = androidQueueSvc;
   }
 
-  sendNotification(message: string): Promise<void> {
-    throw new Error('Not implemented');
-    // const notification_options = {
-    //     priority: 'high',
-    //     timeToLive: 60 * 60 * 24,
-    //   };
+  async sendNotification(request: NotificationRequest): Promise<void> {
+    const {
+      id,
+      user,
+      channels: { email, sms, push },
+      publishedAt,
+    } = request;
 
-    // try {
-    //     const { device_tokens, message } = request.body;
-    //     const { title, body } = message;
+    try {
+      const emailNotification = {
+        id,
+        user,
+        email,
+        publishedAt,
+      };
 
-    //     const message_notification = {
-    //       notification: {
-    //         title,
-    //         body,
-    //       },
-    //     };
+      const smsNotification = {
+        id,
+        user,
+        sms,
+        publishedAt,
+      };
 
-    //     const notificationResult = await notificationSdk
-    //       .messaging()
-    //       .sendToDevice(device_tokens, message_notification, notification_options);
+      const pushNotification = {
+        id,
+        user,
+        push,
+        publishedAt,
+      };
 
-    //     logger.info(`Notification Result: ${JSON.stringify(notificationResult)}`);
-
-    //     response.status(200).send({ message: 'Notification sent sucessfully' });
-    // } catch (error) {
-    //     logger.error(`Failed to send notification to ${request.body.device_tokens}. Err: ${error}`);
-    //     response.status(400).send({ message: 'Failed to send notification' });
-    // }
+      await this.emailQueueSvc.send(emailNotification);
+      await this.smsQueueSvc.send(smsNotification);
+      await this.androidQueueSvc.send(pushNotification);
+      await this.iosQueueSvc.send(pushNotification);
+    } catch (error) {
+      logger.error(`Failed to send notification request: ${request}`, error);
+      throw new Error(`Failed to send notification to ${request.user}`);
+    }
   }
 }

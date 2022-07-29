@@ -1,7 +1,7 @@
 import Joi from '@hapi/joi';
 import logger from '@logger';
 
-export const schemaValidator = (schema: Joi.ObjectSchema, data: any) => {
+export const schemaValidator = (schema: Joi.ObjectSchema, data: unknown) => {
   const { error } = schema.validate(data);
   if (!error) return;
   const { details } = error;

@@ -1,6 +1,6 @@
-import { Response, Request } from 'express';
+import { Response } from 'express';
 import { inject } from 'inversify';
-import { controller, httpPost, request, requestBody, response } from 'inversify-express-utils';
+import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/sendemail';
 import logger from '@logger';
@@ -25,14 +25,10 @@ export default class EmailRestApi extends BaseRestApi {
       this.badRequest((error as Error).message);
     }
 
-    const { from, to, cc, bcc, subject, message, attachments } = payload;
+    const { subject, message, attachments } = payload;
 
     try {
       const sendEmailResult = await this.sendEmailSvc.execute({
-        from,
-        to,
-        cc,
-        bcc,
         subject,
         message,
         attachments,
@@ -42,10 +38,10 @@ export default class EmailRestApi extends BaseRestApi {
         const error = sendEmailResult.value;
         logger.error(`SendEmail Error:`, error);
 
-        return this.badRequest(error.getValue());
+        return res.status(400).json(error.getValue());
       }
 
-      return this.ok({ message: 'Email sent' });
+      return res.status(200).json({ message: 'Email sent' });
     } catch (error) {
       return this.fail(error as Error);
     }

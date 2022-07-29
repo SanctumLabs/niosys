@@ -3,6 +3,7 @@ import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendNotification from '@core/domain/sendnotification';
+import logger from '@logger';
 import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
 import notificationRequestSchema, { NotificationRequestDto } from './dto';
@@ -16,7 +17,7 @@ export default class NotificationRestApi extends BaseRestApi {
     this.sendNotificationSvc = sendNotification;
   }
 
-  @httpPost('send')
+  @httpPost('/send')
   async sendNotification(
     @requestBody() payload: NotificationRequestDto,
     @response() res: Response,
@@ -24,23 +25,23 @@ export default class NotificationRestApi extends BaseRestApi {
     try {
       schemaValidator(notificationRequestSchema, payload);
     } catch (error) {
-      this.badRequest((error as Error).message);
+      const err = error as Error;
+      res.status(400).json({ message: err.message });
+      return;
     }
 
     const { userId, channels } = payload;
 
     try {
-      const sendNotificationResult = await this.sendNotificationSvc.execute({ userId, channels });
+      await this.sendNotificationSvc.execute({ userId, channels });
 
-      if (sendEmailResult.isLeft()) {
-        const error = sendEmailResult.value;
-
-        return this.badRequest(error.getValue());
-      }
-
-      return this.ok({ message: 'Email sent' });
+      res.status(200).json({ message: 'Notification sent' });
+      return;
     } catch (error) {
-      return this.fail(error as Error);
+      const err = error as Error;
+      logger.error(`[NotificationRestApi]: Failed to send notification`, err);
+      res.status(500).json({ message: err.message });
+      return;
     }
   }
 }

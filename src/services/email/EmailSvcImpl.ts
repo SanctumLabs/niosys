@@ -16,10 +16,6 @@ export default class EmailService implements EmailSvc {
 
   async sendEmail(request: SendEmailRequest): Promise<void> {
     const payload: EmailRequestDto = {
-      from: request.from,
-      to: request.to.map((recipient) => recipient),
-      cc: request.cc ? request.cc.map((recipient) => recipient) : undefined,
-      bcc: request.bcc ? request.bcc.map((recipient) => recipient) : undefined,
       subject: request.subject,
       message: request.message,
       attachments: request.attachments

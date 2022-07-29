@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import Repository from '@core/adapters/Repository';
 import { UserDevice } from './entities';
 

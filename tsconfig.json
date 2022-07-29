@@ -29,10 +29,12 @@
             "@logger": ["infra/logger/index.ts"],
             "@restClient": ["infra/api/RestClient.ts"],
             "@dbClient": ["infra/db/index.ts"],
+            "@queueClient": ["infra/queue/index.ts"],
             "@datasource": ["infra/db/Datasource.ts"],
             "@config": ["config/index.ts"],
             "@dbConfig": ["config/db.ts"],
             "@envConfig": ["config/env.ts"],
+            "@queueConfig": ["config/queue.ts"],
             "@core/*": ["core/*"],
             "@domain/*": ["core/domain/*"],
             "@userRepository": ["core/domain/users/UserRepository.ts"],
@@ -46,6 +48,7 @@
             "@notificationSvc": ["services/notification/index.ts"],
             "@database/*": ["database/*"],
             "@utils/*": ["utils/*"],
+            "@workers/*": ["workers/*"],
         }
     },
     "include": [

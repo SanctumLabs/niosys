@@ -63,7 +63,6 @@ export default class UserRepositoryImpl implements UserRepository {
           devices: true,
         },
       });
-
       if (user) {
         return UserMapper.toDomain(user);
       }
@@ -103,10 +102,6 @@ export default class UserRepositoryImpl implements UserRepository {
   }
 
   delete(t: User): Promise<any> {
-    throw new Error('Method not implemented.');
-  }
-
-  getById(id: string | number): Promise<User> {
     throw new Error('Method not implemented.');
   }
 

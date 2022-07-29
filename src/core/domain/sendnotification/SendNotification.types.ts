@@ -1,8 +1,3 @@
-import { AppError } from '@core/AppError';
-import { Either } from '@utils/monad/Either';
-import Result from '@utils/monad/Result';
-import { SendNotificationErrors } from './SendNotificationErrors';
-
 type EmailAttachmentRequest = {
   filename: string;
   content: string;
@@ -31,11 +26,3 @@ export type SendNotificationRequest = {
     push: PushRequest;
   };
 };
-
-export type SendNotificationResponse = Either<
-  | SendNotificationErrors.InvalidDeviceToken
-  | SendNotificationErrors.InvalidMessage
-  | AppError.UnexpectedError
-  | Result<any>,
-  Result<void>
->;

@@ -2,7 +2,6 @@ export default {
   SendEmail: Symbol.for('SendEmail'),
   EmailSvc: Symbol.for('EmailSvc'),
   SendNotification: Symbol.for('SendNotification'),
-  SendPushNotification: Symbol.for('SendPushNotification'),
   NotificationSvc: Symbol.for('NotificationSvc'),
   SendSms: Symbol.for('SendSms'),
   SmsSvc: Symbol.for('SmsSvc'),
@@ -14,4 +13,10 @@ export default {
   GetUserById: Symbol.for('GetUserById'),
   RegisterDevice: Symbol.for('RegisterDevice'),
   GetDeviceById: Symbol.for('GetDeviceById'),
+  QueueClient: Symbol.for('QueueClient'),
+  EmailQueue: Symbol.for('EmailQueue'),
+  SmsQueue: Symbol.for('SmsQueue'),
+  AndroidPushQueue: Symbol.for('AndroidPushQueue'),
+  IosPushQueue: Symbol.for('IoSPushQueue'),
+  PushNotificationClient: Symbol.for('PushNotificationClient'),
 };

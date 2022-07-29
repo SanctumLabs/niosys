@@ -107,12 +107,8 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     throw new Error('Method not implemented.');
   }
 
-  getById(id: string | number): Promise<UserDevice> {
-    throw new Error('Method not implemented.');
-  }
-
-  save(t: UserDevice): Promise<any> {
-    throw new Error('Method not implemented.');
+  save(t: UserDevice): Promise<UserDevice | null> {
+    return this.create(t);
   }
 
   update(t: UserDevice): Promise<UserDevice> {
