@@ -7,7 +7,7 @@
   "scripts": {
     "prestart:dev": "npm run build",
     "start": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/app.js",
-    "start:dev": "NODE_ENV=development concurrently \"npm run watch:build\" \"npm run watch:server\"",
+    "start:dev": "NODE_ENV=development concurrently \"npm run watch:build\" \"npm run watch:server\" \"npm run start:workers\"",
     "start:workers": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/workers/index.js",
     "build": "npx tsc",
     "prebuild": "npm run clean",
