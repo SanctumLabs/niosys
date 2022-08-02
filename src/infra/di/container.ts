@@ -1,14 +1,14 @@
 import { makeLoggerMiddleware } from 'inversify-logger-middleware';
 import { Container } from 'inversify';
 import config from '@config';
-import SendEmail from '@domain/sendemail';
-import EmailSvc from '@domain/sendemail/EmailSvc';
+import SendEmail from '@core/domain/notifications/sendemail';
+import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
 import EmailService from '@emailSvc';
-import SendSms from '@domain/sendsms';
-import SmsService from '@domain/sendsms/SmsSvc';
+import SendSms from '@domain/notifications/sendsms';
+import SmsService from '@domain/notifications/sendsms/SmsSvc';
 import SmsServiceImpl from '@smsSvc';
-import SendNotification from '@domain/sendnotification';
-import NotificationSvc from '@domain/sendnotification/NotificationSvc';
+import SendNotification from '@domain/notifications/sendnotification';
+import NotificationSvc from '@domain/notifications/sendnotification/NotificationSvc';
 import NotificationServiceImpl from '@notificationSvc';
 import RestClient from '@restClient';
 import DatabaseClient from '@dbClient';
@@ -29,6 +29,15 @@ import {
   AndroidPnQueueSvcImpl,
   IOSPnQueueSvcImpl,
 } from '@services';
+import Worker from '@core/adapters/Worker';
+import { EmailDltWorker, EmailRetryWorker, EmailWorker } from '@workers/email';
+import { SmsDltWorker, SmsRetryWorker, SmsWorker } from '@workers/sms';
+import { IOSPnDltWorker, IOSPnRetryWorker, IOSPnWorker } from '@workers/ios';
+import { AndroidPnDltWorker, AndroidPnRetryWorker, AndroidPnWorker } from '@workers/android';
+import AndroidPnSvc from '@core/domain/notifications/sendandroidpn/AndroidPnSvc';
+import IOSPnSvc from '@core/domain/notifications/sendiospn/IosPnSvc';
+import AndroidPnService from '@androidPnSvc';
+import IosPnService from '@iosPnSvc';
 import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
@@ -63,5 +72,19 @@ container.bind<QueueSvc>(modules.SmsQueue).to(SmsQueueSvcImpl);
 container.bind<QueueSvc>(modules.AndroidPushQueue).to(AndroidPnQueueSvcImpl);
 container.bind<QueueSvc>(modules.IosPushQueue).to(IOSPnQueueSvcImpl);
 container.bind<PushNotificationClient>(modules.PushNotificationClient).to(PushNotificationClient);
+// container.bind<Worker>(modules.EmailWorker).to(EmailWorker);
+// container.bind<Worker>(modules.EmailRetryWorker).to(EmailRetryWorker);
+// container.bind<Worker>(modules.EmailDltWorker).to(EmailDltWorker);
+// container.bind<Worker>(modules.SmsWorker).to(SmsWorker);
+// container.bind<Worker>(modules.SmsDltWorker).to(SmsDltWorker);
+// container.bind<Worker>(modules.SmsRetryWorker).to(SmsRetryWorker);
+// container.bind<Worker>(modules.IOSWorker).to(IOSPnWorker);
+// container.bind<Worker>(modules.IOSDltWorker).to(IOSPnDltWorker);
+// container.bind<Worker>(modules.IOSRetryWorker).to(IOSPnRetryWorker);
+// container.bind<Worker>(modules.AndroidWorker).to(AndroidPnWorker);
+// container.bind<Worker>(modules.AndroidDltWorker).to(AndroidPnDltWorker);
+// container.bind<Worker>(modules.AndroidRetryWorker).to(AndroidPnRetryWorker);
+container.bind<AndroidPnSvc>(modules.AndroidPnSvc).to(AndroidPnService);
+container.bind<IOSPnSvc>(modules.IOSPnSvc).to(IosPnService);
 
 export default container;

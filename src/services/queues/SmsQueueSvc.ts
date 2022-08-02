@@ -7,7 +7,7 @@ import logger from '@logger';
 import {
   NotificationRequest,
   SmsNotificationRequest,
-} from '@core/domain/sendnotification/NotificationSvc';
+} from '@core/domain/notifications/sendnotification/NotificationSvc';
 
 const {
   queue: {
@@ -51,7 +51,7 @@ export default class SmsQueueSvcImpl implements QueueSvc {
   async send(message: SmsMessage): Promise<unknown> {
     try {
       const payload = JSON.stringify(message);
-      logger.info(`Sending Message ${payload} to queue ${name}`);
+      logger.info(`[SMSQueueSvc]: Sending Message ${payload} to queue ${name}`);
 
       const channel = await this.queueClient.channel();
 

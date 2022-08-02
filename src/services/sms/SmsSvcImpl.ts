@@ -1,5 +1,5 @@
-import { SendSmsRequest } from '@core/domain/sendsms/SendSms.types';
-import SmsSvc from '@domain/sendsms/SmsSvc';
+import { SendSmsRequest } from '@core/domain/notifications/sendsms/SendSms.types';
+import SmsSvc from '@domain/notifications/sendsms/SmsSvc';
 import { injectable } from 'inversify';
 
 @injectable()

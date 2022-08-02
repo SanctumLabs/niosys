@@ -1,5 +1,5 @@
 import Result from '@utils/monad/Result';
-import UseCaseError from '../../usecase/UseCaseError';
+import UseCaseError from '../../../usecase/UseCaseError';
 
 export class SendNotificationError extends Result<UseCaseError> {
   constructor(deviceToken: string) {

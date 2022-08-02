@@ -3,7 +3,7 @@ import Result from '@utils/monad/Result';
 import { left } from '@utils/monad/Left';
 import { right } from '@utils/monad/Right';
 import { inject, injectable } from 'inversify';
-import UseCase from '../../usecase/UseCase';
+import UseCase from '../../../usecase/UseCase';
 import { SmsMessage, SmsParticipant } from './entities';
 import { SendSmsRequest, SendSmsResponse } from './SendSms.types';
 import SmsSvc from './SmsSvc';

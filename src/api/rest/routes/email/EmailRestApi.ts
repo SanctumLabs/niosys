@@ -2,7 +2,7 @@ import { Response } from 'express';
 import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
-import SendEmail from '@core/domain/sendemail';
+import SendEmail from '@core/domain/notifications/sendemail';
 import logger from '@logger';
 import BaseRestApi from '../../BaseRestApi';
 import { EmailRequestDto, emailRequestSchema } from '../notification/dto/Email.dto';

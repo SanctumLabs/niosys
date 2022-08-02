@@ -7,7 +7,7 @@
   "scripts": {
     "prestart:dev": "npm run build",
     "start": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/app.js",
-    "start:dev": "NODE_ENV=development concurrently \"npm run watch:build\" \"npm run watch:server\" \"npm run start:workers\"",
+    "start:dev": "NODE_ENV=development concurrently \"npm run watch:build\" \"npm run watch:server\"",
     "start:workers": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/workers/index.js",
     "build": "npx tsc",
     "prebuild": "npm run clean",
@@ -35,6 +35,7 @@
     "helmet": "^5.1.0",
     "inversify": "^6.0.1",
     "inversify-express-utils": "^6.4.3",
+    "inversify-inject-decorators": "^3.1.0",
     "inversify-logger-middleware": "^3.1.0",
     "jsonwebtoken": "^8.5.1",
     "lodash": "^4.17.21",
@@ -112,6 +113,8 @@
     "@notificationSvc": "build/services/notification/index.js",
     "@database/*": "build/database",
     "@utils/*": "build/utils",
-    "@workers": "build/workers/"
+    "@workers": "build/workers/",
+    "@androidPnSvc": "build/services/android/index.js",
+    "@iosPnSvc": "build/services/ios/index.js"
   }
 }

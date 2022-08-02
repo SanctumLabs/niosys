@@ -49,6 +49,8 @@
             "@database/*": ["database/*"],
             "@utils/*": ["utils/*"],
             "@workers/*": ["workers/*"],
+            "@androidPnSvc": ["services/android/index.ts"],
+            "@iosPnSvc": ["services/ios/index.ts"],
         }
     },
     "include": [

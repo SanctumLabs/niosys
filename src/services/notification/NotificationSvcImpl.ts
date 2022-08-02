@@ -1,7 +1,9 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
-import NotificationSvc, { NotificationRequest } from '@domain/sendnotification/NotificationSvc';
+import NotificationSvc, {
+  NotificationRequest,
+} from '@domain/notifications/sendnotification/NotificationSvc';
 import QueueSvc from '@core/adapters/QueueSvc';
 
 @injectable()

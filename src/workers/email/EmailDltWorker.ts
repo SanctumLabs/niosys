@@ -1,32 +1,52 @@
 import config from '../../config';
 import amqplib from 'amqplib';
+import { inject, injectable } from 'inversify';
+import WorkerImpl from '@workers/Worker';
+import types from '@di/modules';
 
 const {
   queue: {
-    host,
-    user,
-    password,
     queues: {
-      email: { name, dlx },
+      email: { dltQueue, dlx },
     },
   },
 } = config;
 
-export default (async () => {
-  const connection = await amqplib.connect({
-    hostname: host,
-    username: user,
-    password,
-  });
+@injectable()
+export default class EmailDltWorker extends WorkerImpl {
+  // @inject(types.EmailSvc)
+  // private emailSvc!: EmailSvc;
 
-  const channel = await connection.createChannel();
+  constructor() {
+    super(dltQueue, dlx);
+  }
 
-  channel.assertQueue(name, {
-    durable: true,
-    deadLetterExchange: dlx,
-  });
+  consume(): Promise<unknown> {
+    return super.consume();
+  }
 
-  channel.consume(name, (message: unknown) => {
-    console.log(`[EmailWorker]: Received message: ${message}`);
-  });
-})();
+  async process(message: amqplib.ConsumeMessage): Promise<void> {
+    const { content, properties, fields } = message;
+    const data = content.toString();
+    // process dead letter
+  }
+}
+
+// export default (async () => {
+//   const connection = await amqplib.connect({
+//     hostname: host,
+//     username: user,
+//     password,
+//   });
+
+//   const channel = await connection.createChannel();
+
+//   channel.assertQueue(name, {
+//     durable: true,
+//     deadLetterExchange: dlx,
+//   });
+
+//   channel.consume(name, (message: unknown) => {
+//     console.log(`[EmailWorker]: Received message: ${message}`);
+//   });
+// })();

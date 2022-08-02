@@ -7,7 +7,7 @@ import logger from '@logger';
 import {
   EmailNotificationRequest,
   NotificationRequest,
-} from '@core/domain/sendnotification/NotificationSvc';
+} from '@core/domain/notifications/sendnotification/NotificationSvc';
 
 const {
   queue: {

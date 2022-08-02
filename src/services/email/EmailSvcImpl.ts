@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
-import EmailSvc from '@domain/sendemail/EmailSvc';
-import { SendEmailRequest } from '@core/domain/sendemail/SendEmail.types';
+import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
+import { SendEmailRequest } from '@core/domain/notifications/sendemail/SendEmail.types';
 import RestClient from '@restClient';
 import types from '@di/modules';
 import { EmailRequestDto, EmailResponseDto } from './Email.dto';
