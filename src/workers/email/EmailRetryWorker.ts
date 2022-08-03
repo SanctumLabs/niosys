@@ -1,9 +1,10 @@
 import config from '@config';
 import amqplib from 'amqplib';
-import WorkerImpl from '@workers/Worker';
+import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
+import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -15,15 +16,18 @@ const {
 
 @injectable()
 export default class EmailRetryWorker extends WorkerImpl {
-  @inject(types.EmailSvc)
-  private emailSvc!: EmailSvc;
+  private emailSvc: EmailSvc;
 
-  constructor() {
-    super(retryQueue, dlx, dltQueue);
+  constructor(
+    @inject(types.EmailSvc) emailSvc: EmailSvc,
+    @inject(types.QueueClient) queueClient: QueueClient,
+  ) {
+    super(queueClient, retryQueue, dlx, dltQueue);
+    this.emailSvc = emailSvc;
   }
 
-  consume(): Promise<unknown> {
-    return super.consume();
+  async consume(): Promise<unknown> {
+    return await super.consume();
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
@@ -33,22 +37,3 @@ export default class EmailRetryWorker extends WorkerImpl {
     // await this.emailSvc.sendEmail(request);
   }
 }
-
-// export default (async () => {
-//   const connection = await amqplib.connect({
-//     hostname: host,
-//     username: user,
-//     password,
-//   });
-
-//   const channel = await connection.createChannel();
-
-//   channel.assertQueue(name, {
-//     durable: true,
-//     deadLetterExchange: dlx,
-//   });
-
-//   channel.consume(name, (message: unknown) => {
-//     console.log(`[EmailWorker]: Received message: ${message}`);
-//   });
-// })();

@@ -1,44 +1,43 @@
 import amqplib from 'amqplib';
 import logger from '@logger';
 import Worker from '@core/adapters/Worker';
-import types from '@di/modules';
 import QueueClient from '@queueClient';
-import { lazyInject } from '@di/config';
+import { injectable, unmanaged } from 'inversify';
 
-export default class WorkerImpl implements Worker {
-  @lazyInject(types.QueueClient)
-  private queueClient!: QueueClient;
-  private channel!: amqplib.Channel;
+@injectable()
+export default abstract class WorkerImpl implements Worker {
+  private queueClient: QueueClient;
   private queueName: string;
   private dlx: string;
   private retryQueue: string | undefined;
 
-  constructor(queueName: string, dlx: string, retryQueue?: string) {
+  public constructor(
+    queueClient: QueueClient,
+    @unmanaged() queueName: string,
+    @unmanaged() dlx: string,
+    @unmanaged() retryQueue?: string,
+  ) {
+    this.queueClient = queueClient;
     this.queueName = queueName;
     this.dlx = dlx;
     this.retryQueue = retryQueue;
-
-    this.queueClient
-      .channel()
-      .then((chan) => {
-        chan.assertQueue(queueName, {
-          durable: true,
-          deadLetterExchange: dlx,
-        });
-        // prefetch only 1 message. This will tell the broker to only send 1 message to this worker
-        chan.prefetch(1);
-        this.channel = chan;
-      })
-      .catch((err) => {
-        logger.error(`Failed to create channel`, err);
-      });
   }
 
   async consume(): Promise<unknown> {
     const clazz = Reflect.getPrototypeOf(this);
     const workerName = clazz ? clazz.constructor.name : 'Worker';
 
-    this.channel.consume(
+    const channel = await this.queueClient.channel();
+
+    channel.assertQueue(this.queueName, {
+      durable: true,
+      deadLetterExchange: this.dlx,
+    });
+
+    // prefetch only 1 message. This will tell the broker to only send 1 message to this worker
+    channel.prefetch(1);
+
+    channel.consume(
       this.queueName,
       async (message: amqplib.ConsumeMessage | null) => {
         if (message) {
@@ -47,7 +46,7 @@ export default class WorkerImpl implements Worker {
           try {
             await this.process(message);
 
-            this.channel.ack(message);
+            channel.ack(message);
           } catch (error) {
             logger.error(
               `[${workerName}]: Failed processing message: ${JSON.stringify(message)}`,
@@ -57,12 +56,12 @@ export default class WorkerImpl implements Worker {
 
             if (this.retryQueue) {
               // send to retry queue
-              this.channel.assertQueue(this.retryQueue, {
+              channel.assertQueue(this.retryQueue, {
                 durable: true,
                 deadLetterExchange: this.dlx,
               });
 
-              this.channel.sendToQueue(this.retryQueue, content, {
+              channel.sendToQueue(this.retryQueue, content, {
                 persistent: true,
                 contentType,
                 timestamp,

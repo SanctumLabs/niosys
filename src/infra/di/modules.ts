@@ -21,7 +21,6 @@ export default {
   PushNotificationClient: Symbol.for('PushNotificationClient'),
   AndroidPnSvc: Symbol.for('AndroidPnSvc'),
   IOSPnSvc: Symbol.for('IOSPnSvc'),
-  Worker: Symbol.for('Worker'),
   EmailWorker: Symbol.for('EmailWorker'),
   EmailDltWorker: Symbol.for('EmailDltWorker'),
   EmailRetryWorker: Symbol.for('EmailRetryWorker'),

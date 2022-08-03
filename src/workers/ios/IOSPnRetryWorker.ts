@@ -1,9 +1,10 @@
-import config from '../../config';
+import config from '@config';
 import amqplib from 'amqplib';
-import WorkerImpl from '@workers/Worker';
+import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import IOSPnSvc from '@core/domain/notifications/sendiospn/IosPnSvc';
+import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -15,15 +16,18 @@ const {
 
 @injectable()
 export default class IOSPnRetryWorker extends WorkerImpl {
-  @inject(types.IOSPnSvc)
-  private iosPnSvc!: IOSPnSvc;
+  private iosPnSvc: IOSPnSvc;
 
-  constructor() {
-    super(retryQueue, dlx, dltQueue);
+  constructor(
+    @inject(types.IOSPnSvc) iosPnSvc: IOSPnSvc,
+    @inject(types.QueueClient) queueClient: QueueClient,
+  ) {
+    super(queueClient, retryQueue, dlx, dltQueue);
+    this.iosPnSvc = iosPnSvc;
   }
 
-  consume(): Promise<unknown> {
-    return super.consume();
+  async consume(): Promise<unknown> {
+    return await super.consume();
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
@@ -33,22 +37,3 @@ export default class IOSPnRetryWorker extends WorkerImpl {
     await this.iosPnSvc.pushNotification(request);
   }
 }
-
-// export default (async () => {
-//   const connection = await amqplib.connect({
-//     hostname: host,
-//     username: user,
-//     password,
-//   });
-
-//   const channel = await connection.createChannel();
-
-//   channel.assertQueue(name, {
-//     durable: true,
-//     deadLetterExchange: dlx,
-//   });
-
-//   channel.consume(name, (message: unknown) => {
-//     console.log(`[IOSPnWorker]: Received message: ${message}`);
-//   });
-// })();

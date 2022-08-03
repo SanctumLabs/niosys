@@ -3,58 +3,42 @@ require('dotenv').config();
 
 import 'reflect-metadata';
 import 'module-alias/register';
-import { AndroidPnWorker, AndroidPnDltWorker, AndroidPnRetryWorker } from './android';
-import { EmailWorker, EmailDltWorker, EmailRetryWorker } from './email';
-import { IOSPnWorker, IOSPnDltWorker, IOSPnRetryWorker } from './ios';
-import { SmsWorker, SmsDltWorker, SmsRetryWorker } from './sms';
+import container from '@di/container';
+import types from '@di/modules';
+import Worker from '@core/adapters/Worker';
 
-const emailWorker = new EmailWorker();
+const emailWorker = container.get<Worker>(types.EmailWorker);
 emailWorker.consume();
 
-const emailDltWorker = new EmailDltWorker();
+const emailDltWorker = container.get<Worker>(types.EmailDltWorker);
 emailDltWorker.consume();
 
-const emailRetryWorker = new EmailRetryWorker();
+const emailRetryWorker = container.get<Worker>(types.EmailRetryWorker);
 emailRetryWorker.consume();
 
-const androidPnWorker = new AndroidPnWorker();
+const androidPnWorker = container.get<Worker>(types.AndroidWorker);
 androidPnWorker.consume();
 
-const androidPnDltWorker = new AndroidPnDltWorker();
+const androidPnDltWorker = container.get<Worker>(types.AndroidDltWorker);
 androidPnDltWorker.consume();
 
-const androidPnRetryWorker = new AndroidPnRetryWorker();
+const androidPnRetryWorker = container.get<Worker>(types.AndroidRetryWorker);
 androidPnRetryWorker.consume();
 
-const iosPnWorker = new IOSPnWorker();
+const iosPnWorker = container.get<Worker>(types.IOSWorker);
 iosPnWorker.consume();
 
-const iosPnDltWorker = new IOSPnDltWorker();
+const iosPnDltWorker = container.get<Worker>(types.IOSDltWorker);
 iosPnDltWorker.consume();
 
-const iosPnRetryWorker = new IOSPnRetryWorker();
+const iosPnRetryWorker = container.get<Worker>(types.IOSRetryWorker);
 iosPnRetryWorker.consume();
 
-const smsWorker = new SmsWorker();
+const smsWorker = container.get<Worker>(types.SmsWorker);
 smsWorker.consume();
 
-const smsDltWorker = new SmsDltWorker();
+const smsDltWorker = container.get<Worker>(types.SmsDltWorker);
 smsDltWorker.consume();
 
-const smsRetryWorker = new SmsRetryWorker();
+const smsRetryWorker = container.get<Worker>(types.SmsRetryWorker);
 smsRetryWorker.consume();
-
-// export {
-//   AndroidPnWorker,
-//   AndroidPnDltWorker,
-//   AndroidPnRetryWorker,
-//   EmailWorker,
-//   EmailDltWorker,
-//   EmailRetryWorker,
-//   IOSPnWorker,
-//   IOSPnDltWorker,
-//   IOSPnRetryWorker,
-//   SmsWorker,
-//   SmsDltWorker,
-//   SmsRetryWorker,
-// };

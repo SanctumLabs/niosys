@@ -1,10 +1,10 @@
 import config from '@config';
 import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
 import types from '@di/modules';
-import WorkerImpl from '@workers/Worker';
+import QueueClient from '@infra/queue';
+import WorkerImpl from '@workers/WorkerImpl';
 import amqplib from 'amqplib';
-import { lazyInject } from '@di/config';
-// import { inject, injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 
 const {
   queue: {
@@ -14,16 +14,23 @@ const {
   },
 } = config;
 
+@injectable()
 export default class EmailWorker extends WorkerImpl {
-  @lazyInject(types.QueueClient)
-  private emailSvc!: EmailSvc;
+  private emailSvc: EmailSvc;
 
-  constructor() {
-    super(name, dlx, retryQueue);
+  constructor(
+    @inject(types.EmailSvc) emailSvc: EmailSvc,
+    @inject(types.QueueClient) queueClient: QueueClient,
+    queueName = name,
+    deadLetterExchange = dlx,
+    retryQueueName = retryQueue,
+  ) {
+    super(queueClient, queueName, deadLetterExchange, retryQueueName);
+    this.emailSvc = emailSvc;
   }
 
-  consume(): Promise<unknown> {
-    return super.consume();
+  async consume(): Promise<unknown> {
+    return await super.consume();
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
@@ -33,47 +40,3 @@ export default class EmailWorker extends WorkerImpl {
     // await this.emailSvc.sendEmail(request);
   }
 }
-
-// export default (async () => {
-//   Worker({
-//     workerName: 'EmailWorker',
-//     queue: name,
-//     retryQueue,
-//     dlx,
-//     task(e) {
-
-//     },
-//   });
-
-//   this.quchannel.consume(
-//     name,
-//     (message: amqplib.ConsumeMessage | null) => {
-//       if (message) {
-//         try {
-//           console.log(`[EmailWorker]: Received message: ${message}`);
-//           // send email
-//           channel.ack(message);
-//         } catch (error) {
-//           const { timestamp, correlationId, messageId, contentType } = message.properties;
-
-//           // send to retry queue
-//           channel.assertQueue(retryQueue, {
-//             durable: true,
-//             deadLetterExchange: dlx,
-//           });
-
-//           channel.sendToQueue(retryQueue, message.content, {
-//             persistent: true,
-//             contentType,
-//             timestamp,
-//             correlationId,
-//             messageId,
-//           });
-//         }
-//       }
-//     },
-//     {
-//       noAck: false,
-//     },
-//   );
-// })();

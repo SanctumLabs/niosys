@@ -1,8 +1,9 @@
 import config from '@config';
-import WorkerImpl from '@workers/Worker';
+import WorkerImpl from '@workers/WorkerImpl';
 import amqplib from 'amqplib';
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
+import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -14,11 +15,8 @@ const {
 
 @injectable()
 export default class IOSPnDltWorker extends WorkerImpl {
-  // @inject(types.EmailSvc)
-  // private emailSvc!: EmailSvc;
-
-  constructor() {
-    super(dltQueue, dlx);
+  constructor(@inject(types.QueueClient) queueClient: QueueClient) {
+    super(queueClient, dltQueue, dlx);
   }
 
   consume(): Promise<unknown> {
@@ -33,22 +31,3 @@ export default class IOSPnDltWorker extends WorkerImpl {
     // process dead letter
   }
 }
-
-// export default (async () => {
-//   const connection = await amqplib.connect({
-//     hostname: host,
-//     username: user,
-//     password,
-//   });
-
-//   const channel = await connection.createChannel();
-
-//   channel.assertQueue(name, {
-//     durable: true,
-//     deadLetterExchange: dlx,
-//   });
-
-//   channel.consume(name, (message: unknown) => {
-//     console.log(`[IOSPnWorker]: Received message: ${message}`);
-//   });
-// })();

@@ -2,8 +2,9 @@ import config from '@config';
 import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import WorkerImpl from '@workers/Worker';
+import WorkerImpl from '@workers/WorkerImpl';
 import AndroidPnSvc from '@core/domain/notifications/sendandroidpn/AndroidPnSvc';
+import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -15,15 +16,18 @@ const {
 
 @injectable()
 export default class AndroidPnWorker extends WorkerImpl {
-  @inject(types.AndroidPnSvc)
-  private androidPnSvc!: AndroidPnSvc;
+  private androidPnSvc: AndroidPnSvc;
 
-  constructor() {
-    super(name, dlx, retryQueue);
+  constructor(
+    @inject(types.AndroidPnSvc) androidPnSvc: AndroidPnSvc,
+    @inject(types.QueueClient) queueClient: QueueClient,
+  ) {
+    super(queueClient, name, dlx, retryQueue);
+    this.androidPnSvc = androidPnSvc;
   }
 
-  consume(): Promise<unknown> {
-    return super.consume();
+  async consume(): Promise<unknown> {
+    return await super.consume();
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
@@ -33,22 +37,3 @@ export default class AndroidPnWorker extends WorkerImpl {
     await this.androidPnSvc.pushNotification(request);
   }
 }
-
-// export default (async () => {
-//   const connection = await amqplib.connect({
-//     hostname: host,
-//     username: user,
-//     password,
-//   });
-
-//   const channel = await connection.createChannel();
-
-//   channel.assertQueue(name, {
-//     durable: true,
-//     deadLetterExchange: dlx,
-//   });
-
-//   channel.consume(name, (message: unknown) => {
-//     console.log(`[AndroidPnWorker]: Received message: ${message}`);
-//   });
-// })();

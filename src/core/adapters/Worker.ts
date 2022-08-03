@@ -9,5 +9,5 @@ export default interface Worker {
    * Consumes a message from a queue
    * @param message Message to consume
    */
-  consume(): Promise<unknown>;
+  consume(): unknown;
 }
