@@ -1,23 +1,29 @@
 import amqplib from 'amqplib';
+import { inject, injectable, unmanaged } from 'inversify';
+import types from '@di/modules';
 import logger from '@logger';
 import Worker from '@core/adapters/Worker';
 import QueueClient from '@queueClient';
-import { injectable, unmanaged } from 'inversify';
+import { hashFn } from '@utils/hash';
+import CacheClient from '@cacheClient';
 
 @injectable()
 export default abstract class WorkerImpl implements Worker {
-  private queueClient: QueueClient;
   private queueName: string;
   private dlx: string;
   private retryQueue: string | undefined;
 
+  @inject(types.QueueClient)
+  private queueClient!: QueueClient;
+
+  @inject(types.CacheClient)
+  private cacheClient!: CacheClient;
+
   public constructor(
-    queueClient: QueueClient,
     @unmanaged() queueName: string,
     @unmanaged() dlx: string,
     @unmanaged() retryQueue?: string,
   ) {
-    this.queueClient = queueClient;
     this.queueName = queueName;
     this.dlx = dlx;
     this.retryQueue = retryQueue;
@@ -44,7 +50,20 @@ export default abstract class WorkerImpl implements Worker {
           const { properties, content } = message;
           logger.info(`[${workerName}]: Received message: ${JSON.stringify(message)}`);
           try {
-            await this.process(message);
+            const hash = hashFn(message);
+
+            // query cache for hash;
+            const existingMessage = await this.cacheClient.get(hash);
+
+            if (existingMessage) {
+              // if hash exists, discard message
+              logger.warn(`[${workerName}] Discarding message ${message} as already sent`);
+              return;
+            } else {
+              // else process message;
+              await this.cacheClient.set(hash, message.content);
+              await this.process(message);
+            }
 
             channel.ack(message);
           } catch (error) {

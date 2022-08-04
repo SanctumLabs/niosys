@@ -4,6 +4,7 @@ import env from './env';
 import app from './app'
 import queue from './queue';
 import pn from './pn';
+import cache from './cache'
 
 export default {
   db,
@@ -12,4 +13,5 @@ export default {
   app,
   queue,
   pn,
+  cache,
 };

@@ -1,9 +1,7 @@
 import config from '@config';
 import WorkerImpl from '@workers/WorkerImpl';
 import amqplib from 'amqplib';
-import types from '@di/modules';
-import { inject, injectable } from 'inversify';
-import QueueClient from '@infra/queue';
+import { injectable } from 'inversify';
 
 const {
   queue: {
@@ -15,8 +13,8 @@ const {
 
 @injectable()
 export default class IOSPnDltWorker extends WorkerImpl {
-  constructor(@inject(types.QueueClient) queueClient: QueueClient) {
-    super(queueClient, dltQueue, dlx);
+  constructor() {
+    super(dltQueue, dlx);
   }
 
   consume(): Promise<unknown> {

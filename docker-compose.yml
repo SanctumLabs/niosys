@@ -18,10 +18,12 @@ services:
     image: redis:7.0.0
     hostname: cache
     container_name: niosys-cache
+    command: ["redis-server", "/etc/redis/redis.conf"]    
     ports:
       - 6379:6379
     volumes:
       - cache:/data
+      - ./conf/redis/redis.conf:/etc/redis/redis.conf
 
   broker:
       image: rabbitmq:3.7.9-management

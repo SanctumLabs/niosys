@@ -4,7 +4,6 @@ import WorkerImpl from '@workers/WorkerImpl';
 import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -18,11 +17,8 @@ const {
 export default class SmsWorker extends WorkerImpl {
   private smsSvc: SmsSvc;
 
-  constructor(
-    @inject(types.SmsSvc) smsSvc: SmsSvc,
-    @inject(types.QueueClient) queueClient: QueueClient, 
-  ) {
-    super(queueClient, name, dlx, retryQueue);
+  constructor(@inject(types.SmsSvc) smsSvc: SmsSvc) {
+    super(name, dlx, retryQueue);
     this.smsSvc = smsSvc;
   }
 

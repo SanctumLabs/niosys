@@ -21,6 +21,7 @@ import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
 import RegisterDevice from '@core/domain/devices/registerdevice';
 import { GetDeviceById } from '@core/domain/devices/getdevice';
 import QueueClient from '@queueClient';
+import CacheClient from '@cacheClient';
 import QueueSvc from '@core/adapters/QueueSvc';
 import PushNotificationClient from '@infra/pnClient/PnClient';
 import {
@@ -86,5 +87,6 @@ container.bind<Worker>(modules.AndroidDltWorker).to(AndroidPnDltWorker);
 container.bind<Worker>(modules.AndroidRetryWorker).to(AndroidPnRetryWorker);
 container.bind<AndroidPnSvc>(modules.AndroidPnSvc).to(AndroidPnService);
 container.bind<IOSPnSvc>(modules.IOSPnSvc).to(IosPnService);
+container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
 
 export default container;

@@ -4,7 +4,6 @@ import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import SmsSvc from '@core/domain/notifications/sendsms/SmsSvc';
-import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -18,11 +17,8 @@ const {
 export default class SmsRetryWorker extends WorkerImpl {
   private smsSvc: SmsSvc;
 
-  constructor(
-    @inject(types.SmsSvc) smsSvc: SmsSvc,
-    @inject(types.QueueClient) queueClient: QueueClient,
-  ) {
-    super(queueClient, retryQueue, dlx, dltQueue);
+  constructor(@inject(types.SmsSvc) smsSvc: SmsSvc) {
+    super(retryQueue, dlx, dltQueue);
     this.smsSvc = smsSvc;
   }
 

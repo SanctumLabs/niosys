@@ -4,7 +4,6 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
 import IOSPnSvc from '@core/domain/notifications/sendiospn/IosPnSvc';
-import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -18,11 +17,8 @@ const {
 export default class IOSPnWorker extends WorkerImpl {
   private iosPnSvc!: IOSPnSvc;
 
-  constructor(
-    @inject(types.IOSPnSvc) iosPnSvc: IOSPnSvc,
-    @inject(types.QueueClient) queueClient: QueueClient,
-  ) {
-    super(queueClient, name, dlx, retryQueue);
+  constructor(@inject(types.IOSPnSvc) iosPnSvc: IOSPnSvc) {
+    super(name, dlx, retryQueue);
     this.iosPnSvc = iosPnSvc;
   }
 

@@ -7,9 +7,11 @@ import { Request, Response } from 'express';
 import server from '@server';
 import config from '@config';
 import DatabaseClient from '@dbClient';
+import CacheClient from '@cacheClient';
 import logger from '@logger';
 
 const db = new DatabaseClient();
+const cache = new CacheClient();
 
 server.setConfig((app) => {
   app.use('/health', (request: Request, response: Response) => {
@@ -28,6 +30,11 @@ server
   .on('listening', () => {
     db.connect().catch((e) => {
       logger.error(`Failed DB connection ${e}`);
+      throw e;
+    });
+
+    cache.connect().catch((e) => {
+      logger.error(`Failed Cache connection ${e}`);
       throw e;
     });
   });

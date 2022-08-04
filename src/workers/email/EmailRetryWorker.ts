@@ -4,7 +4,6 @@ import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
-import QueueClient from '@infra/queue';
 
 const {
   queue: {
@@ -18,11 +17,8 @@ const {
 export default class EmailRetryWorker extends WorkerImpl {
   private emailSvc: EmailSvc;
 
-  constructor(
-    @inject(types.EmailSvc) emailSvc: EmailSvc,
-    @inject(types.QueueClient) queueClient: QueueClient,
-  ) {
-    super(queueClient, retryQueue, dlx, dltQueue);
+  constructor(@inject(types.EmailSvc) emailSvc: EmailSvc) {
+    super(retryQueue, dlx, dltQueue);
     this.emailSvc = emailSvc;
   }
 
