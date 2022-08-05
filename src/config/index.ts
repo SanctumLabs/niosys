@@ -5,6 +5,8 @@ import app from './app'
 import queue from './queue';
 import pn from './pn';
 import cache from './cache'
+import docdb from './docdb';
+import services from './services';
 
 export default {
   db,
@@ -14,4 +16,6 @@ export default {
   queue,
   pn,
   cache,
+  docdb,
+  services,
 };

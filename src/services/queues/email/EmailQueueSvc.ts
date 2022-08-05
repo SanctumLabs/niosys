@@ -4,10 +4,7 @@ import QueueSvc from '@core/adapters/QueueSvc';
 import QueueClient from '@queueClient';
 import config from '@config';
 import logger from '@logger';
-import {
-  EmailNotificationRequest,
-  NotificationRequest,
-} from '@core/domain/notifications/sendnotification/NotificationSvc';
+import { EmailNotificationMessage } from './emailmessage.types';
 
 const {
   queue: {
@@ -16,18 +13,6 @@ const {
     },
   },
 } = config;
-
-type EmailNotificationMessage = {
-  id: string;
-  user: {
-    id: string;
-    email: string;
-    phone?: string;
-    deviceTokens?: string[];
-  };
-  email: EmailNotificationRequest;
-  publishedAt: Date;
-} & Omit<NotificationRequest, 'channels'>;
 
 @injectable()
 export default class EmailQueueSvcImpl implements QueueSvc {

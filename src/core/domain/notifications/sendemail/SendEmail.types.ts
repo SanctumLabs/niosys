@@ -9,6 +9,7 @@ type EmailAttachment = {
 };
 
 export type SendEmailRequest = {
+  email: string;
   subject: string;
   message: string;
   attachments?: EmailAttachment[] | null | undefined;

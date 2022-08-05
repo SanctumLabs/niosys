@@ -1,10 +1,16 @@
 import { inject, injectable } from 'inversify';
-import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
-import { SendEmailRequest } from '@core/domain/notifications/sendemail/SendEmail.types';
+import EmailSvc, { EmailRequestParam } from '@core/domain/notifications/sendemail/EmailSvc';
 import RestClient from '@restClient';
 import types from '@di/modules';
-import { EmailRequestDto, EmailResponseDto } from './Email.dto';
 import logger from '@logger';
+import config from '@config';
+import { EmailRequestDto, EmailResponseDto } from './Email.dto';
+
+const {
+  services: {
+    email: { url, user, password },
+  },
+} = config;
 
 @injectable()
 export default class EmailService implements EmailSvc {
@@ -14,7 +20,7 @@ export default class EmailService implements EmailSvc {
     this.restClient = restClient;
   }
 
-  async sendEmail(request: SendEmailRequest): Promise<void> {
+  async sendEmail(request: EmailRequestParam): Promise<void> {
     const payload: EmailRequestDto = {
       subject: request.subject,
       message: request.message,
@@ -24,7 +30,12 @@ export default class EmailService implements EmailSvc {
     };
 
     try {
-      await this.restClient.post<EmailResponseDto>('', payload);
+      await this.restClient.post<EmailResponseDto>(url, payload, {
+        auth: {
+          username: user,
+          password,
+        },
+      });
       logger.info('Message successfully sent out');
     } catch (error) {
       logger.error('Failed to send out email', error);

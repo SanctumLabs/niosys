@@ -8,10 +8,12 @@ import server from '@server';
 import config from '@config';
 import DatabaseClient from '@dbClient';
 import CacheClient from '@cacheClient';
+import DocDbClient from '@docDbClient';
 import logger from '@logger';
 
 const db = new DatabaseClient();
 const cache = new CacheClient();
+const docdb = new DocDbClient();
 
 server.setConfig((app) => {
   app.use('/health', (request: Request, response: Response) => {
@@ -35,6 +37,11 @@ server
 
     cache.connect().catch((e) => {
       logger.error(`Failed Cache connection ${e}`);
+      throw e;
+    });
+
+    docdb.connect().catch((e) => {
+      logger.error(`Failed DocDb connection ${e}`);
       throw e;
     });
   });

@@ -31,6 +31,7 @@
             "@dbClient": ["infra/db/index.ts"],
             "@queueClient": ["infra/queue/index.ts"],
             "@cacheClient": ["infra/cache/index.ts"],
+            "@docDbClient": ["infra/docdb/index.ts"],
             "@datasource": ["infra/db/Datasource.ts"],
             "@config": ["config/index.ts"],
             "@dbConfig": ["config/db.ts"],
@@ -52,6 +53,10 @@
             "@workers/*": ["workers/*"],
             "@androidPnSvc": ["services/android/index.ts"],
             "@iosPnSvc": ["services/ios/index.ts"],
+            "@emailQueueSvc": ["services/queues/email/index.ts"],
+            "@smsQueueSvc": ["services/queues/sms/index.ts"],
+            "@androidQueueSvc": ["services/queues/android/index.ts"],
+            "@iosQueueSvc": ["services/queues/ios/index.ts"],
         }
     },
     "include": [

@@ -3,7 +3,12 @@ import amqplib from 'amqplib';
 import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
+import EmailSvc, { EmailRequestParam } from '@core/domain/notifications/sendemail/EmailSvc';
+import { EmailNotificationMessage } from '@emailQueueSvc';
+import { WorkerException } from '@workers/exceptions';
+import Notification from '@core/domain/notifications/entities';
+import UniqueEntityId from '@core/entities/UniqueEntityId';
+import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 
 const {
   queue: {
@@ -17,6 +22,9 @@ const {
 export default class EmailRetryWorker extends WorkerImpl {
   private emailSvc: EmailSvc;
 
+  @inject(types.NotificationRepository)
+  private notificationRepo!: NotificationRepository;
+
   constructor(@inject(types.EmailSvc) emailSvc: EmailSvc) {
     super(retryQueue, dlx, dltQueue);
     this.emailSvc = emailSvc;
@@ -27,9 +35,39 @@ export default class EmailRetryWorker extends WorkerImpl {
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
-    const { content } = message;
-    const data = content.toString();
-    const request = {};
-    // await this.emailSvc.sendEmail(request);
+    const { content, properties } = message;
+    const { timestamp, messageId } = properties;
+
+    const data = JSON.parse(content.toString()) as EmailNotificationMessage;
+    const { user, email } = data;
+
+    const { email: emailAddress } = user;
+    const { subject, message: emailMessage, attachments } = email;
+
+    const notification = Notification.create(
+      {
+        user,
+        attempts: 2,
+        publishedAt: timestamp,
+        status: 'pending',
+        email: { subject, message: emailMessage, attachments, status: 'pending' },
+      },
+      new UniqueEntityId(messageId),
+    );
+
+    try {
+      const request: EmailRequestParam = {
+        email: emailAddress,
+        subject,
+        message: emailMessage,
+        attachments,
+      };
+
+      await this.emailSvc.sendEmail(request);
+    } catch (error) {
+      throw new WorkerException(`${error}`);
+    } finally {
+      await this.notificationRepo.create(notification);
+    }
   }
 }

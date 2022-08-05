@@ -38,7 +38,23 @@ services:
       volumes:
           - broker:/var/lib/rabbitmq
 
+  documentdb:
+    image: mongo:4.4.14
+    container_name: niosys-log
+    hostname: niosys
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    volumes:
+      - docdb:/data/db
+
 volumes:
   db:
   cache:
   broker:
+  docdb:

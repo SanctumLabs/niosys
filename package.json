@@ -40,6 +40,7 @@
     "jsonwebtoken": "^8.5.1",
     "lodash": "^4.17.21",
     "module-alias": "^2.2.2",
+    "mongodb": "4.8",
     "nanoid": "3.3.4",
     "object-hash": "^3.0.0",
     "pg": "^8.7.3",
@@ -98,6 +99,7 @@
     "@dbClient": "build/infra/db/index.js",
     "@queueClient": "build/infra/queue/index.js",
     "@cacheClient": "build/infra/cache/index.js",
+    "@docDbClient": "build/infra/docdb/index.js",
     "@datasource": "build/infra/db/Datasource.js",
     "@config": "build/config/index.js",
     "@dbConfig": "build/config/db.js",
@@ -118,6 +120,10 @@
     "@utils/*": "build/utils",
     "@workers": "build/workers/",
     "@androidPnSvc": "build/services/android/index.js",
-    "@iosPnSvc": "build/services/ios/index.js"
+    "@iosPnSvc": "build/services/ios/index.js",
+    "@emailQueueSvc": "build/services/queues/email/index.js",
+    "@smsQueueSvc": "build/services/queues/sms/index.js",
+    "@androidQueueSvc": "build/services/queues/android/index.js",
+    "@iosQueueSvc": "build/services/queues/ios/index.js"
   }
 }

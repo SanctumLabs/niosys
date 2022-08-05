@@ -57,11 +57,14 @@ export default class UserDevice extends Entity<DeviceProps> {
     }
 
     return Result.ok<UserDevice>(
-      new UserDevice({
-        ...props,
-        createdOn: props.createdOn ? props.createdOn : new Date(),
-        updatedOn: props.updatedOn ? props.updatedOn : new Date(),
-      }, id),
+      new UserDevice(
+        {
+          ...props,
+          createdOn: props.createdOn ? props.createdOn : new Date(),
+          updatedOn: props.updatedOn ? props.updatedOn : new Date(),
+        },
+        id,
+      ),
     );
   }
 }

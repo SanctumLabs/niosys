@@ -47,8 +47,11 @@ export default abstract class WorkerImpl implements Worker {
       this.queueName,
       async (message: amqplib.ConsumeMessage | null) => {
         if (message) {
-          const { properties, content } = message;
           logger.info(`[${workerName}]: Received message: ${JSON.stringify(message)}`);
+
+          const { properties, content } = message;
+          const { timestamp, correlationId, messageId, contentType } = properties;
+
           try {
             const hash = hashFn(message);
 
@@ -71,7 +74,6 @@ export default abstract class WorkerImpl implements Worker {
               `[${workerName}]: Failed processing message: ${JSON.stringify(message)}`,
               error,
             );
-            const { timestamp, correlationId, messageId, contentType } = properties;
 
             if (this.retryQueue) {
               // send to retry queue

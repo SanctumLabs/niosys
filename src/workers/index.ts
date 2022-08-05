@@ -6,14 +6,6 @@ import 'module-alias/register';
 import container from '@di/container';
 import types from '@di/modules';
 import Worker from '@core/adapters/Worker';
-import CacheClient from '@cacheClient';
-import logger from '@infra/logger';
-
-const cacheClient = container.get<CacheClient>(types.CacheClient);
-cacheClient.connect().catch((e) => {
-  logger.error(`Failed to connect to Cache`);
-  throw e;
-});
 
 const emailWorker = container.get<Worker>(types.EmailWorker);
 emailWorker.consume();
