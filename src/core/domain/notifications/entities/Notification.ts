@@ -1,5 +1,6 @@
 import Entity from '@core/entities/Entity';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
+import { isEmailValid } from '@utils/utils';
 import Guard from '@utils/validators/Guard';
 
 type User = {
@@ -10,6 +11,10 @@ type User = {
 };
 
 type EmailNotification = {
+  from?: {
+    email: string;
+    name?: string;
+  };
   subject: string;
   message: string;
   attachments?: {
@@ -53,6 +58,18 @@ export default class Notification extends Entity<NotificationProps> {
       { argument: props.status, argumentName: 'status' },
       { argument: props.publishedAt, argumentName: 'publishedAt' },
     ]);
+
+    const { email } = props;
+
+    if (email) {
+      const { from } = email;
+      if (from) {
+        const { email: emailAddress } = from;
+        if (!isEmailValid(emailAddress)) {
+          throw new Error(`Invalid from email address ${emailAddress}`);
+        }
+      }
+    }
 
     if (!entityResult.succeeded) {
       throw new Error(entityResult.message);

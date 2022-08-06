@@ -71,12 +71,30 @@ export default class NotificationRepoImpl implements NotificationRepository {
     }
   }
 
+  async findAllByUser(userId: string): Promise<Notification[]> {
+    try {
+      const cursor = await this.repo.find({
+        user: {
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          id: userId,
+        },
+      });
+      const notificationModels = await cursor.toArray();
+      return notificationModels.map(this.mapper.map);
+    } catch (error) {
+      const err = `Failed to find notifications for user ${userId}`;
+      logger.error(err, error);
+      throw new Error(err);
+    }
+  }
+
   findAllByType(type: string): Promise<Notification[]> {
     throw new Error('Method not implemented.');
   }
 
-  remove(notification: Notification): Promise<void> {
-    throw new Error('Method not implemented.');
+  async remove(notification: Notification): Promise<void> {
+    return await this.delete(notification);
   }
 
   async exists(notification: Notification): Promise<boolean> {
@@ -92,8 +110,17 @@ export default class NotificationRepoImpl implements NotificationRepository {
     }
   }
 
-  delete(t: Notification): Promise<unknown> {
-    throw new Error('Method not implemented.');
+  async delete(notification: Notification): Promise<void> {
+    const { id } = notification;
+    try {
+      const result = await this.repo.deleteOne({ id });
+
+      logger.debug(`DeleteResult ${JSON.stringify(result)}`);
+    } catch (error) {
+      const err = `Failed to delete notification ${JSON.stringify(notification)}`;
+      logger.error(err, error);
+      throw new Error(err);
+    }
   }
 
   async update(notification: Notification): Promise<Notification> {

@@ -2,9 +2,14 @@
 type EmailAttachmentRequest = {
   filename: string;
   content: string;
+  type: string;
 };
 
 export type EmailNotificationRequest = {
+  from?: {
+    email: string;
+    name?: string;
+  };
   subject: string;
   message: string;
   attachments?: EmailAttachmentRequest[];

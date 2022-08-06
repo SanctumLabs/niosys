@@ -7,6 +7,7 @@ import pn from './pn';
 import cache from './cache'
 import docdb from './docdb';
 import services from './services';
+import email from './email';
 
 export default {
   db,
@@ -18,4 +19,5 @@ export default {
   cache,
   docdb,
   services,
+  email,
 };

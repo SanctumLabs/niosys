@@ -1,9 +1,14 @@
 type EmailAttachmentParam = {
   filename: string;
   content: string;
+  type: string;
 };
 
 export type EmailRequestParam = {
+  from?: {
+    email: string;
+    name?: string;
+  };
   email: string;
   name?: string;
   subject: string;

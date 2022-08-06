@@ -42,21 +42,22 @@ export default class EmailRetryWorker extends WorkerImpl {
     const { user, email } = data;
 
     const { email: emailAddress } = user;
-    const { subject, message: emailMessage, attachments } = email;
+    const { from, subject, message: emailMessage, attachments } = email;
 
     const notification = Notification.create(
       {
         user,
-        attempts: 2,
+        attempts: 1,
         publishedAt: timestamp,
         status: 'pending',
-        email: { subject, message: emailMessage, attachments, status: 'pending' },
+        email: { from, subject, message: emailMessage, attachments, status: 'pending' },
       },
       new UniqueEntityId(messageId),
     );
 
     try {
       const request: EmailRequestParam = {
+        from,
         email: emailAddress,
         subject,
         message: emailMessage,

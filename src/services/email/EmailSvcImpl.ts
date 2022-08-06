@@ -7,6 +7,7 @@ import config from '@config';
 import { EmailRequestDto, EmailResponseDto } from './Email.dto';
 
 const {
+  email: { from: defaultEmail },
   services: {
     email: { url, user, password },
   },
@@ -21,12 +22,25 @@ export default class EmailService implements EmailSvc {
   }
 
   async sendEmail(request: EmailRequestParam): Promise<void> {
+    const { from, email, subject, message, attachments, name } = request;
+    const { email: emailSenderAddress, name: senderName = 'Notifications' } = from || {
+      email: defaultEmail,
+      name: 'Notifications',
+    };
+
+    const emailSender = { email: emailSenderAddress, name: senderName };
+
     const payload: EmailRequestDto = {
-      subject: request.subject,
-      message: request.message,
-      attachments: request.attachments
-        ? request.attachments.map((attachment) => attachment)
-        : undefined,
+      from: emailSender,
+      to: [
+        {
+          email,
+          name,
+        },
+      ],
+      subject,
+      message,
+      attachments: attachments ? attachments.map((attachment) => attachment) : undefined,
     };
 
     try {
