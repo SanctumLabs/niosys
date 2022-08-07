@@ -72,16 +72,96 @@ services:
     depends_on:
       - db1
 
-  cache:
+  cache-cluster:
     image: redis:7.0.0
-    hostname: cache
-    container_name: niosys-cache
-    command: ["redis-server", "/etc/redis/redis.conf"]    
+    command: redis-cli --cluster create cache-node-1:6379 cache-node-2:6380 cache-node-3:6381 cache-node-4:6382 cache-node-5:6383 cache-node-6:6384 --cluster-replicas 1 --cluster-yes
+    networks:
+      - cache-network
+    depends_on:
+      - cache-node-1
+      - cache-node-2
+      - cache-node-3
+      - cache-node-4
+      - cache-node-5
+      - cache-node-6
+
+  cache-node-1:
+    image: redis:7.0.0
+    hostname: cache-node-1
+    container_name: niosys-cache-node-1
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
     ports:
       - 6379:6379
     volumes:
-      - cache:/data
-      - ./conf/redis/redis.conf:/etc/redis/redis.conf
+      - cacheNode1:/data
+      - ./conf/redis/redis-node1.conf:/etc/redis/redis.conf
+
+  cache-node-2:
+    image: redis:7.0.0
+    hostname: cache-node-2
+    container_name: niosys-cache-node-2
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
+    ports:
+      - 6380:6380
+    volumes:
+      - cacheNode2:/data
+      - ./conf/redis/redis-node2.conf:/etc/redis/redis.conf
+
+  cache-node-3:
+    image: redis:7.0.0
+    hostname: cache-node-3
+    container_name: niosys-cache-node-3
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
+    ports:
+      - 6381:6381
+    volumes:
+      - cacheNode3:/data
+      - ./conf/redis/redis-node3.conf:/etc/redis/redis.conf
+
+  cache-node-4:
+    image: redis:7.0.0
+    hostname: cache-node-4
+    container_name: niosys-cache-node-4
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
+    ports:
+      - 6382:6382
+    volumes:
+      - cacheNode4:/data
+      - ./conf/redis/redis-node4.conf:/etc/redis/redis.conf
+
+  cache-node-5:
+    image: redis:7.0.0
+    hostname: cache-node-5
+    container_name: niosys-cache-node-5
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
+    ports:
+      - 6383:6383
+    volumes:
+      - cacheNode5:/data
+      - ./conf/redis/redis-node5.conf:/etc/redis/redis.conf
+
+  cache-node-6:
+    image: redis:7.0.0
+    hostname: cache-node-6
+    container_name: niosys-cache-node-6
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    networks:
+      - cache-network
+    ports:
+      - 6384:6384
+    volumes:
+      - cacheNode6:/data
+      - ./conf/redis/redis-node6.conf:/etc/redis/redis.conf
 
   queue-primary:
     image: rabbitmq:3.7.9-management
@@ -357,6 +437,12 @@ volumes:
   db2:
   db3:
   cache:
+  cacheNode1:
+  cacheNode2:
+  cacheNode3:
+  cacheNode4:
+  cacheNode5:
+  cacheNode6:
   queue:
   queueOne:
   queueTwo:
@@ -368,4 +454,7 @@ networks:
   docdb-network:
     driver: bridge
   db-network:
+    driver: bridge
+
+  cache-network:
     driver: bridge

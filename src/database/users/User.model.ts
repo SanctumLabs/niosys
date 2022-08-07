@@ -1,6 +1,5 @@
-import { Column, Entity, JoinColumn, OneToMany, OneToOne } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 import { BaseEntity } from '@database/BaseEntity';
-import { CountryModel } from '@database/countries/Country.model';
 import { DeviceModel } from '@database/devices/Device.model';
 
 @Entity({
@@ -43,8 +42,4 @@ export class UserModel extends BaseEntity {
 
   @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true })
   devices!: DeviceModel[];
-
-  @OneToOne(() => CountryModel)
-  @JoinColumn({ name: 'country_code', referencedColumnName: 'id' })
-  countryCode!: CountryModel;
 }
