@@ -8,10 +8,13 @@ import loggerMiddleware from '@middleware/logger';
 import headerMiddleware from '@middleware/headers';
 import corsMiddleware from '@middleware/cors';
 import { urlEncoder, jsonParser } from '@middleware/body';
+import { configureSentry } from '@middleware/monitoring';
 
 const { app: { basePath } } = config;
 
 const app = express();
+configureSentry(app);
+
 app.use(headerMiddleware);
 app.use(jsonParser);
 app.use(urlEncoder);

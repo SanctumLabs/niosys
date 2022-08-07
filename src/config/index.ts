@@ -8,6 +8,7 @@ import cache from './cache'
 import docdb from './docdb';
 import services from './services';
 import email from './email';
+import monitoring from './monitoring';
 
 export default {
   db,
@@ -20,4 +21,5 @@ export default {
   docdb,
   services,
   email,
+  monitoring,
 };
