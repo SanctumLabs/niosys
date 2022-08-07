@@ -1,7 +1,13 @@
 import config from '@config';
 import amqplib from 'amqplib';
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
+import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
+import Notification from '@core/domain/notifications/entities';
+import { EmailNotificationMessage } from '@emailQueueSvc';
+import { WorkerException } from '@workers/exceptions';
+import NotificationRepository from '@core/domain/notifications/NotificationRepository';
+import UniqueEntityId from '@core/entities/UniqueEntityId';
 
 const {
   queue: {
@@ -13,6 +19,9 @@ const {
 
 @injectable()
 export default class EmailDltWorker extends WorkerImpl {
+  @inject(types.NotificationRepository)
+  private notificationRepo!: NotificationRepository;
+
   constructor() {
     super(dltQueue, dlx);
   }
@@ -22,8 +31,34 @@ export default class EmailDltWorker extends WorkerImpl {
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
-    const { content, properties, fields } = message;
-    const data = content.toString();
-    // process dead letter
+    const { content, properties } = message;
+    const { timestamp, messageId } = properties;
+
+    const data = JSON.parse(content.toString()) as EmailNotificationMessage;
+    const { user, email } = data;
+
+    const { from, subject, message: emailMessage, attachments } = email;
+
+    const notification = Notification.create(
+      {
+        user,
+        attempts: 2,
+        publishedAt: timestamp,
+        status: 'failed',
+        email: { from, subject, message: emailMessage, attachments, status: 'failed' },
+      },
+      new UniqueEntityId(messageId),
+    );
+
+    try {
+      // TODO: log this as a failure, Options:
+      // 1. capture exception in monitoring system
+      // 2. Alert in Slack
+      // 3. Requeue for later?
+    } catch (error) {
+      throw new WorkerException(`${error}`);
+    } finally {
+      await this.notificationRepo.create(notification);
+    }
   }
 }

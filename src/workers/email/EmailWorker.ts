@@ -55,7 +55,7 @@ export default class EmailWorker extends WorkerImpl {
         attempts: 1,
         publishedAt: timestamp,
         status: 'pending',
-        email: { from, subject, message: emailMessage, attachments, status: 'pending' },
+        email: { from, subject, message: emailMessage, attachments, status: 'delivered' },
       },
       new UniqueEntityId(messageId),
     );
@@ -70,6 +70,7 @@ export default class EmailWorker extends WorkerImpl {
       };
 
       await this.emailSvc.sendEmail(request);
+      notification.status = 'delivered';
     } catch (error) {
       throw new WorkerException(`${error}`);
     } finally {

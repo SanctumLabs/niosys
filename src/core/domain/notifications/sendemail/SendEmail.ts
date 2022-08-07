@@ -23,7 +23,9 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     const subjectOrError = EmailSubject.create(subject);
     const messageOrError = EmailMessage.create(message);
     const attachmentsOrError = attachments
-      ? attachments.map(({ filename, content }) => EmailAttachment.create({ filename, content }))
+      ? attachments.map(({ filename, content, type }) =>
+          EmailAttachment.create({ filename, content, type }),
+        )
       : [Result.ok()];
 
     const results = Result.combine([subjectOrError, messageOrError, ...attachmentsOrError]);

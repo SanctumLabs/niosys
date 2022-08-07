@@ -47,7 +47,7 @@ export default class EmailRetryWorker extends WorkerImpl {
     const notification = Notification.create(
       {
         user,
-        attempts: 1,
+        attempts: 2,
         publishedAt: timestamp,
         status: 'pending',
         email: { from, subject, message: emailMessage, attachments, status: 'pending' },
@@ -65,6 +65,7 @@ export default class EmailRetryWorker extends WorkerImpl {
       };
 
       await this.emailSvc.sendEmail(request);
+      notification.status = 'delivered';
     } catch (error) {
       throw new WorkerException(`${error}`);
     } finally {

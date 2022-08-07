@@ -15,19 +15,20 @@ type EmailNotificationModel = {
   attachments?: {
     filename: string;
     content: string;
+    type: string;
   }[];
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'delivered' | 'failed' | 'pending' | 'received';
 };
 
 type SmsNotificationModel = {
   message: string;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'delivered' | 'failed' | 'pending' | 'received';
 };
 
 type PushNotificationModel = {
   title: string;
   message: string;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'delivered' | 'failed' | 'pending' | 'received';
 };
 
 export type NotificationModel = {
@@ -37,7 +38,7 @@ export type NotificationModel = {
   sms?: SmsNotificationModel;
   push?: PushNotificationModel;
   attempts: number;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'delivered' | 'failed' | 'pending' | 'received';
   createdOn: Date;
   publishedAt: Date;
 };

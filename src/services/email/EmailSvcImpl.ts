@@ -44,13 +44,14 @@ export default class EmailService implements EmailSvc {
     };
 
     try {
-      await this.restClient.post<EmailResponseDto>(url, payload, {
+      const response = await this.restClient.post<EmailResponseDto>(url, payload, {
         auth: {
           username: user,
           password,
         },
       });
-      logger.info('Message successfully sent out');
+      logger.info('Message successfully sent out', response);
+      return;
     } catch (error) {
       logger.error('Failed to send out email', error);
       throw Error('Failed to send out email');

@@ -59,6 +59,7 @@ export default class NotificationServiceImpl implements NotificationSvc {
       await this.smsQueueSvc.send(smsNotification);
       await this.androidQueueSvc.send(pushNotification);
       await this.iosQueueSvc.send(pushNotification);
+      return;
     } catch (error) {
       logger.error(`Failed to send notification request: ${request}`, error);
       throw new Error(`Failed to send notification to ${request.user}`);

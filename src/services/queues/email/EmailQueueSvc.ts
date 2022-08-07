@@ -34,6 +34,7 @@ export default class EmailQueueSvcImpl implements QueueSvc {
   }
 
   async send(message: EmailNotificationMessage): Promise<unknown> {
+    const { publishedAt, id } = message;
     try {
       const payload = JSON.stringify(message);
       logger.info(`Sending Message ${payload} to queue ${name}`);
@@ -43,9 +44,9 @@ export default class EmailQueueSvcImpl implements QueueSvc {
       channel.sendToQueue(name, Buffer.from(payload), {
         persistent: true,
         contentType: 'application/json',
-        timestamp: message.publishedAt.getDate(),
-        correlationId: message.id,
-        messageId: message.id,
+        timestamp: publishedAt.getDate(),
+        correlationId: id,
+        messageId: id,
       });
       return;
     } catch (error) {

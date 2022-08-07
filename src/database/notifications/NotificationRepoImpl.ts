@@ -89,7 +89,7 @@ export default class NotificationRepoImpl implements NotificationRepository {
     }
   }
 
-  findAllByType(type: string): Promise<Notification[]> {
+  findAllByType(e: string): Promise<Notification[]> {
     throw new Error('Method not implemented.');
   }
 

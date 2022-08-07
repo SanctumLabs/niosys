@@ -3,6 +3,7 @@ import Joi from '@hapi/joi';
 type EmailAttachmentDto = {
   filename: string;
   content: string;
+  type: string;
 };
 
 export type EmailRequestDto = {

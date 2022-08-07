@@ -20,19 +20,20 @@ type EmailNotification = {
   attachments?: {
     filename: string;
     content: string;
+    type: string;
   }[];
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type SmsNotification = {
   message: string;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type PushNotification = {
   title: string;
   message: string;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type NotificationProps = {
@@ -41,7 +42,7 @@ type NotificationProps = {
   sms?: SmsNotification;
   push?: PushNotification;
   attempts: number;
-  status: 'delivered' | 'failed' | 'pending';
+  status: 'pending' | 'delivered' | 'failed' | 'received';
   createdOn?: Date;
   publishedAt: Date;
 };
@@ -112,8 +113,12 @@ export default class Notification extends Entity<NotificationProps> {
     return this.entity.attempts;
   }
 
-  get status(): 'delivered' | 'failed' | 'pending' {
+  get status(): 'pending' | 'delivered' | 'failed' | 'received' {
     return this.entity.status;
+  }
+
+  set status(v: 'pending' | 'delivered' | 'failed' | 'received') {
+    this.entity.status = v;
   }
 
   get createdOn(): Date | null | undefined {

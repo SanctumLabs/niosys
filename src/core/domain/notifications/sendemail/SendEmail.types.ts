@@ -6,6 +6,7 @@ import { SendEmailErrors } from './SendEmailErrors';
 type EmailAttachment = {
   filename: string;
   content: string;
+  type: string;
 };
 
 export type SendEmailRequest = {
