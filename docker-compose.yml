@@ -25,18 +25,52 @@ services:
       - cache:/data
       - ./conf/redis/redis.conf:/etc/redis/redis.conf
 
-  broker:
-      image: rabbitmq:3.7.9-management
-      container_name: niosys-queue
-      hostname: broker
-      environment:
-          - RABBITMQ_DEFAULT_USER=guest
-          - RABBITMQ_DEFAULT_PASS=guest
-      ports:
-          - "5672:5672"
-          - "15672:15672"
-      volumes:
-          - broker:/var/lib/rabbitmq
+  queue-primary:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-primary
+    hostname: queue-primary
+    environment:
+        - RABBITMQ_ERLANG_COOKIE=cluster_cookie
+        - RABBITMQ_NODENAME=queue-primary
+    ports:
+        - "5672:5672"
+        - "15672:15672"
+    volumes:
+        - queue:/var/lib/rabbitmq
+        - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+        - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+  queue-secondary-one:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-secondary-one
+    hostname: niosys-queue-secondary-one
+    depends_on:
+      - queue-primary
+    # entrypoint: ["./join_cluster.sh"]
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: queue-secondary-one
+    volumes:
+      - queueOne:/var/lib/rabbitmq
+      - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+ 
+  queue-secondary-two:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-secondary-two
+    hostname: niosys-queue-secondary-two
+    depends_on:
+      - queue-primary
+    # entrypoint: ["./join_cluster.sh"]
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: queue-secondary-two
+    volumes:
+      - queueTwo:/var/lib/rabbitmq
+      - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
 
   documentdb-primary:
     image: mongo:4.4.14
@@ -122,14 +156,14 @@ services:
     container_name: niosys-barua-pepe-flower-dashboard
     hostname: flower
     depends_on:
-      - broker
+      - queue-primary
       - cache
       - baruapepe
       - baruapepe-email-worker
       - baruapepe-error-worker
       - baruapepe-analytics-worker
     environment:
-        CELERY_BROKER_URL: amqp://guest:guest@broker:5672//
+        CELERY_BROKER_URL: amqp://guest:guest@queue-primary:5672//
         CELERY_RESULT_BACKEND: redis://niosys-cache:6379
     ports:
         - "5555:5555"
@@ -147,7 +181,7 @@ services:
     container_name: niosys-barua-pepe-api
     hostname: baruapepe
     depends_on:
-      - broker
+      - queue-primary
       - smtp
     environment:
       - MAIL_SMTP_ENABLED=True
@@ -161,7 +195,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@broker:5672//
+      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=barua-pepe
       - RESULT_BACKEND_PASSWORD=barua-pepe
@@ -176,7 +210,7 @@ services:
     image: sanctumlabs/barua-pepe:latest
     container_name: niosys-barua-pepe-email-worker
     depends_on:
-      - broker
+      - queue-primary
       - smtp
     hostname: baruapepe-email-worker
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--events", "-l", "info", "-n", "barua-pepe-mailer-worker@%n", "--concurrency=5", "-Q", "barua-queue"]
@@ -192,7 +226,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@broker:5672//
+      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
@@ -205,7 +239,7 @@ services:
     image: sanctumlabs/barua-pepe:latest
     container_name: niosys-barua-pepe-error-worker
     depends_on:
-      - broker
+      - queue-primary
       - smtp
     hostname: baruapepe-error-worker
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--events", "-l", "info", "-n", "barua-pepe-dlt-worker@%n", "--concurrency=5", "-Q", "barua-error-queue"]
@@ -221,7 +255,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@broker:5672//
+      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
@@ -234,7 +268,7 @@ services:
     image: sanctumlabs/barua-pepe:latest
     container_name: niosys-barua-pepe-analytics-worker
     depends_on:
-      - broker
+      - queue-primary
       - smtp
     hostname: baruapepe-analytics-worker
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--events", "-l", "info", "-n", "barua-pepe-analytics-worker@%n", "--concurrency=5", "-Q", "barua-analytics-queue"]
@@ -250,7 +284,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@broker:5672//
+      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
@@ -262,7 +296,9 @@ services:
 volumes:
   db:
   cache:
-  broker:
+  queue:
+  queueOne:
+  queueTwo:
   docdb:
   docdb2:
   docdb3:
