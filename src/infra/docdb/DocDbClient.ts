@@ -4,7 +4,17 @@ import config from '@config';
 import logger from '@logger';
 
 const {
-  docdb: { host, port, username, password, name },
+  docdb: {
+    host,
+    port,
+    username,
+    password,
+    name,
+    directConnection,
+    writeConcern,
+    readPreference,
+    authMechanism,
+  },
 } = config;
 
 @injectable()
@@ -13,7 +23,7 @@ export default class DocDbClient {
   private db: Db;
 
   constructor() {
-    const url = `mongodb://${username}:${password}@${host}:${port}/?writeConcern=majority`;
+    const url = `mongodb://${username}:${password}@${host}:${port}/?authMechanism=${authMechanism}&writeConcern=${writeConcern}&directConnection=${directConnection}&readPreference=${readPreference}`;
     this.mongoClient = new MongoClient(url, {
       retryWrites: true,
     });

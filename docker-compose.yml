@@ -38,20 +38,84 @@ services:
       volumes:
           - broker:/var/lib/rabbitmq
 
-  documentdb:
+  documentdb-primary:
     image: mongo:4.4.14
-    container_name: niosys-log
-    hostname: niosys
+    container_name: niosys-docdb-primary
+    hostname: niosys-docdb-primary
+    networks:
+      - docdb-network
     ports:
       - "27017:27017"
+    links:
+      - documentdb-secondary-one
+      - documentdb-secondary-two
     environment:
       MONGO_INITDB_ROOT_USERNAME: niosysUser
       MONGO_INITDB_ROOT_PASSWORD: niosysPassword
       MONGO_INITDB_DATABASE: niosysdb
       MONGO_INITDB_USER: niosysUser
       MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]
+    extra_hosts:
+      - "niosys-docdb-primary:0.0.0.0"
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s      
     volumes:
       - docdb:/data/db
+      - ./conf/mongo/rs-init.sh:/scripts/rs-init.sh
+      - ./conf/mongo/db-init.sh:/scripts/init.js
+
+  documentdb-secondary-one:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-secondary-1
+    hostname: niosys-docdb-secondary-one
+    networks:
+      - docdb-network    
+    ports:
+      - "27018:27017"
+    extra_hosts:
+      - "niosys-docdb-secondary-one:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - docdb2:/data/db
+      - ./conf/mongo/db-init.sh:/scripts/init.js
+
+  documentdb-secondary-two:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-secondary-2
+    hostname: niosys-docdb-secondary-two
+    networks:
+      - docdb-network
+    ports:
+      - "27019:27017"
+    extra_hosts:
+      - "niosys-docdb-secondary-two:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]      
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - docdb3:/data/db
+      - ./conf/mongo/db-init.sh:/scripts/init.js
 
   flower:
     image: mher/flower:latest
@@ -200,3 +264,9 @@ volumes:
   cache:
   broker:
   docdb:
+  docdb2:
+  docdb3:
+
+networks:
+  docdb-network:
+    driver: bridge
