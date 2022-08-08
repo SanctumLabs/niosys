@@ -161,7 +161,7 @@ services:
         - "5672:5672"
         - "15672:15672"
     volumes:
-        - queue:/var/lib/rabbitmq
+        - queueOne:/var/lib/rabbitmq
         - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
         - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
 
@@ -176,7 +176,7 @@ services:
       RABBITMQ_ERLANG_COOKIE: cluster_cookie
       RABBITMQ_NODENAME: queue-secondary-one
     volumes:
-      - queueOne:/var/lib/rabbitmq
+      - queueTwo:/var/lib/rabbitmq
       - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
       - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
       - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
@@ -192,7 +192,7 @@ services:
       RABBITMQ_ERLANG_COOKIE: cluster_cookie
       RABBITMQ_NODENAME: queue-secondary-two
     volumes:
-      - queueTwo:/var/lib/rabbitmq
+      - queueThree:/var/lib/rabbitmq
       - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
       - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
       - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
@@ -222,7 +222,7 @@ services:
       interval: 10s
       start_period: 30s      
     volumes:
-      - docdb:/data/db
+      - docdb1:/data/db
       - ./conf/mongo/rs-init.sh:/scripts/rs-init.sh
       - ./conf/mongo/db-init.sh:/scripts/init.js
 
@@ -312,6 +312,8 @@ services:
       - "29091:29091"
     depends_on:
       - niosys-kafka-zookeeper
+    volumes:
+      - broker1:/var/lib/kafka/data
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: 'niosys-kafka-zookeeper:2181'
@@ -336,6 +338,8 @@ services:
     ports:
       - "9092:9092"
       - "29092:29092"
+    volumes:
+      - broker2:/var/lib/kafka/data      
     environment:
       KAFKA_BROKER_ID: 2
       KAFKA_ZOOKEEPER_CONNECT: niosys-kafka-zookeeper:2181
@@ -360,6 +364,8 @@ services:
     ports:
       - "9093:9093"
       - "29093:29093"
+    volumes:
+      - broker3:/var/lib/kafka/data      
     environment:
       KAFKA_BROKER_ID: 3
       KAFKA_ZOOKEEPER_CONNECT: niosys-kafka-zookeeper:2181
@@ -541,12 +547,15 @@ volumes:
   cacheNode4:
   cacheNode5:
   cacheNode6:
-  queue:
   queueOne:
   queueTwo:
-  docdb:
+  queueThree:
+  docdb1:
   docdb2:
   docdb3:
+  broker1:
+  broker2:
+  broker3:
 
 networks:
   docdb-network:
