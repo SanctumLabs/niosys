@@ -1,14 +1,8 @@
 #!/bin/sh
-DELAY=10
+docker exec -it niosys-queue-secondary-one bash -c "rabbitmqctl stop_app"
+docker exec -it niosys-queue-secondary-one bash -c "rabbitmqctl join_cluster queue-primary@niosys-queue-primary"
+docker exec -it niosys-queue-secondary-one bash -c "rabbitmqctl start_app"
 
-rabbitmqctl stop_app
-
-echo ">>>>>>>> Joining cluster"
-
-sleep $DELAY
-
-rabbitmqctl join_cluster queue-primary@queue-primary
-
-sleep $DELAY
-
-rabbitmqctl start_app
+docker exec -it niosys-queue-secondary-two bash -c "rabbitmqctl stop_app"
+docker exec -it niosys-queue-secondary-two bash -c "rabbitmqctl join_cluster queue-primary@niosys-queue-primary"
+docker exec -it niosys-queue-secondary-two bash -c "rabbitmqctl start_app"

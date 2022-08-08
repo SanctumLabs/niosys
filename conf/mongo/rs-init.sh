@@ -4,7 +4,14 @@
 
 DELAY=25
 
-mongo <<EOF
+until mongo --host niosys-docdb-primary --eval "print(\"waited for connection\")"
+do
+    sleep 2
+done
+echo "Connection finished"
+echo "Creating replica set"
+
+mongo --host niosys-docdb-primary <<EOF
 var config = {
     "_id": "dbrs",
     "version": 1,
@@ -28,8 +35,16 @@ var config = {
 };
 rs.initiate(config, { force: true });
 rs.status();
+
+db.createUser({
+  user: 'niosysUser',
+  pwd: 'niosysPassword',
+  roles: [{ role: 'root', db: 'admin' }],
+});
 EOF
 
 echo "****** Waiting for ${DELAY} seconds for replicaset configuration to be applied ******"
 
 sleep $DELAY
+
+echo "replica set created"

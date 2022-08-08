@@ -3,7 +3,7 @@ version: "3.8"
 services:
   db1:
     image: cockroachdb/cockroach:v22.1.5
-    container_name: niosys-primary-db1
+    container_name: niosys-primary-db
     hostname: niosys-primary-db
     networks:
       - db-network
@@ -59,8 +59,22 @@ services:
     depends_on:
       - db1
 
+  cache-proxy:
+    container_name: niosys-cache-proxy
+    hostname: niosys-cache-proxy    
+    build:
+      context: conf/redis
+    ports: 
+      - "7777:7777"
+    networks:
+      - cache-network
+    command: 'redis-cluster-proxy cache-node-1:6379 cache-node-2:6380 cache-node-3:6381 cache-node-4:6382 cache-node-5:6383 cache-node-6:6384'
+    depends_on:
+      - cache-cluster
+
   cache-cluster:
     image: redis:7.0.0
+    container_name: niosys-cache-cluster
     command: redis-cli --cluster create cache-node-1:6379 cache-node-2:6380 cache-node-3:6381 cache-node-4:6382 cache-node-5:6383 cache-node-6:6384 --cluster-replicas 1 --cluster-yes
     networks:
       - cache-network
@@ -81,6 +95,8 @@ services:
       - cache-network
     ports:
       - 6379:6379
+    extra_hosts:
+      - "cache-node-1:0.0.0.0"      
     volumes:
       - cacheNode1:/data
       - ./conf/redis/redis-node1.conf:/etc/redis/redis.conf
@@ -94,6 +110,8 @@ services:
       - cache-network
     ports:
       - 6380:6380
+    extra_hosts:
+      - "cache-node-2:0.0.0.0"      
     volumes:
       - cacheNode2:/data
       - ./conf/redis/redis-node2.conf:/etc/redis/redis.conf
@@ -107,6 +125,8 @@ services:
       - cache-network
     ports:
       - 6381:6381
+    extra_hosts:
+      - "cache-node-3:0.0.0.0"      
     volumes:
       - cacheNode3:/data
       - ./conf/redis/redis-node3.conf:/etc/redis/redis.conf
@@ -120,6 +140,8 @@ services:
       - cache-network
     ports:
       - 6382:6382
+    extra_hosts:
+      - "cache-node-4:0.0.0.0"      
     volumes:
       - cacheNode4:/data
       - ./conf/redis/redis-node4.conf:/etc/redis/redis.conf
@@ -133,6 +155,8 @@ services:
       - cache-network
     ports:
       - 6383:6383
+    extra_hosts:
+      - "cache-node-5:0.0.0.0"      
     volumes:
       - cacheNode5:/data
       - ./conf/redis/redis-node5.conf:/etc/redis/redis.conf
@@ -146,6 +170,8 @@ services:
       - cache-network
     ports:
       - 6384:6384
+    extra_hosts:
+      - "cache-node-6:0.0.0.0"
     volumes:
       - cacheNode6:/data
       - ./conf/redis/redis-node6.conf:/etc/redis/redis.conf
@@ -153,7 +179,7 @@ services:
   queue-primary:
     image: rabbitmq:3.7.9-management
     container_name: niosys-queue-primary
-    hostname: queue-primary
+    hostname: niosys-queue-primary
     environment:
         - RABBITMQ_ERLANG_COOKIE=cluster_cookie
         - RABBITMQ_NODENAME=queue-primary
@@ -171,7 +197,6 @@ services:
     hostname: niosys-queue-secondary-one
     depends_on:
       - queue-primary
-    # entrypoint: ["./join_cluster.sh"]
     environment:
       RABBITMQ_ERLANG_COOKIE: cluster_cookie
       RABBITMQ_NODENAME: queue-secondary-one
@@ -187,7 +212,6 @@ services:
     hostname: niosys-queue-secondary-two
     depends_on:
       - queue-primary
-    # entrypoint: ["./join_cluster.sh"]
     environment:
       RABBITMQ_ERLANG_COOKIE: cluster_cookie
       RABBITMQ_NODENAME: queue-secondary-two
@@ -223,8 +247,6 @@ services:
       start_period: 30s      
     volumes:
       - docdb1:/data/db
-      - ./conf/mongo/rs-init.sh:/scripts/rs-init.sh
-      - ./conf/mongo/db-init.sh:/scripts/init.js
 
   documentdb-secondary-one:
     image: mongo:4.4.14
@@ -249,7 +271,6 @@ services:
       start_period: 30s
     volumes:
       - docdb2:/data/db
-      - ./conf/mongo/db-init.sh:/scripts/init.js
 
   documentdb-secondary-two:
     image: mongo:4.4.14
@@ -274,9 +295,23 @@ services:
       start_period: 30s
     volumes:
       - docdb3:/data/db
-      - ./conf/mongo/db-init.sh:/scripts/init.js
 
-  niosys-kafka-zookeeper:
+  documentdb-client:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-client
+    hostname: niosys-docdb-client
+    networks:
+      - docdb-network
+    depends_on:
+      - documentdb-primary
+      - documentdb-secondary-one
+      - documentdb-secondary-two
+    volumes:
+      - ./conf/mongo/rs-init.sh:/scripts/rs-init.sh
+    entrypoint:
+      - /scripts/rs-init.sh
+
+  kafka-zookeeper:
     image: confluentinc/cp-zookeeper:7.1.0
     hostname: niosys-kafka-zookeeper
     container_name: niosys-kafka-zookeeper
@@ -297,7 +332,7 @@ services:
     ports:
       - "2181:2181"
 
-  niosys-kafka-broker1:
+  kafka-broker1:
     image: confluentinc/cp-kafka:7.1.0
     container_name: niosys-kafka-broker1
     hostname: niosys-kafka-broker1
@@ -311,7 +346,7 @@ services:
       - "9091:9091"
       - "29091:29091"
     depends_on:
-      - niosys-kafka-zookeeper
+      - kafka-zookeeper
     volumes:
       - broker1:/var/lib/kafka/data
     environment:
@@ -325,7 +360,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
 
-  niosys-kafka-broker2:
+  kafka-broker2:
     image: confluentinc/cp-kafka:7.1.0
     container_name: niosys-kafka-broker2
     hostname: niosys-kafka-broker2
@@ -334,7 +369,7 @@ services:
     healthcheck:
       test: ps augwwx | egrep [S]upportedKafka
     depends_on:
-      - niosys-kafka-zookeeper
+      - kafka-zookeeper
     ports:
       - "9092:9092"
       - "29092:29092"
@@ -351,7 +386,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
 
-  niosys-kafka-broker3:
+  kafka-broker3:
     image: confluentinc/cp-kafka:7.1.0
     container_name: niosys-kafka-broker3
     hostname: niosys-kafka-broker3
@@ -360,7 +395,7 @@ services:
     healthcheck:
       test: ps augwwx | egrep [S]upportedKafka
     depends_on:
-      - niosys-kafka-zookeeper
+      - kafka-zookeeper
     ports:
       - "9093:9093"
       - "29093:29093"
@@ -377,17 +412,17 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
 
-  niosys-kafka-schema-registry:
+  kafka-schema-registry:
     image: confluentinc/cp-schema-registry:7.1.0
     hostname: niosys-kafka-schema-registry
     container_name: niosys-kafka-schema-registry
     networks:
       - kafka-network
     depends_on:
-      - niosys-kafka-zookeeper
-      - niosys-kafka-broker1
-      - niosys-kafka-broker2
-      - niosys-kafka-broker3
+      - kafka-zookeeper
+      - kafka-broker1
+      - kafka-broker2
+      - kafka-broker3
     ports:
       - "8081:8081"
     environment:
@@ -407,7 +442,7 @@ services:
       - baruapepe-error-worker
       - baruapepe-analytics-worker
     environment:
-        CELERY_BROKER_URL: amqp://guest:guest@queue-primary:5672//
+        CELERY_BROKER_URL: amqp://guest:guest@niosys-queue-primary:5672//
         CELERY_RESULT_BACKEND: redis://niosys-cache:6379
     ports:
         - "5555:5555"
@@ -439,7 +474,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
+      - BROKER_URL=amqp://guest:guest@niosys-queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=barua-pepe
       - RESULT_BACKEND_PASSWORD=barua-pepe
@@ -470,7 +505,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
+      - BROKER_URL=amqp://guest:guest@niosys-queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
@@ -499,7 +534,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
+      - BROKER_URL=amqp://guest:guest@niosys-queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
@@ -528,7 +563,7 @@ services:
       - BROKER_PASSWORD=guest
       - BROKER_HOST=broker
       - BROKER_PORT=5672
-      - BROKER_URL=amqp://guest:guest@queue-primary:5672//
+      - BROKER_URL=amqp://guest:guest@niosys-queue-primary:5672//
       - RESULT_BACKEND=redis://
       - RESULT_BACKEND_USERNAME=default
       - RESULT_BACKEND_PASSWORD=niosysPassword
