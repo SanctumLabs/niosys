@@ -9,6 +9,7 @@ import docdb from './docdb';
 import services from './services';
 import email from './email';
 import monitoring from './monitoring';
+import broker from './broker';
 
 export default {
   db,
@@ -22,4 +23,5 @@ export default {
   services,
   email,
   monitoring,
+  broker,
 };

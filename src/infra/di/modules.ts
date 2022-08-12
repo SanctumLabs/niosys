@@ -17,6 +17,8 @@ export default {
   GetDeviceById: Symbol.for('GetDeviceById'),
   QueueClient: Symbol.for('QueueClient'),
   CacheClient: Symbol.for('CacheClient'),
+  ProducerClient: Symbol.for('ProducerClient'),
+  ConsumerClient: Symbol.for('ConsumerClient'),
   EmailQueue: Symbol.for('EmailQueue'),
   SmsQueue: Symbol.for('SmsQueue'),
   AndroidPushQueue: Symbol.for('AndroidPushQueue'),

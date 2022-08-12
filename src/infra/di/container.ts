@@ -42,6 +42,7 @@ import IosPnService from '@iosPnSvc';
 import DocDbClient from '@infra/docdb';
 import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 import NotificationRepoLog from '@database/notifications';
+import { ConsumerClient, ProducerClient } from '@infra/broker';
 import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
@@ -93,5 +94,7 @@ container.bind<Worker>(modules.AndroidRetryWorker).to(AndroidPnRetryWorker);
 container.bind<AndroidPnSvc>(modules.AndroidPnSvc).to(AndroidPnService);
 container.bind<IOSPnSvc>(modules.IOSPnSvc).to(IosPnService);
 container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
+container.bind<ProducerClient>(modules.ProducerClient).to(ProducerClient);
+container.bind<ConsumerClient>(modules.ConsumerClient).to(ConsumerClient);
 
 export default container;
