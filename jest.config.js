@@ -64,7 +64,7 @@ module.exports = {
     '^@dbClient': '<rootDir>/src/infra/db/index.ts',
     '^@queueClient': '<rootDir>/src/infra/queue/index.ts',
     '^@datasource': '<rootDir>/src/infra/db/Datasource.ts',
-    '^@logger': '<rootDir>/src/core/logger.ts',
+    '^@logger': '<rootDir>/src/infra/logger/Logger.ts',
     '^@routes': '<rootDir>/src/routes/index.ts',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
     '^@workers/(.*)$': '<rootDir>/src/workers/$1',

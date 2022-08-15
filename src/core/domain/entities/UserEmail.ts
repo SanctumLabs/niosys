@@ -7,16 +7,8 @@ interface UserEmailProps {
 }
 
 export default class UserEmail extends ValueObject<UserEmailProps> {
-  get value(): string {
-    return this.props.value;
-  }
-
   private constructor(props: UserEmailProps) {
     super(props);
-  }
-
-  private static format(email: string): string {
-    return email.trim().toLowerCase();
   }
 
   public static create(email: string): Result<UserEmail> {
@@ -25,5 +17,13 @@ export default class UserEmail extends ValueObject<UserEmailProps> {
     } else {
       return Result.ok<UserEmail>(new UserEmail({ value: this.format(email) }));
     }
+  }
+
+  private static format(email: string): string {
+    return email.trim();
+  }
+
+  get value(): string {
+    return this.props.value;
   }
 }

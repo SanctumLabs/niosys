@@ -1,16 +1,17 @@
 interface ValueObjectProps {
-  [index: string]: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [index: string]: any | unknown;
 }
 
 /**
  * @desc ValueObjects are objects that we determine their
- * equality through their structrual property.
+ * equality through their structural property.
  */
 export default abstract class ValueObject<T extends ValueObjectProps> {
   public props: T;
 
   constructor(props: T) {
-    const baseProps: any = {
+    const baseProps = {
       ...props,
     };
 

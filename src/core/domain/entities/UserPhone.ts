@@ -7,16 +7,8 @@ interface UserPhoneProps {
 }
 
 export default class UserPhone extends ValueObject<UserPhoneProps> {
-  get value(): string {
-    return this.props.value;
-  }
-
   private constructor(props: UserPhoneProps) {
     super(props);
-  }
-
-  private static format(phone: string): string {
-    return phone.trim().toLowerCase();
   }
 
   public static create(phone: string): Result<UserPhone> {
@@ -25,5 +17,13 @@ export default class UserPhone extends ValueObject<UserPhoneProps> {
     } else {
       return Result.ok<UserPhone>(new UserPhone({ value: this.format(phone) }));
     }
+  }
+
+  get value(): string {
+    return this.props.value;
+  }
+
+  private static format(phone: string): string {
+    return phone.trim();
   }
 }
