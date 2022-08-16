@@ -30,11 +30,11 @@ export default class UserDevice extends Entity<DeviceProps> {
     }
 
     if (!props.token) {
-      return Result.fail<UserDevice>(`token ${props.token} must be defined`);
+      return Result.fail<UserDevice>(`device token ${props.token} must be defined`);
     }
 
     if (!props.type) {
-      return Result.fail<UserDevice>(`type ${props.type} must be defined`);
+      return Result.fail<UserDevice>(`device type ${props.type} must be defined`);
     }
 
     if (!props.userId) {

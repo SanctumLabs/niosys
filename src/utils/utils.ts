@@ -1,6 +1,10 @@
 import mapKeys from 'lodash/mapKeys';
 import camelCase from 'lodash/camelCase';
 import snakeCase from 'lodash/snakeCase';
+import phoneLib from 'google-libphonenumber';
+import logger from '@logger';
+
+const phoneUtil = phoneLib.PhoneNumberUtil.getInstance();
 
 /**
  * Returns the same object with the keys camel cased
@@ -35,7 +39,12 @@ export const isEmailValid = (email: string): boolean => {
   return re.test(email);
 };
 
-export const isPhoneValid = (phone: string): boolean => {
-  const re = /^\+*\(?([0-9]{3})\)?([ .-]?)([0-9]{3})\2([0-9]+)$/;
-  return re.test(phone);
+export const isPhoneValid = (phoneNumber: string): boolean => {
+  try {
+    const phone = phoneUtil.parse(phoneNumber);
+    return phoneUtil.isValidNumber(phone);
+  } catch (error) {
+    logger.error(`Failed to validate phone number ${phoneNumber}`, error);
+    return false;
+  }
 };

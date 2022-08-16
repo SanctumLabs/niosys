@@ -60,6 +60,7 @@ module.exports = {
     '^@deviceRepository': '<rootDir>/src/core/domain/devices/DeviceRepository.ts',
     '^@repository/(.*)$': '<rootDir>/src/database/repository/$1',
     '^@core/(.*)$': '<rootDir>/src/core/$1',
+    '^@di/(.*)$': '<rootDir>/src/infra/di/$1',
     '^@restClient': '<rootDir>/src/infra/api/RestClient.ts',
     '^@dbClient': '<rootDir>/src/infra/db/index.ts',
     '^@queueClient': '<rootDir>/src/infra/queue/index.ts',
