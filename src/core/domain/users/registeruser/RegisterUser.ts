@@ -117,7 +117,8 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
       const userExists = await this.userRepo.exists(user);
 
       if (userExists) {
-        throw new AccountAlreadyExists(user.email.value);
+        logger.error(`Account already exists for email ${emailValue.value}`);
+        throw new AccountAlreadyExists(emailValue.value);
       }
 
       const createdUser = await this.userRepo.create(user);
