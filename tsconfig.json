@@ -59,6 +59,7 @@
             "@smsQueueSvc": ["services/queues/sms/index.ts"],
             "@androidQueueSvc": ["services/queues/android/index.ts"],
             "@iosQueueSvc": ["services/queues/ios/index.ts"],
+            "@testUtils/*": ["tests/utils/*"],
         }
     },
     "include": [

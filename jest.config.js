@@ -69,5 +69,6 @@ module.exports = {
     '^@routes': '<rootDir>/src/routes/index.ts',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
     '^@workers/(.*)$': '<rootDir>/src/workers/$1',
+    '^@testUtils/(.*)$': '<rootDir>/src/tests/utils/$1',
   },
 };

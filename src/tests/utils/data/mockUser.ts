@@ -1,0 +1,91 @@
+import { faker } from '@faker-js/faker';
+import { UserDevice } from '@core/domain/devices/entities';
+import { UserEmail, UserPhone } from '@core/domain/entities';
+import { User } from '@core/domain/users/entities';
+import Name from '@core/entities/Name';
+import UniqueEntityId from '@core/entities/UniqueEntityId';
+
+export const createMockUser = ({
+  id = faker.datatype.uuid(),
+  firstName = faker.name.firstName(),
+  middleName = faker.name.middleName(),
+  lastName = faker.name.lastName(),
+  email = faker.internet.email(),
+  phoneNumber = faker.phone.number('+48 91 ### ## ##'),
+  devices = [
+    {
+      token: faker.datatype.uuid(),
+      type: faker.internet.userAgent(),
+    },
+  ],
+}: {
+  id?: string;
+  firstName?: string | undefined;
+  middleName?: string | undefined;
+  lastName?: string | undefined;
+  email?: string | undefined;
+  phoneNumber?: string | undefined;
+  devices?: { token: string; type: string }[] | [];
+}): User => {
+  const userId = new UniqueEntityId(id);
+
+  const firstNameValue = Name.create(firstName).getValue();
+  if (!firstNameValue) {
+    throw new Error(`Failed to create Mock User first name ${firstNameValue}`);
+  }
+
+  const middleNameValue = Name.create(middleName).getValue();
+  if (!middleNameValue) {
+    throw new Error(`Failed to create Mock User middle name ${middleNameValue}`);
+  }
+
+  const lastNameValue = Name.create(lastName).getValue();
+  if (!lastNameValue) {
+    throw new Error(`Failed to create Mock User last name ${lastNameValue}`);
+  }
+
+  const emailValue = UserEmail.create(email).getValue();
+  if (!emailValue) {
+    throw new Error(`Failed to create Mock User email ${emailValue}`);
+  }
+
+  const phoneNumberValue = UserPhone.create(phoneNumber).getValue();
+  if (!phoneNumberValue) {
+    throw new Error(`Failed to create Mock User phone number ${phoneNumberValue}`);
+  }
+
+  const deviceValues = devices.map(({ type, token }) => {
+    const value = UserDevice.create({
+      type,
+      token,
+      lastLoggedInAt: new Date(),
+      userId: userId.toValue(),
+    }).getValue();
+
+    if (!value) {
+      throw new Error('Failed to create mock user device');
+    }
+    return value;
+  });
+
+  const userOrError = User.create(
+    {
+      name: {
+        firstName: firstNameValue,
+        middleName: middleNameValue,
+        lastName: lastNameValue,
+      },
+      email: emailValue,
+      phoneNumber: phoneNumberValue,
+      devices: deviceValues,
+    },
+    userId,
+  );
+
+  const user = userOrError.getValue();
+  if (!user) {
+    throw new Error(`Failed to create mock user ${user}`);
+  }
+
+  return user;
+};
