@@ -1,27 +1,15 @@
 import Result from '@utils/monad/Result';
 import ValueObject from '@core/entities/ValueObject';
 
-interface EmailAttachmentProps {
+type EmailAttachmentProps = {
   filename: string;
   content: string;
   type: string;
-}
+};
 
 export default class EmailAttachment extends ValueObject<EmailAttachmentProps> {
   private constructor(props: EmailAttachmentProps) {
     super(props);
-  }
-
-  get filename(): string {
-    return this.props.filename;
-  }
-
-  get content(): string {
-    return this.props.content;
-  }
-
-  get type(): string {
-    return this.props.type;
   }
 
   public static create({ filename, content, type }: EmailAttachmentProps): Result<EmailAttachment> {
@@ -38,5 +26,17 @@ export default class EmailAttachment extends ValueObject<EmailAttachmentProps> {
     }
 
     return Result.ok<EmailAttachment>(new EmailAttachment({ filename, content, type }));
+  }
+
+  get filename(): string {
+    return this.props.filename;
+  }
+
+  get content(): string {
+    return this.props.content;
+  }
+
+  get type(): string {
+    return this.props.type;
   }
 }

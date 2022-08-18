@@ -3,31 +3,17 @@ import ValueObject from '@core/entities/ValueObject';
 import { UserEmail } from '@core/domain/entities';
 import Name from '@core/entities/Name';
 
-interface EmailParticipantProps {
+type EmailParticipantProps = {
   email: string;
   name?: string;
-}
+};
 
 export default class EmailParticipant extends ValueObject<EmailParticipantProps> {
   private constructor(props: EmailParticipantProps) {
     super(props);
   }
 
-  get email(): string {
-    return this.props.email;
-  }
-
-  get name(): string | undefined {
-    return this.props.name;
-  }
-
-  public static create({
-    email,
-    name,
-  }: {
-    email: string;
-    name?: string;
-  }): Result<EmailParticipant> {
+  public static create({ email, name }: EmailParticipantProps): Result<EmailParticipant> {
     const userEmailOrError = UserEmail.create(email);
 
     if (userEmailOrError.isFailure) {
@@ -42,8 +28,14 @@ export default class EmailParticipant extends ValueObject<EmailParticipantProps>
       }
     }
 
-    return Result.ok<EmailParticipant>(
-      new EmailParticipant({ email: userEmailOrError.getValue()!.value, name }),
-    );
+    return Result.ok<EmailParticipant>(new EmailParticipant({ email, name }));
+  }
+
+  get email(): string {
+    return this.props.email;
+  }
+
+  get name(): string | undefined {
+    return this.props.name;
   }
 }
