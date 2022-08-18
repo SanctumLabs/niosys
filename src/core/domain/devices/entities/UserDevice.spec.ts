@@ -41,6 +41,19 @@ describe('UserDevice', () => {
     expect(result.isFailure).toBeTruthy();
   });
 
+  it('should return error for invalid lastLoggedInAt', () => {
+    const props = {
+      token: faker.datatype.uuid(),
+      type: 'android',
+      lastLoggedInAt: faker.date.future(),
+      userId: faker.datatype.uuid(),
+    };
+
+    const result = UserDevice.create(props);
+
+    expect(result.isFailure).toBeTruthy();
+  });
+
   it('should return value with valid props', () => {
     const token = faker.datatype.uuid();
     const type = 'android';

@@ -9,7 +9,7 @@ export default interface DeviceRepository extends Repository<UserDevice> {
 
   findByToken(token: string): Promise<UserDevice | null>;
 
-  create(device: UserDevice): Promise<UserDevice | null>;
+  create(device: UserDevice): Promise<UserDevice>;
 
   updateInfo(device: UserDevice): Promise<UserDevice>;
 

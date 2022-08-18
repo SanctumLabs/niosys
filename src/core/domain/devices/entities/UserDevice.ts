@@ -41,6 +41,12 @@ export default class UserDevice extends Entity<DeviceProps> {
       return Result.fail<UserDevice>(`userId ${props.userId} must be defined`);
     }
 
+    if (props.lastLoggedInAt > new Date()) {
+      return Result.fail<UserDevice>(
+        `lastLoggedInAt ${props.lastLoggedInAt} can not be set in the future`,
+      );
+    }
+
     return Result.ok<UserDevice>(
       new UserDevice(
         {
