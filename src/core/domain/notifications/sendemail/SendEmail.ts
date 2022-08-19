@@ -1,13 +1,12 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import Result from '@utils/monad/Result';
-import { left } from '@utils/monad/Left';
-import { SendEmailException } from './SendEmailErrors';
+import logger from '@logger';
+import { EmailSubject, EmailMessage, EmailAttachment, EmailParticipant } from './entities';
 import { SendEmailRequest, SendEmailResponse } from './SendEmail.types';
+import { SendEmailException } from './exceptions';
 import EmailService from './EmailSvc';
 import UseCase from '../../../usecase/UseCase';
-import { EmailSubject, EmailMessage, EmailAttachment } from './entities';
-import { right } from '@utils/monad/Right';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {
@@ -18,8 +17,9 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
   }
 
   async execute(request: SendEmailRequest): Promise<SendEmailResponse> {
-    const { subject, message, attachments } = request;
+    const { email, subject, message, attachments } = request;
 
+    const emailParticipantOrError = EmailParticipant.create({ email });
     const subjectOrError = EmailSubject.create(subject);
     const messageOrError = EmailMessage.create(message);
     const attachmentsOrError = attachments
@@ -28,18 +28,32 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
         )
       : [Result.ok()];
 
-    const results = Result.combine([subjectOrError, messageOrError, ...attachmentsOrError]);
+    const results = Result.combine([
+      emailParticipantOrError,
+      subjectOrError,
+      messageOrError,
+      ...attachmentsOrError,
+    ]);
 
     if (results.isFailure) {
-      return left(Result.fail<void>(results.error)) as SendEmailResponse;
+      const defaultErrorMessage = 'Failed to send email';
+      const err = results.errorValue();
+      const errMessage = err ? err : defaultErrorMessage;
+      logger.error(defaultErrorMessage, err);
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      throw new SendEmailException(errMessage);
     }
 
     try {
       await this.emailSvc.sendEmail(request);
-      return right({}) as SendEmailResponse;
+      return {
+        status: true,
+        message: `Successfully sent out email to ${email}`,
+      };
     } catch (error) {
       const e = error as Error;
-      return left(new SendEmailException(e.message)) as SendEmailResponse;
+      throw new SendEmailException(e.message);
     }
   }
 }

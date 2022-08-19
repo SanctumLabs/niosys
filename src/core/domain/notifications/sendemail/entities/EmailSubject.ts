@@ -11,17 +11,17 @@ export default class EmailSubject extends ValueObject<EmailSubjectProps> {
     super(props);
   }
 
-  get value(): string {
-    return this.props.value;
-  }
-
-  public static create(name: string): Result<EmailSubject> {
-    if (name === undefined || name === null || name.length <= 2 || name.length > 100) {
+  public static create(subject: string): Result<EmailSubject> {
+    if (!subject || subject.length <= 2 || subject.length > 100) {
       return Result.fail<EmailSubject>(
-        'Email subject must be greater than 2 chars and less than 100.',
+        `Email subject ${subject} must be greater than 2 chars and less than 100.`,
       );
     } else {
-      return Result.ok<EmailSubject>(new EmailSubject({ value: name }));
+      return Result.ok<EmailSubject>(new EmailSubject({ value: subject }));
     }
+  }
+
+  get value(): string {
+    return this.props.value;
   }
 }

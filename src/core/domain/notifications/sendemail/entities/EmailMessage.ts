@@ -13,9 +13,7 @@ export default class EmailMessage extends ValueObject<EmailMessageProps> {
 
   public static create(message: string): Result<EmailMessage> {
     if (!message || message.length <= 2) {
-      return Result.fail<EmailMessage>(
-        `Email message ${message} must be greater than 2 chars and less than 100.`,
-      );
+      return Result.fail<EmailMessage>(`Email message ${message} must be greater than 2 chars.`);
     }
 
     return Result.ok<EmailMessage>(new EmailMessage({ value: message }));
