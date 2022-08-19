@@ -1,13 +1,17 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
+import logger from '@logger';
 import UseCase from '../../../usecase/UseCase';
-import { SendNotificationRequest } from './SendNotification.types';
+import { SendNotificationRequest, SendNotificationResponse } from './SendNotification.types';
 import NotificationSvc, { NotificationRequest } from './NotificationSvc';
 import UserRepository from '../../users/UserRepository';
+import { SendNotificationError } from './exceptions';
 
 @injectable()
-export default class SendNotification implements UseCase<SendNotificationRequest, Promise<void>> {
+export default class SendNotification
+  implements UseCase<SendNotificationRequest, Promise<SendNotificationResponse>>
+{
   private notificationSvc: NotificationSvc;
   private userRepo: UserRepository;
 
@@ -19,7 +23,7 @@ export default class SendNotification implements UseCase<SendNotificationRequest
     this.userRepo = userRepo;
   }
 
-  async execute(request: SendNotificationRequest): Promise<void> {
+  async execute(request: SendNotificationRequest): Promise<SendNotificationResponse> {
     const { userId, channels } = request;
 
     try {
@@ -46,10 +50,15 @@ export default class SendNotification implements UseCase<SendNotificationRequest
       };
 
       await this.notificationSvc.sendNotification(notification);
+      return {
+        status: true,
+        message: `Successfully sent out notification to ${userId}`,
+      };
     } catch (error) {
+      logger.error(`Failed to send out notification to userId ${userId}`, error);
       const err = error as Error;
-      const { cause, message } = err;
-      throw new Error(message, { cause });
+      const { message } = err;
+      throw new SendNotificationError(message);
     }
   }
 }

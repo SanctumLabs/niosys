@@ -10,7 +10,7 @@ describe('UserPhone', () => {
   });
 
   it('should not raise error when value is valid', () => {
-    const value = faker.phone.number();
+    const value = faker.phone.number('+48 91 ### ## ##');
     const result = UserPhone.create(value);
 
     expect(result.isSuccess).toBeTruthy();

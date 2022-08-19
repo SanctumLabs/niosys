@@ -31,3 +31,8 @@ export type SendNotificationRequest = {
     push: PushRequest;
   };
 };
+
+export type SendNotificationResponse = {
+  status: boolean;
+  message: string;
+};
