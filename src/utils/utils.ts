@@ -42,7 +42,7 @@ export const isEmailValid = (email: string): boolean => {
 export const isPhoneValid = (phoneNumber: string): boolean => {
   try {
     const phone = phoneUtil.parse(phoneNumber);
-    return phoneUtil.isValidNumber(phone);
+    return phoneUtil.isPossibleNumber(phone);
   } catch (error) {
     logger.error(`Failed to validate phone number ${phoneNumber}`, error);
     return false;

@@ -1,13 +1,12 @@
 import types from '@di/modules';
 import Result from '@utils/monad/Result';
-import { left } from '@utils/monad/Left';
-import { right } from '@utils/monad/Right';
 import { inject, injectable } from 'inversify';
+import logger from '@logger';
 import UseCase from '../../../usecase/UseCase';
 import { SmsMessage, SmsParticipant } from './entities';
 import { SendSmsRequest, SendSmsResponse } from './SendSms.types';
 import SmsSvc from './SmsSvc';
-import { SendSmsException } from './SendSmsErrors';
+import { SendSmsException } from './SendSms.errors';
 
 @injectable()
 export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsResponse>> {
@@ -27,13 +26,23 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
     const results = Result.combine([senderOrError, messageOrError, ...recipientsOrError]);
 
     if (results.isFailure) {
-      return left(Result.fail<void>(results.error)) as SendSmsResponse;
+      const defaultErr = `Failed to send sms to ${recipients}. Validation errors`;
+      const err = results.errorValue();
+      const errorMessage = err ? err : defaultErr;
+      logger.error(defaultErr, err);
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      throw new SendSmsException(errorMessage);
     }
 
     try {
       await this.smsSvc.sendSms(request);
-      return right(Result.ok<void>()) as SendSmsResponse;
+      return {
+        status: true,
+        message: `Successfully sent sms to ${recipients}`,
+      };
     } catch (error) {
+      logger.error('Failed to send sms', error);
       const err = error as Error;
       throw new SendSmsException(err.message);
     }
