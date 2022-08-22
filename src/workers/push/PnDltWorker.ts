@@ -6,13 +6,13 @@ import WorkerImpl from '@workers/WorkerImpl';
 const {
   queue: {
     queues: {
-      androidPn: { dltQueue, dlx },
+      pn: { dltQueue, dlx },
     },
   },
 } = config;
 
 @injectable()
-export default class AndroidPnDltWorker extends WorkerImpl {
+export default class PnDltWorker extends WorkerImpl {
   constructor() {
     super(dltQueue, dlx);
   }

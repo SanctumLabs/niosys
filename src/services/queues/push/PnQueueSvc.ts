@@ -12,12 +12,12 @@ import {
 const {
   queue: {
     queues: {
-      androidPn: { name, dlx },
+      pn: { name, dlx },
     },
   },
 } = config;
 
-type AndroidPnMessage = {
+type PnMessage = {
   id: string;
   user: {
     id: string;
@@ -30,7 +30,7 @@ type AndroidPnMessage = {
 } & Omit<NotificationRequest, 'channels'>;
 
 @injectable()
-export default class AndroidPnQueueSvcImpl implements QueueSvc {
+export default class PnQueueSvcImpl implements QueueSvc {
   private queueClient: QueueClient;
 
   constructor(@inject(types.QueueClient) queueClient: QueueClient) {
@@ -48,7 +48,7 @@ export default class AndroidPnQueueSvcImpl implements QueueSvc {
       });
   }
 
-  async send(message: AndroidPnMessage): Promise<unknown> {
+  async send(message: PnMessage): Promise<unknown> {
     try {
       const payload = JSON.stringify(message);
       logger.info(`Sending Message ${payload} to queue ${name}`);

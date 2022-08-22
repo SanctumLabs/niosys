@@ -24,21 +24,13 @@ import QueueClient from '@queueClient';
 import CacheClient from '@cacheClient';
 import QueueSvc from '@core/adapters/QueueSvc';
 import PushNotificationClient from '@infra/pnClient/PnClient';
-import {
-  EmailQueueSvcImpl,
-  SmsQueueSvcImpl,
-  AndroidPnQueueSvcImpl,
-  IOSPnQueueSvcImpl,
-} from '@services';
+import { EmailQueueSvcImpl, SmsQueueSvcImpl, PnQueueSvcImpl } from '@services';
 import Worker from '@core/adapters/Worker';
 import { EmailDltWorker, EmailRetryWorker, EmailWorker } from '@workers/email';
 import { SmsDltWorker, SmsRetryWorker, SmsWorker } from '@workers/sms';
-import { IOSPnDltWorker, IOSPnRetryWorker, IOSPnWorker } from '@workers/ios';
-import { AndroidPnDltWorker, AndroidPnRetryWorker, AndroidPnWorker } from '@workers/android';
-import AndroidPnSvc from '@core/domain/notifications/sendandroidpn/AndroidPnSvc';
-import IOSPnSvc from '@core/domain/notifications/sendiospn/IosPnSvc';
-import AndroidPnService from '@androidPnSvc';
-import IosPnService from '@iosPnSvc';
+import { PnDltWorker, PnRetryWorker, PnWorker } from '@workers/push';
+import PushNotificationSvc from '@core/domain/notifications/sendpushnotification/PushNotificationSvc';
+import PnService from '@pnSvc';
 import DocDbClient from '@infra/docdb';
 import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 import NotificationRepoLog from '@database/notifications';
@@ -76,8 +68,7 @@ container.bind<GetDeviceById>(modules.GetDeviceById).to(GetDeviceById);
 container.bind<QueueClient>(modules.QueueClient).to(QueueClient);
 container.bind<QueueSvc>(modules.EmailQueue).to(EmailQueueSvcImpl);
 container.bind<QueueSvc>(modules.SmsQueue).to(SmsQueueSvcImpl);
-container.bind<QueueSvc>(modules.AndroidPushQueue).to(AndroidPnQueueSvcImpl);
-container.bind<QueueSvc>(modules.IosPushQueue).to(IOSPnQueueSvcImpl);
+container.bind<QueueSvc>(modules.PnQueue).to(PnQueueSvcImpl);
 container.bind<PushNotificationClient>(modules.PushNotificationClient).to(PushNotificationClient);
 container.bind<Worker>(modules.EmailWorker).to(EmailWorker);
 container.bind<Worker>(modules.EmailRetryWorker).to(EmailRetryWorker);
@@ -85,14 +76,10 @@ container.bind<Worker>(modules.EmailDltWorker).to(EmailDltWorker);
 container.bind<Worker>(modules.SmsWorker).to(SmsWorker);
 container.bind<Worker>(modules.SmsDltWorker).to(SmsDltWorker);
 container.bind<Worker>(modules.SmsRetryWorker).to(SmsRetryWorker);
-container.bind<Worker>(modules.IOSWorker).to(IOSPnWorker);
-container.bind<Worker>(modules.IOSDltWorker).to(IOSPnDltWorker);
-container.bind<Worker>(modules.IOSRetryWorker).to(IOSPnRetryWorker);
-container.bind<Worker>(modules.AndroidWorker).to(AndroidPnWorker);
-container.bind<Worker>(modules.AndroidDltWorker).to(AndroidPnDltWorker);
-container.bind<Worker>(modules.AndroidRetryWorker).to(AndroidPnRetryWorker);
-container.bind<AndroidPnSvc>(modules.AndroidPnSvc).to(AndroidPnService);
-container.bind<IOSPnSvc>(modules.IOSPnSvc).to(IosPnService);
+container.bind<Worker>(modules.PnWorker).to(PnWorker);
+container.bind<Worker>(modules.PnDltWorker).to(PnDltWorker);
+container.bind<Worker>(modules.PnRetryWorker).to(PnRetryWorker);
+container.bind<PushNotificationSvc>(modules.PnSvc).to(PnService);
 container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
 container.bind<ProducerClient>(modules.ProducerClient).to(ProducerClient);
 container.bind<ConsumerClient>(modules.ConsumerClient).to(ConsumerClient);

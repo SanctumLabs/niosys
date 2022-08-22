@@ -3,33 +3,33 @@ import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
-import IOSPnSvc from '@core/domain/notifications/sendiospn/IosPnSvc';
+import PnSvc from '@core/domain/notifications/sendpushnotification/PushNotificationSvc';
 
 const {
   queue: {
     queues: {
-      iosPn: { name, dlx, retryQueue },
+      pn: { name, dlx, retryQueue },
     },
   },
 } = config;
 
 @injectable()
-export default class IOSPnWorker extends WorkerImpl {
-  private iosPnSvc!: IOSPnSvc;
+export default class PnWorker extends WorkerImpl {
+  private pnSvc: PnSvc;
 
-  constructor(@inject(types.IOSPnSvc) iosPnSvc: IOSPnSvc) {
+  constructor(@inject(types.PnSvc) pnSvc: PnSvc) {
     super(name, dlx, retryQueue);
-    this.iosPnSvc = iosPnSvc;
+    this.pnSvc = pnSvc;
   }
 
-  consume(): Promise<unknown> {
-    return super.consume();
+  async consume(): Promise<unknown> {
+    return await super.consume();
   }
 
   async process(message: amqplib.ConsumeMessage): Promise<void> {
     const { content } = message;
     const data = content.toString();
     const request = {};
-    await this.iosPnSvc.pushNotification(request);
+    await this.pnSvc.pushNotification(request);
   }
 }

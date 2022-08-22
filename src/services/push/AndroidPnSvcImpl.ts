@@ -1,4 +1,4 @@
-import AndroidPnSvc from '@core/domain/notifications/sendandroidpn/AndroidPnSvc';
+import AndroidPnSvc from '@core/domain/notifications/sendpushnotification/PushNotificationSvc';
 import { injectable } from 'inversify';
 
 @injectable()

@@ -3,23 +3,23 @@ import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import WorkerImpl from '@workers/WorkerImpl';
 import types from '@di/modules';
-import AndroidPnSvc from '@core/domain/notifications/sendandroidpn/AndroidPnSvc';
+import PnSvc from '@core/domain/notifications/sendpushnotification/PushNotificationSvc';
 
 const {
   queue: {
     queues: {
-      androidPn: { retryQueue, dlx, dltQueue },
+      pn: { retryQueue, dlx, dltQueue },
     },
   },
 } = config;
 
 @injectable()
-export default class AndroidPnRetryWorker extends WorkerImpl {
-  private androidPnSvc: AndroidPnSvc;
+export default class PnRetryWorker extends WorkerImpl {
+  private pnSvc: PnSvc;
 
-  constructor(@inject(types.AndroidPnSvc) androidPnSvc: AndroidPnSvc) {
+  constructor(@inject(types.PnSvc) pnSvc: PnSvc) {
     super(retryQueue, dlx, dltQueue);
-    this.androidPnSvc = androidPnSvc;
+    this.pnSvc = pnSvc;
   }
 
   async consume(): Promise<unknown> {
@@ -30,6 +30,6 @@ export default class AndroidPnRetryWorker extends WorkerImpl {
     const { content } = message;
     const data = content.toString();
     const request = {};
-    await this.androidPnSvc.pushNotification(request);
+    await this.pnSvc.pushNotification(request);
   }
 }

@@ -128,11 +128,9 @@
     "@database/*": "build/database",
     "@utils/*": "build/utils",
     "@workers": "build/workers/",
-    "@androidPnSvc": "build/services/android/index.js",
-    "@iosPnSvc": "build/services/ios/index.js",
+    "@pnSvc": "build/services/push/index.js",
     "@emailQueueSvc": "build/services/queues/email/index.js",
     "@smsQueueSvc": "build/services/queues/sms/index.js",
-    "@androidQueueSvc": "build/services/queues/android/index.js",
-    "@iosQueueSvc": "build/services/queues/ios/index.js"
+    "@pushQueueSvc": "build/services/queues/push/index.js"
   }
 }
