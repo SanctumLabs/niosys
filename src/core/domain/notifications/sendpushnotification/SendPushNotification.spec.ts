@@ -1,16 +1,23 @@
 import { faker } from '@faker-js/faker';
-import PushNotificationClient from '@infra/pnClient/PnClient';
 import { mock, MockProxy } from 'jest-mock-extended';
+import PushNotificationSvc from './PushNotificationSvc';
 import SendAndroidNotification from './SendPushNotification';
-import { SendAndroidNotificationCommand } from './SendPushNotification.types';
+import {
+  SendPushNotificationCommand,
+  SendPushNotificationResponse,
+} from './SendPushNotification.types';
 
 describe('SendPushNotification', () => {
-  let mockPnClient: MockProxy<PushNotificationClient>;
+  let mockPnSvc: MockProxy<PushNotificationSvc>;
   let sendAndroidNotification: SendAndroidNotification;
 
   beforeAll(() => {
-    mockPnClient = mock<PushNotificationClient>();
-    sendAndroidNotification = new SendAndroidNotification(mockPnClient);
+    mockPnSvc = mock<PushNotificationSvc>();
+    sendAndroidNotification = new SendAndroidNotification(mockPnSvc);
+  });
+
+  afterEach(() => {
+    mockPnSvc.pushNotification.mockReset();
   });
 
   describe('should throw error for invalid ', () => {
@@ -18,13 +25,13 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = faker.lorem.words();
       const title = '';
-      const notificationCommand: SendAndroidNotificationCommand = {
+      const notificationCommand: SendPushNotificationCommand = {
         title,
         message,
         token,
       };
 
-      const expectedError = `Invalid title ${title}`;
+      const expectedError = `Invalid notification title ${title}`;
       await expect(sendAndroidNotification.execute(notificationCommand)).rejects.toThrow(
         expectedError,
       );
@@ -34,13 +41,13 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = '';
       const title = faker.lorem.word();
-      const notificationCommand: SendAndroidNotificationCommand = {
+      const notificationCommand: SendPushNotificationCommand = {
         title,
         message,
         token,
       };
 
-      const expectedError = `Invalid message ${message}`;
+      const expectedError = `Invalid notification message ${message}`;
       await expect(sendAndroidNotification.execute(notificationCommand)).rejects.toThrow(
         expectedError,
       );
@@ -50,16 +57,61 @@ describe('SendPushNotification', () => {
       const token = '';
       const message = faker.lorem.words();
       const title = faker.lorem.word();
-      const notificationCommand: SendAndroidNotificationCommand = {
+      const notificationCommand: SendPushNotificationCommand = {
         title,
         message,
         token,
       };
 
-      const expectedError = `Invalid token ${token}`;
+      const expectedError = `Invalid device token ${token}`;
       await expect(sendAndroidNotification.execute(notificationCommand)).rejects.toThrow(
         expectedError,
       );
     });
+  });
+
+  it('should throw error if pnClient throws error when sending push notification', async () => {
+    const token = faker.datatype.uuid();
+    const message = faker.lorem.words();
+    const title = faker.lorem.word();
+    const notificationCommand: SendPushNotificationCommand = {
+      title,
+      message,
+      token,
+    };
+
+    const expectedError = `Failed to send push notification to ${token}`;
+    const error = new Error(expectedError);
+    mockPnSvc.pushNotification.mockRejectedValue(error);
+
+    await expect(sendAndroidNotification.execute(notificationCommand)).rejects.toThrow(
+      expectedError,
+    );
+
+    expect(mockPnSvc.pushNotification).toBeCalledTimes(1);
+  });
+
+  it('should return success response if pnClient successfully sends push notification', async () => {
+    const token = faker.datatype.uuid();
+    const message = faker.lorem.words();
+    const title = faker.lorem.word();
+    const notificationCommand: SendPushNotificationCommand = {
+      title,
+      message,
+      token,
+    };
+
+    mockPnSvc.pushNotification.mockResolvedValue();
+
+    const expectedResponse: SendPushNotificationResponse = {
+      status: true,
+      message: `Push Notification sent to ${token}`,
+    };
+
+    await expect(sendAndroidNotification.execute(notificationCommand)).resolves.toEqual(
+      expectedResponse,
+    );
+
+    expect(mockPnSvc.pushNotification).toBeCalledTimes(1);
   });
 });

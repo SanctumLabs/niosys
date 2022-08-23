@@ -10,19 +10,16 @@ import QueueSvc from '@core/adapters/QueueSvc';
 export default class NotificationServiceImpl implements NotificationSvc {
   private emailQueueSvc: QueueSvc;
   private smsQueueSvc: QueueSvc;
-  private iosQueueSvc: QueueSvc;
-  private androidQueueSvc: QueueSvc;
+  private pnQueueSvc: QueueSvc;
 
   constructor(
     @inject(types.EmailQueue) emailQueueSvc: QueueSvc,
     @inject(types.SmsQueue) smsQueueSvc: QueueSvc,
-    @inject(types.IosPushQueue) iosQueueSvc: QueueSvc,
-    @inject(types.AndroidPushQueue) androidQueueSvc: QueueSvc,
+    @inject(types.PnQueue) pnQueueSvc: QueueSvc,
   ) {
     this.emailQueueSvc = emailQueueSvc;
     this.smsQueueSvc = smsQueueSvc;
-    this.iosQueueSvc = iosQueueSvc;
-    this.androidQueueSvc = androidQueueSvc;
+    this.pnQueueSvc = pnQueueSvc;
   }
 
   async sendNotification(request: NotificationRequest): Promise<void> {
@@ -57,8 +54,7 @@ export default class NotificationServiceImpl implements NotificationSvc {
 
       await this.emailQueueSvc.send(emailNotification);
       await this.smsQueueSvc.send(smsNotification);
-      await this.androidQueueSvc.send(pushNotification);
-      await this.iosQueueSvc.send(pushNotification);
+      await this.pnQueueSvc.send(pushNotification);
       return;
     } catch (error) {
       logger.error(`Failed to send notification request: ${request}`, error);

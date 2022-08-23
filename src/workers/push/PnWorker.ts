@@ -17,7 +17,7 @@ const {
 export default class PnWorker extends WorkerImpl {
   private pnSvc: PnSvc;
 
-  constructor(@inject(types.PnSvc) pnSvc: PnSvc) {
+  constructor(@inject(types.PushNotificationSvc) pnSvc: PnSvc) {
     super(name, dlx, retryQueue);
     this.pnSvc = pnSvc;
   }

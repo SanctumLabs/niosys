@@ -34,6 +34,7 @@
             "@docDbClient": ["infra/docdb/index.ts"],
             "@producerClient": ["infra/broker/ProducerClient.ts"],
             "@consumerClient": ["infra/broker/ConsumerClient.ts"],
+            "@pnClient": ["infra/pnClient/index.ts"],
             "@datasource": ["infra/db/Datasource.ts"],
             "@config": ["config/index.ts"],
             "@dbConfig": ["config/db.ts"],

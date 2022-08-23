@@ -1,3 +1,3 @@
-import AndroidPnService from './AndroidPnSvcImpl';
+import PushNotificationSvcImpl from './PushNotificationSvcImpl';
 
-export default AndroidPnService;
+export default PushNotificationSvcImpl;

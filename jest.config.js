@@ -64,6 +64,7 @@ module.exports = {
     '^@restClient': '<rootDir>/src/infra/api/RestClient.ts',
     '^@dbClient': '<rootDir>/src/infra/db/index.ts',
     '^@queueClient': '<rootDir>/src/infra/queue/index.ts',
+    '^@pnClient': '<rootDir>/src/infra/pnClient/index.ts',
     '^@datasource': '<rootDir>/src/infra/db/Datasource.ts',
     '^@logger': '<rootDir>/src/infra/logger/Logger.ts',
     '^@routes': '<rootDir>/src/routes/index.ts',

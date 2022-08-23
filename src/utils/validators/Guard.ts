@@ -4,7 +4,7 @@ export interface GuardResult {
 }
 
 export interface GuardArgument {
-  argument: any;
+  argument: unknown;
   argumentName: string;
 }
 
@@ -46,7 +46,7 @@ export default class Guard {
         };
   }
 
-  public static againstNullOrUndefined(argument: any, argumentName: string): GuardResult {
+  public static againstNullOrUndefined(argument: unknown, argumentName: string): GuardResult {
     if (argument === null || argument === undefined) {
       return { succeeded: false, message: `${argumentName} is null or undefined` };
     } else {
@@ -63,7 +63,7 @@ export default class Guard {
     return { succeeded: true };
   }
 
-  public static isOneOf(value: any, validValues: any[], argumentName: string): GuardResult {
+  public static isOneOf(value: unknown, validValues: unknown[], argumentName: string): GuardResult {
     let isValid = false;
     for (const validValue of validValues) {
       if (value === validValue) {

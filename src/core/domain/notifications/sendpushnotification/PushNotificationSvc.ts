@@ -1,3 +1,5 @@
-export default interface AndroidPnSvc {
-  pushNotification(e: unknown): Promise<void>;
+import PushNotificationEntity from './PushNotification.entity';
+
+export default interface PushNotificationSvc {
+  pushNotification(e: PushNotificationEntity): Promise<void>;
 }
