@@ -1,12 +1,15 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
 import logger from '@logger';
 import UseCase from '../../../usecase/UseCase';
 import { SendNotificationRequest, SendNotificationResponse } from './SendNotification.types';
-import NotificationSvc, { NotificationRequest } from './NotificationSvc';
+import NotificationSvc from './NotificationSvc';
 import UserRepository from '../../users/UserRepository';
 import { SendNotificationError } from './exceptions';
+import Notification from '../entities';
+import SendSms from '../sendsms';
+import SendEmail from '../sendemail';
+import SendPushNotification from '../sendpushnotification/SendPushNotification';
 
 @injectable()
 export default class SendNotification
@@ -14,13 +17,22 @@ export default class SendNotification
 {
   private notificationSvc: NotificationSvc;
   private userRepo: UserRepository;
+  private sendSms: SendSms;
+  private sendEmail: SendEmail;
+  private sendPushNotification: SendPushNotification;
 
   constructor(
     @inject(types.NotificationSvc) notificationSvc: NotificationSvc,
     @inject(types.UserRepository) userRepo: UserRepository,
+    @inject(types.SendSms) sendSms: SendSms,
+    @inject(types.SendEmail) sendEmail: SendEmail,
+    @inject(types.SendPushNotification) sendPushNotification: SendPushNotification,
   ) {
     this.notificationSvc = notificationSvc;
     this.userRepo = userRepo;
+    this.sendEmail = sendEmail;
+    this.sendSms = sendSms;
+    this.sendPushNotification = sendPushNotification;
   }
 
   async execute(request: SendNotificationRequest): Promise<SendNotificationResponse> {
@@ -31,24 +43,21 @@ export default class SendNotification
       if (!user) {
         throw new Error(`User with id ${userId} not found`);
       }
+      const { email, sms, push } = channels;
 
-      const { email, phoneNumber, devices } = user;
+      // match with user preferences
 
-      const notificationId = new UniqueEntityId();
-      const notificationPublishedAt = new Date();
-
-      const notification: NotificationRequest = {
-        id: notificationId.toValue(),
-        user: {
-          id: userId,
-          email: email.value,
-          phone: phoneNumber?.value,
-          deviceTokens: devices.map((device) => device.token),
-        },
+      // build notification request
+      const notificationRequest = {
+        user,
         channels,
-        publishedAt: notificationPublishedAt,
+        publishedAt: new Date(),
       };
 
+      // create notification
+      const notification = Notification.create(notificationRequest);
+
+      // send notification
       await this.notificationSvc.sendNotification(notification);
       return {
         status: true,

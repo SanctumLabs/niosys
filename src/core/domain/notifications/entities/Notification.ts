@@ -1,48 +1,35 @@
+import { User } from '@core/domain/users/entities';
 import Entity from '@core/entities/Entity';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
-import { isEmailValid } from '@utils/utils';
 import Guard from '@utils/validators/Guard';
-
-type User = {
-  id: string;
-  email: string;
-  phone?: string;
-  deviceTokens?: string[];
-};
+import Email from '../sendemail/entities/Email.entity';
+import PushNotificationEntity from '../sendpushnotification/PushNotification.entity';
+import Sms from '../sendsms/entities/Sms.entity';
 
 type EmailNotification = {
-  from?: {
-    email: string;
-    name?: string;
-  };
-  subject: string;
-  message: string;
-  attachments?: {
-    filename: string;
-    content: string;
-    type: string;
-  }[];
+  email: Email;
   status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type SmsNotification = {
-  message: string;
+  sms: Sms;
   status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type PushNotification = {
-  title: string;
-  message: string;
+  push: PushNotificationEntity;
   status: 'pending' | 'delivered' | 'failed' | 'received';
 };
 
 type NotificationProps = {
   user: User;
-  email?: EmailNotification;
-  sms?: SmsNotification;
-  push?: PushNotification;
-  attempts: number;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
+  channels: {
+    email?: EmailNotification;
+    sms?: SmsNotification;
+    push?: PushNotification;
+  };
+  attempts?: number;
+  status?: 'pending' | 'delivered' | 'failed' | 'received';
   createdOn?: Date;
   publishedAt: Date;
 };
@@ -55,30 +42,28 @@ export default class Notification extends Entity<NotificationProps> {
   public static create(props: NotificationProps, id?: UniqueEntityId): Notification {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.user, argumentName: 'user' },
-      { argument: props.attempts, argumentName: 'attempts' },
-      { argument: props.status, argumentName: 'status' },
       { argument: props.publishedAt, argumentName: 'publishedAt' },
     ]);
-
-    const { email } = props;
-
-    if (email) {
-      const { from } = email;
-      if (from) {
-        const { email: emailAddress } = from;
-        if (!isEmailValid(emailAddress)) {
-          throw new Error(`Invalid from email address ${emailAddress}`);
-        }
-      }
-    }
 
     if (!entityResult.succeeded) {
       throw new Error(entityResult.message);
     }
 
+    const {
+      channels: { email, sms, push },
+    } = props;
+
+    if (!email && !sms && !push) {
+      throw new Error(
+        `Invalid Notification. Empty for sms, email & push. Notification will not be sent. At least 1 type must exist`,
+      );
+    }
+
     return new Notification(
       {
         ...props,
+        attempts: 0,
+        status: 'pending',
         createdOn: props.createdOn ? props.createdOn : new Date(),
       },
       id,
@@ -90,7 +75,7 @@ export default class Notification extends Entity<NotificationProps> {
   }
 
   get userId(): string {
-    return this.entity.user.id;
+    return this.entity.user.id.toValue();
   }
 
   get user(): User {
@@ -98,23 +83,23 @@ export default class Notification extends Entity<NotificationProps> {
   }
 
   get email(): EmailNotification | undefined {
-    return this.entity.email;
+    return this.entity.channels.email;
   }
 
   get sms(): SmsNotification | undefined {
-    return this.entity.sms;
+    return this.entity.channels.sms;
   }
 
   get push(): PushNotification | undefined {
-    return this.entity.push;
+    return this.entity.channels.push;
   }
 
   get attempts(): number {
-    return this.entity.attempts;
+    return this.entity.attempts || 0;
   }
 
   get status(): 'pending' | 'delivered' | 'failed' | 'received' {
-    return this.entity.status;
+    return this.entity.status || 'pending';
   }
 
   set status(v: 'pending' | 'delivered' | 'failed' | 'received') {

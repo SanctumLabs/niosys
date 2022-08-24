@@ -1,4 +1,5 @@
-/* eslint-disable no-unused-vars */
+import Notification from '../entities';
+
 type EmailAttachmentRequest = {
   filename: string;
   content: string;
@@ -41,5 +42,5 @@ export type NotificationRequest = {
 };
 
 export default interface NotificationSvc {
-  sendNotification(notification: NotificationRequest): Promise<void>;
+  sendNotification(e: Notification): Promise<void>;
 }

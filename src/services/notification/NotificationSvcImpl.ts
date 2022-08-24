@@ -1,10 +1,9 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
-import NotificationSvc, {
-  NotificationRequest,
-} from '@domain/notifications/sendnotification/NotificationSvc';
+import NotificationSvc from '@domain/notifications/sendnotification/NotificationSvc';
 import QueueSvc from '@core/adapters/QueueSvc';
+import Notification from '@core/domain/notifications/entities';
 
 @injectable()
 export default class NotificationServiceImpl implements NotificationSvc {
@@ -22,13 +21,8 @@ export default class NotificationServiceImpl implements NotificationSvc {
     this.pnQueueSvc = pnQueueSvc;
   }
 
-  async sendNotification(request: NotificationRequest): Promise<void> {
-    const {
-      id,
-      user,
-      channels: { email, sms, push },
-      publishedAt,
-    } = request;
+  async sendNotification(request: Notification): Promise<void> {
+    const { id, user, email, sms, push, publishedAt } = request;
 
     try {
       const emailNotification = {
@@ -52,9 +46,17 @@ export default class NotificationServiceImpl implements NotificationSvc {
         publishedAt,
       };
 
-      await this.emailQueueSvc.send(emailNotification);
-      await this.smsQueueSvc.send(smsNotification);
-      await this.pnQueueSvc.send(pushNotification);
+      if (email) {
+        await this.emailQueueSvc.send(emailNotification);
+      }
+
+      if (sms) {
+        await this.smsQueueSvc.send(smsNotification);
+      }
+
+      if (push) {
+        await this.pnQueueSvc.send(pushNotification);
+      }
       return;
     } catch (error) {
       logger.error(`Failed to send notification request: ${request}`, error);
