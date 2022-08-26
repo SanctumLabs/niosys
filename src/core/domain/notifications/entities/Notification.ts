@@ -1,5 +1,5 @@
 import { User } from '@core/domain/users/entities';
-import Entity from '@core/entities/Entity';
+import AggregateRoot from '@core/entities/AggregateRoot';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Guard from '@utils/validators/Guard';
 import Email from '../sendemail/entities/Email.entity';
@@ -34,7 +34,7 @@ type NotificationProps = {
   publishedAt: Date;
 };
 
-export default class Notification extends Entity<NotificationProps> {
+export default class Notification extends AggregateRoot<NotificationProps> {
   private constructor(props: NotificationProps, id?: UniqueEntityId) {
     super(props, id);
   }
@@ -70,7 +70,7 @@ export default class Notification extends Entity<NotificationProps> {
     );
   }
 
-  get id(): string {
+  get nid(): string {
     return this._id.toValue();
   }
 
@@ -102,8 +102,12 @@ export default class Notification extends Entity<NotificationProps> {
     return this.entity.status || 'pending';
   }
 
-  set status(v: 'pending' | 'delivered' | 'failed' | 'received') {
+  updateStatus(v: 'pending' | 'delivered' | 'failed' | 'received'): void {
     this.entity.status = v;
+  }
+
+  updateAttempts(newAttempts: number): void {
+    this.entity.attempts = newAttempts;
   }
 
   get createdOn(): Date | null | undefined {
