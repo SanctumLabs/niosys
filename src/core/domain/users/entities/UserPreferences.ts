@@ -8,10 +8,18 @@ type Preferences = {
   state: boolean;
 };
 
+type EmailPreference = Preferences & {
+  email: string;
+};
+
+type SmsPreference = Preferences & {
+  phoneNumber: string;
+};
+
 export type UserPreferencesProps = {
   userId: string;
-  emailPreferences: Preferences;
-  smsPreferences: Preferences;
+  emailPreferences: EmailPreference;
+  smsPreferences: SmsPreference;
   pushPreferences: Preferences;
   createdOn?: Date;
   updatedOn?: Date;

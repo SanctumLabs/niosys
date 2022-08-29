@@ -10,8 +10,8 @@ export const createMockUser = ({
   firstName = faker.name.firstName(),
   middleName = faker.name.middleName(),
   lastName = faker.name.lastName(),
-  email = faker.internet.email(),
-  phoneNumber = faker.phone.number('+48 91 ### ## ##'),
+  emails = [faker.internet.email()],
+  phoneNumbers = [faker.phone.number('+48 91 ### ## ##')],
   devices = [
     {
       token: faker.datatype.uuid(),
@@ -23,8 +23,8 @@ export const createMockUser = ({
   firstName?: string | undefined;
   middleName?: string | undefined;
   lastName?: string | undefined;
-  email?: string | undefined;
-  phoneNumber?: string | undefined;
+  emails?: string[] | undefined;
+  phoneNumbers?: string[] | undefined;
   devices?: { token: string; type: string }[] | [];
 }): User => {
   const userId = new UniqueEntityId(id);
@@ -44,15 +44,21 @@ export const createMockUser = ({
     throw new Error(`Failed to create Mock User last name ${lastNameValue}`);
   }
 
-  const emailValue = UserEmail.create(email).getValue();
-  if (!emailValue) {
-    throw new Error(`Failed to create Mock User email ${emailValue}`);
-  }
+  const emailValues = emails.map((email) => {
+    const emailValue = UserEmail.create(email).getValue();
+    if (!emailValue) {
+      throw new Error(`Failed to create Mock User email ${emailValue}`);
+    }
+    return emailValue;
+  });
 
-  const phoneNumberValue = UserPhone.create(phoneNumber).getValue();
-  if (!phoneNumberValue) {
-    throw new Error(`Failed to create Mock User phone number ${phoneNumberValue}`);
-  }
+  const phoneNumberValues = phoneNumbers.map((phoneNumber) => {
+    const phoneNumberValue = UserPhone.create(phoneNumber).getValue();
+    if (!phoneNumberValue) {
+      throw new Error(`Failed to create Mock User phone number ${phoneNumberValue}`);
+    }
+    return phoneNumberValue;
+  });
 
   const deviceValues = devices.map(({ type, token }) => {
     const value = UserDevice.create({
@@ -75,8 +81,8 @@ export const createMockUser = ({
         middleName: middleNameValue,
         lastName: lastNameValue,
       },
-      email: emailValue,
-      phoneNumber: phoneNumberValue,
+      emails: emailValues,
+      phoneNumbers: phoneNumberValues,
       devices: deviceValues,
     },
     userId,

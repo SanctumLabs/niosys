@@ -32,8 +32,8 @@ describe('User', () => {
         middleName: middleNameValue,
         lastName: lastNameValue!,
       },
-      email: emailValue!,
-      phoneNumber: phoneValue,
+      emails: [emailValue!],
+      phoneNumbers: [phoneValue!],
       devices: [deviceValue!],
     };
 

@@ -4,6 +4,7 @@ import { isEmailValid } from '@utils/utils';
 
 interface UserEmailProps {
   value: string;
+  isPrimary: boolean;
 }
 
 export default class UserEmail extends ValueObject<UserEmailProps> {
@@ -11,11 +12,11 @@ export default class UserEmail extends ValueObject<UserEmailProps> {
     super(props);
   }
 
-  public static create(email: string): Result<UserEmail> {
+  public static create(email: string, isPrimary = false): Result<UserEmail> {
     if (!isEmailValid(email)) {
       return Result.fail<UserEmail>(`Email ${email} not valid`);
     } else {
-      return Result.ok<UserEmail>(new UserEmail({ value: this.format(email) }));
+      return Result.ok<UserEmail>(new UserEmail({ value: this.format(email), isPrimary }));
     }
   }
 
@@ -25,5 +26,13 @@ export default class UserEmail extends ValueObject<UserEmailProps> {
 
   get value(): string {
     return this.props.value;
+  }
+
+  get isPrimary(): boolean {
+    return this.props.isPrimary;
+  }
+
+  set isPrimary(value: boolean) {
+    this.props.isPrimary = value;
   }
 }
