@@ -3,8 +3,8 @@ import { DomainEvent } from './DomainEvent';
 import UniqueEntityId from './UniqueEntityId';
 
 export default class DomainEvents {
-  private static handlersMap: Record<string, ((event: DomainEvent) => void)[]> = {};
-  private static markedAggregates: AggregateRoot<any>[] = [];
+  private static handlersMap: Record<string, ((e: DomainEvent) => void)[]> = {};
+  private static markedAggregates: AggregateRoot<unknown>[] = [];
 
   /**
    * @method markAggregateForDispatch
@@ -14,7 +14,7 @@ export default class DomainEvents {
    * the unit of work.
    */
 
-  public static markAggregateForDispatch(aggregate: AggregateRoot<any>): void {
+  public static markAggregateForDispatch(aggregate: AggregateRoot<unknown>): void {
     const aggregateFound = !!this.findMarkedAggregateByID(aggregate.id);
 
     if (!aggregateFound) {
@@ -22,16 +22,16 @@ export default class DomainEvents {
     }
   }
 
-  private static dispatchAggregateEvents(aggregate: AggregateRoot<any>): void {
+  private static dispatchAggregateEvents(aggregate: AggregateRoot<unknown>): void {
     aggregate.domainEvents.forEach((event: DomainEvent) => this.dispatch(event));
   }
 
-  private static removeAggregateFromMarkedDispatchList(aggregate: AggregateRoot<any>): void {
+  private static removeAggregateFromMarkedDispatchList(aggregate: AggregateRoot<unknown>): void {
     const index = this.markedAggregates.findIndex((a) => a.equals(aggregate));
     this.markedAggregates.splice(index, 1);
   }
 
-  private static findMarkedAggregateByID(id: UniqueEntityId): AggregateRoot<any> | null {
+  private static findMarkedAggregateByID(id: UniqueEntityId): AggregateRoot<unknown> | null {
     for (const aggregate of this.markedAggregates) {
       if (aggregate.id.equals(id)) {
         return aggregate;
@@ -51,7 +51,7 @@ export default class DomainEvents {
     }
   }
 
-  public static register(callback: (event: DomainEvent) => void, eventClassName: string): void {
+  public static register(callback: (e: DomainEvent) => void, eventClassName: string): void {
     if (!this.handlersMap.hasOwnProperty(eventClassName)) {
       this.handlersMap[eventClassName] = [];
     }
@@ -70,7 +70,7 @@ export default class DomainEvents {
     const eventClassName: string = event.constructor.name;
 
     if (this.handlersMap.hasOwnProperty(eventClassName)) {
-      const handlers: any[] = this.handlersMap[eventClassName];
+      const handlers: ((e: DomainEvent) => void)[] = this.handlersMap[eventClassName];
       for (const handler of handlers) {
         handler(event);
       }

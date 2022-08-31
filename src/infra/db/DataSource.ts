@@ -2,7 +2,6 @@ import { DataSource } from 'typeorm';
 import dbConfig from '@dbConfig';
 import { UserModel } from '@database/users/User.model';
 import { DeviceModel } from '@database/devices/Device.model';
-import { CountryModel } from '@database/countries/Country.model';
 
 const { type, host, port, user, password, name, logging } = dbConfig;
 
@@ -17,7 +16,7 @@ export default new DataSource({
   database: name,
   synchronize: true,
   logging: logging as boolean,
-  entities: [UserModel, DeviceModel, CountryModel],
+  entities: [UserModel, DeviceModel],
   migrations: [],
   subscribers: [],
 });

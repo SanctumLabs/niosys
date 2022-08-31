@@ -4,29 +4,24 @@ import { UserEmail, UserPhone } from '@core/domain/entities';
 import UseCase from '@core/usecase/UseCase';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Name from '@core/entities/Name';
-import { left } from '@utils/monad/Left';
 import Result from '@utils/monad/Result';
 import { UserDevice } from '@core/domain/devices/entities';
-import { right } from '@utils/monad/Right';
 import logger from '@logger';
-import { RegistrationErrors } from './RegistrationErrors.namespace';
-import { RegisterUserRequest, RegistrationResponse } from './RegisterUser.types';
+import { RegisterUserRequest } from './RegisterUser.types';
 import UserRepository from '../UserRepository';
 import { User } from '../entities';
+import { AccountAlreadyExists, RegistrationException } from './exceptions';
 
 @injectable()
-export default class RegisterUser
-  implements UseCase<RegisterUserRequest, Promise<RegistrationResponse>>
-{
+export default class RegisterUser implements UseCase<RegisterUserRequest, Promise<User>> {
   private userRepo: UserRepository;
 
   constructor(@inject(types.UserRepository) userRepo: UserRepository) {
     this.userRepo = userRepo;
   }
 
-  async execute(param: RegisterUserRequest): Promise<RegistrationResponse> {
-    const { firstName, middleName, lastName, email, phoneNumber, deviceTokens, countryCode } =
-      param;
+  async execute(param: RegisterUserRequest): Promise<User> {
+    const { firstName, middleName, lastName, email, phoneNumber, deviceTokens } = param;
 
     const userId = new UniqueEntityId();
 
@@ -52,16 +47,45 @@ export default class RegisterUser
 
     if (results.isFailure) {
       logger.error(`Encountered errors in registering user ${results}`, results);
-      return left(Result.fail<void>(results.error)) as RegistrationResponse;
+      throw new Error(`Encountered errors in registering user, ${results.error}`);
     }
 
     try {
-      const firstNameValue = firstNameOrError.getValue()!;
-      const lastNameValue = lastNameOrError.getValue()!;
-      const emailValue = emailOrError.getValue()!;
+      const firstNameValue = firstNameOrError.getValue();
+
+      if (!firstNameValue) {
+        logger.error(`Invalid first name value in registration ${firstNameValue}`);
+        throw new Error(`Invalid first name value in registration ${firstNameValue}`);
+      }
+
+      const lastNameValue = lastNameOrError.getValue();
+      if (!lastNameValue) {
+        throw new Error(`Invalid last name value in registration ${lastNameValue}`);
+      }
+
+      const emailValue = emailOrError.getValue();
+      if (!emailValue) {
+        throw new Error(`Invalid email value in registration ${emailValue}`);
+      }
+
       const middleNameValue = middleNameOrError.getValue();
-      const phoneValue = phoneOrError.getValue()!;
-      const devicesValue = devicesOrError.map((device) => device.getValue()!);
+
+      const phoneValue = phoneOrError.getValue();
+      if (!phoneValue) {
+        if (phoneNumber) {
+          throw new Error(`Invalid phone value in registration ${phoneValue}`);
+        }
+      }
+
+      const devicesValue = devicesOrError.map((device) => {
+        const value = device.getValue();
+
+        if (!value) {
+          throw new Error(`Invalid device in registration ${value}`);
+        }
+
+        return value;
+      });
 
       const userOrError = User.create(
         {
@@ -79,26 +103,29 @@ export default class RegisterUser
 
       if (userOrError.isFailure) {
         logger.error(`Encountered error in creating user ${userOrError}`, userOrError);
-        return left(Result.fail<void>(userOrError.error)) as RegistrationResponse;
+        throw new Error(`Encountered error in creating user ${userOrError.error}`);
       }
 
-      const user = userOrError.getValue()!;
+      const user = userOrError.getValue();
+
+      if (!user) {
+        const err = userOrError.errorValue;
+        logger.error(`Invalid user created ${user}`, err);
+        throw Error(`Invalid user created ${user}`);
+      }
 
       const userExists = await this.userRepo.exists(user);
 
       if (userExists) {
-        return left(
-          Result.fail<void>(new RegistrationErrors.AccountAlreadyExists(user.email.value)),
-        ) as RegistrationResponse;
+        logger.error(`Account already exists for email ${emailValue.value}`);
+        throw new AccountAlreadyExists(emailValue.value);
       }
 
       const createdUser = await this.userRepo.create(user);
-      return right(Result.ok<User>(createdUser)) as RegistrationResponse;
+      return createdUser;
     } catch (error) {
       logger.error(`Encountered errors in user registration user`, error);
-      return left(
-        new RegistrationErrors.RegistrationException((error as Error).message),
-      ) as RegistrationResponse;
+      throw new RegistrationException((error as Error).message);
     }
   }
 }

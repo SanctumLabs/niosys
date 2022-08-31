@@ -1,32 +1,64 @@
-import config from '../../config';
+import config from '@config';
 import amqplib from 'amqplib';
+import { inject, injectable } from 'inversify';
+import types from '@di/modules';
+import WorkerImpl from '@workers/WorkerImpl';
+import Notification from '@core/domain/notifications/entities';
+import { EmailNotificationMessage } from '@emailQueueSvc';
+import { WorkerException } from '@workers/exceptions';
+import NotificationRepository from '@core/domain/notifications/NotificationRepository';
+import UniqueEntityId from '@core/entities/UniqueEntityId';
 
 const {
   queue: {
-    host,
-    user,
-    password,
     queues: {
-      email: { name, dlx },
+      email: { dltQueue, dlx },
     },
   },
 } = config;
 
-export default (async () => {
-  const connection = await amqplib.connect({
-    hostname: host,
-    username: user,
-    password,
-  });
+@injectable()
+export default class EmailDltWorker extends WorkerImpl {
+  @inject(types.NotificationRepository)
+  private notificationRepo!: NotificationRepository;
 
-  const channel = await connection.createChannel();
+  constructor() {
+    super(dltQueue, dlx);
+  }
 
-  channel.assertQueue(name, {
-    durable: true,
-    deadLetterExchange: dlx,
-  });
+  async consume(): Promise<unknown> {
+    return await super.consume();
+  }
 
-  channel.consume(name, (message: unknown) => {
-    console.log(`[EmailWorker]: Received message: ${message}`);
-  });
-})();
+  async process(message: amqplib.ConsumeMessage): Promise<void> {
+    const { content, properties } = message;
+    const { timestamp, messageId } = properties;
+
+    const data = JSON.parse(content.toString()) as EmailNotificationMessage;
+    const { user, email } = data;
+
+    const { from, subject, message: emailMessage, attachments } = email;
+
+    const notification = Notification.create(
+      {
+        user,
+        attempts: 2,
+        publishedAt: timestamp,
+        status: 'failed',
+        email: { from, subject, message: emailMessage, attachments, status: 'failed' },
+      },
+      new UniqueEntityId(messageId),
+    );
+
+    try {
+      // TODO: log this as a failure, Options:
+      // 1. capture exception in monitoring system
+      // 2. Alert in Slack
+      // 3. Requeue for later?
+    } catch (error) {
+      throw new WorkerException(`${error}`);
+    } finally {
+      await this.notificationRepo.create(notification);
+    }
+  }
+}

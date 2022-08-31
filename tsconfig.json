@@ -30,6 +30,11 @@
             "@restClient": ["infra/api/RestClient.ts"],
             "@dbClient": ["infra/db/index.ts"],
             "@queueClient": ["infra/queue/index.ts"],
+            "@cacheClient": ["infra/cache/index.ts"],
+            "@docDbClient": ["infra/docdb/index.ts"],
+            "@producerClient": ["infra/broker/ProducerClient.ts"],
+            "@consumerClient": ["infra/broker/ConsumerClient.ts"],
+            "@pnClient": ["infra/pnClient/index.ts"],
             "@datasource": ["infra/db/Datasource.ts"],
             "@config": ["config/index.ts"],
             "@dbConfig": ["config/db.ts"],
@@ -49,6 +54,11 @@
             "@database/*": ["database/*"],
             "@utils/*": ["utils/*"],
             "@workers/*": ["workers/*"],
+            "@pnSvc": ["services/push/index.ts"],
+            "@emailQueueSvc": ["services/queues/email/index.ts"],
+            "@smsQueueSvc": ["services/queues/sms/index.ts"],
+            "@pushQueueSvc": ["services/queues/push/index.ts"],
+            "@testUtils/*": ["tests/utils/*"],
         }
     },
     "include": [

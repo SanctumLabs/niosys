@@ -14,8 +14,8 @@ type FullName = {
 
 export type UserProps = {
   name: FullName;
-  email: UserEmail;
-  phoneNumber?: UserPhone;
+  emails: UserEmail[];
+  phoneNumbers?: UserPhone[];
   devices: UserDevice[];
   createdOn?: Date;
   updatedOn?: Date;
@@ -30,23 +30,29 @@ export default class User extends AggregateRoot<UserProps> {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.name.firstName, argumentName: 'firstName' },
       { argument: props.name.lastName, argumentName: 'lastName' },
-      { argument: props.email, argumentName: 'email' },
+      { argument: props.emails, argumentName: 'emails' },
     ]);
 
     if (!entityResult.succeeded) {
       return Result.fail<User>(entityResult.message);
-    } else {
-      const user = new User(
-        {
-          ...props,
-          createdOn: props.createdOn ? props.createdOn : new Date(),
-          updatedOn: props.updatedOn ? props.updatedOn : new Date(),
-        },
-        id,
-      );
-
-      return Result.ok<User>(user);
     }
+
+    const { emails } = props;
+
+    if (emails.length === 0) {
+      throw new Error('User must have at least 1 email address, found 0');
+    }
+
+    const user = new User(
+      {
+        ...props,
+        createdOn: props.createdOn ? props.createdOn : new Date(),
+        updatedOn: props.updatedOn ? props.updatedOn : new Date(),
+      },
+      id,
+    );
+
+    return Result.ok<User>(user);
   }
 
   get uid(): string {
@@ -70,12 +76,12 @@ export default class User extends AggregateRoot<UserProps> {
     return this.entity.name.lastName;
   }
 
-  get email(): UserEmail {
-    return this.entity.email;
+  get emails(): UserEmail[] {
+    return this.entity.emails;
   }
 
-  get phoneNumber(): UserPhone | undefined {
-    return this.entity.phoneNumber;
+  get phoneNumbers(): UserPhone[] | undefined {
+    return this.entity.phoneNumbers;
   }
 
   get devices(): UserDevice[] {

@@ -2,7 +2,7 @@ import { Response } from 'express';
 import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
-import SendNotification from '@core/domain/sendnotification';
+import SendNotification from '@core/domain/notifications/sendnotification';
 import logger from '@logger';
 import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';

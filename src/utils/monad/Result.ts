@@ -36,11 +36,11 @@ export default class Result<T> {
     return new Result<U>(true, undefined, value);
   }
 
-  public static fail<U>(error: string | Error | any): Result<U> {
-    return new Result<U>(false, error);
+  public static fail<U>(error: string | Error | unknown): Result<U> {
+    return new Result<U>(false, error as Error);
   }
 
-  public static combine(results: Result<any>[]): Result<any> {
+  public static combine(results: Result<unknown>[]): Result<unknown> {
     for (const result of results) {
       if (result.isFailure) return result;
     }

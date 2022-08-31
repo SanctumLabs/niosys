@@ -56,10 +56,10 @@ describe('Utils', () => {
       expect(result).toEqual(false);
     });
 
-    it('should return true for valid phone number', () => {
+    it('should return false for valid phone number but missing valid country calling code', () => {
       const validPhone = '254700000000';
       const result = isPhoneValid(validPhone);
-      expect(result).toEqual(true);
+      expect(result).toEqual(false);
     });
 
     it('should return true for valid phone number with plus', () => {
