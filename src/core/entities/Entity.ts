@@ -1,8 +1,9 @@
 import UniqueEntityId from './UniqueEntityId';
 
-const isEntity = (v: any): v is Entity<any> => {
+const isEntity = (v: unknown): v is Entity<unknown> => {
   return v instanceof Entity;
 };
+
 /**
  * Entity is a base class for all domain entities.
  * This is an abstact class and cannot be instantiated directly, it can be inherited from to create a new entity.
