@@ -9,6 +9,7 @@ export default {
   DatabaseClient: Symbol.for('DatabaseClient'),
   DocDbClient: Symbol.for('DocDbClient'),
   UserRepository: Symbol.for('UserRepository'),
+  UserPreferencesRepository: Symbol.for('UserPreferencesRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),
   NotificationRepository: Symbol.for('NotificationRepository'),
   RegisterUser: Symbol.for('RegisterUser'),

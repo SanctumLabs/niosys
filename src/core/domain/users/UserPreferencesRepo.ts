@@ -1,17 +1,13 @@
 /* eslint-disable no-unused-vars */
 import Repository from '@core/adapters/Repository';
-import { User } from './entities';
+import UserPreferences from './entities/UserPreferences';
 
-export default interface UserPreferencesRepo extends Repository<User> {
-  findById(id: string): Promise<User | null>;
+export default interface UserPreferencesRepo extends Repository<UserPreferences> {
+  findById(id: string): Promise<UserPreferences | null>;
 
-  findByEmail(email: string): Promise<User>;
+  create(userPrefs: UserPreferences): Promise<UserPreferences>;
 
-  findByUsername(username: string): Promise<User>;
+  updateInfo(userPrefs: UserPreferences): Promise<UserPreferences>;
 
-  create(user: User): Promise<User>;
-
-  updateInfo(user: User): Promise<User>;
-
-  remove(user: User): Promise<void>;
+  remove(userPrefs: UserPreferences): Promise<void>;
 }

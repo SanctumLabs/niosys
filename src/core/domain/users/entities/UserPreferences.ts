@@ -24,9 +24,9 @@ type PushPreference = Preferences & {
 
 export type UserPreferencesProps = {
   userId: string;
-  emailPreferences: EmailPreference;
-  smsPreferences?: SmsPreference;
-  pushPreferences?: PushPreference;
+  emailPreferences: EmailPreference[];
+  smsPreferences?: SmsPreference[];
+  pushPreferences?: PushPreference[];
   createdOn?: Date;
   updatedOn?: Date;
 };
@@ -48,30 +48,33 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
       return Result.fail<UserPreferences>(entityResult.message);
     }
 
-    const {
-      emailPreferences: { email },
-      smsPreferences,
-      pushPreferences,
-    } = props;
+    const { emailPreferences, smsPreferences, pushPreferences } = props;
 
-    if (!isEmailValid(email)) {
-      throw Error(`EmailPreference contains invalid email ${email}`);
-    }
+    emailPreferences.forEach((emailPref) => {
+      const { email } = emailPref;
+      if (!isEmailValid(email)) {
+        throw Error(`EmailPreference contains invalid email ${email}`);
+      }
+    });
 
     if (smsPreferences) {
-      const { phoneNumber } = smsPreferences;
-      if (!isPhoneValid(phoneNumber)) {
-        throw Error(`SmsPreference contains invalid phone number ${phoneNumber}`);
-      }
+      smsPreferences.forEach((smsPref) => {
+        const { phoneNumber } = smsPref;
+        if (!isPhoneValid(phoneNumber)) {
+          throw Error(`SmsPreference contains invalid phone number ${phoneNumber}`);
+        }
+      });
     }
 
     if (pushPreferences) {
-      const { deviceTokens } = pushPreferences;
-      const validDeviceTokens = every(deviceTokens, (token) => token.length !== 0);
+      pushPreferences.forEach((pushPref) => {
+        const { deviceTokens } = pushPref;
+        const validDeviceTokens = every(deviceTokens, (token) => token.length !== 0);
 
-      if (!validDeviceTokens) {
-        throw Error(`PushPreference contains invalid device tokens ${deviceTokens}`);
-      }
+        if (!validDeviceTokens) {
+          throw Error(`PushPreference contains invalid device tokens ${deviceTokens}`);
+        }
+      });
     }
 
     const userPreferences = new UserPreferences(
@@ -94,15 +97,15 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     return this.entity.userId;
   }
 
-  get emailPreferences(): EmailPreference {
+  get emailPreferences(): EmailPreference[] {
     return this.entity.emailPreferences;
   }
 
-  get smsPreferences(): SmsPreference | undefined {
+  get smsPreferences(): SmsPreference[] | undefined {
     return this.entity.smsPreferences;
   }
 
-  get pushPreferences(): PushPreference | undefined {
+  get pushPreferences(): PushPreference[] | undefined {
     return this.entity.pushPreferences;
   }
 
