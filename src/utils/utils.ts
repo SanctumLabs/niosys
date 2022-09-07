@@ -1,6 +1,7 @@
 import mapKeys from 'lodash/mapKeys';
 import camelCase from 'lodash/camelCase';
 import snakeCase from 'lodash/snakeCase';
+import keyBy from 'lodash/keyBy';
 import phoneLib from 'google-libphonenumber';
 import logger from '@logger';
 
@@ -48,3 +49,16 @@ export const isPhoneValid = (phoneNumber: string): boolean => {
     return false;
   }
 };
+
+/**
+ * returns an object grouping of items by the given key
+ * @param {Array} items input array
+ * @param {string | number} key key to group by
+ * @returns {Object} object grouping of items by the given key
+ * */
+export function convertArrayToMap<T, K extends string | number | symbol>(
+  items: T[],
+  key: K,
+): Record<string | number, T> {
+  return keyBy(items, key);
+}

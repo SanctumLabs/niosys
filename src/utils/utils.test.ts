@@ -1,4 +1,10 @@
-import { camelCaseObjectKeys, snakeCaseObjectKeys, isEmailValid, isPhoneValid } from './utils';
+import {
+  camelCaseObjectKeys,
+  snakeCaseObjectKeys,
+  isEmailValid,
+  isPhoneValid,
+  convertArrayToMap,
+} from './utils';
 
 describe('Utils', () => {
   describe('camelCaseObjectKeys', () => {
@@ -66,6 +72,27 @@ describe('Utils', () => {
       const validPhone = '+254700000000';
       const result = isPhoneValid(validPhone);
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('convertArrayToMap', () => {
+    it('should group an array of events by their id', () => {
+      const events = [
+        { id: 1, name: 'Event 1' },
+        { id: 2, name: 'Event 2' },
+        { id: 3, name: 'Event 3' },
+        { id: 4, name: 'Event 4' },
+        { id: 5, name: 'Event 5' },
+      ];
+      const expected = {
+        1: { id: 1, name: 'Event 1' },
+        2: { id: 2, name: 'Event 2' },
+        3: { id: 3, name: 'Event 3' },
+        4: { id: 4, name: 'Event 4' },
+        5: { id: 5, name: 'Event 5' },
+      };
+      const result = convertArrayToMap(events, 'id');
+      expect(result).toEqual(expected);
     });
   });
 });
