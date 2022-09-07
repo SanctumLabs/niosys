@@ -14,6 +14,8 @@ export default {
   NotificationRepository: Symbol.for('NotificationRepository'),
   RegisterUser: Symbol.for('RegisterUser'),
   GetUserById: Symbol.for('GetUserById'),
+  UpdateUserPrefs: Symbol.for('UpdateUserPrefs'),
+  GetUserPrefs: Symbol.for('GetUserPrefs'),
   RegisterDevice: Symbol.for('RegisterDevice'),
   GetDeviceById: Symbol.for('GetDeviceById'),
   QueueClient: Symbol.for('QueueClient'),

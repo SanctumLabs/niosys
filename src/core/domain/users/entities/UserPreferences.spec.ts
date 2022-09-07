@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import UserPreferences from './UserPreferences';
+import UserPreferences, { UserPreferencesProps } from './UserPreferences';
 
 describe('UserPreferences', () => {
   it('should return error for invalid email in EmailPreference', () => {
@@ -8,23 +8,29 @@ describe('UserPreferences', () => {
     const phone = '';
     const deviceTokens = [faker.datatype.uuid()];
 
-    const props = {
+    const props: UserPreferencesProps = {
       userId,
-      emailPreferences: {
-        email,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      smsPreferences: {
-        phoneNumber: phone,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      pushPreferences: {
-        notificationType: 'Alert',
-        enabled: true,
-        deviceTokens,
-      },
+      emailPreferences: [
+        {
+          email,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      smsPreferences: [
+        {
+          phoneNumber: phone,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      pushPreferences: [
+        {
+          notificationType: 'Alert',
+          enabled: true,
+          deviceTokens,
+        },
+      ],
     };
     const expectedError = new Error(`EmailPreference contains invalid email ${email}`);
     expect(() => {
@@ -38,23 +44,29 @@ describe('UserPreferences', () => {
     const phone = '';
     const deviceTokens = [faker.datatype.uuid()];
 
-    const props = {
+    const props: UserPreferencesProps = {
       userId,
-      emailPreferences: {
-        email,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      smsPreferences: {
-        phoneNumber: phone,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      pushPreferences: {
-        notificationType: 'Alert',
-        enabled: true,
-        deviceTokens,
-      },
+      emailPreferences: [
+        {
+          email,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      smsPreferences: [
+        {
+          phoneNumber: phone,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      pushPreferences: [
+        {
+          notificationType: 'Alert',
+          enabled: true,
+          deviceTokens,
+        },
+      ],
     };
 
     const expectedError = new Error(`SmsPreference contains invalid phone number ${phone}`);
@@ -69,23 +81,29 @@ describe('UserPreferences', () => {
     const phone = faker.phone.number('+48 91 ### ## ##');
     const deviceTokens = [faker.datatype.uuid(), ''];
 
-    const props = {
+    const props: UserPreferencesProps = {
       userId,
-      emailPreferences: {
-        email,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      smsPreferences: {
-        phoneNumber: phone,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      pushPreferences: {
-        notificationType: 'Alert',
-        enabled: true,
-        deviceTokens,
-      },
+      emailPreferences: [
+        {
+          email,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      smsPreferences: [
+        {
+          phoneNumber: phone,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      pushPreferences: [
+        {
+          notificationType: 'Alert',
+          enabled: true,
+          deviceTokens,
+        },
+      ],
     };
 
     const expectedError = new Error(
@@ -102,23 +120,29 @@ describe('UserPreferences', () => {
     const phone = faker.phone.number('+48 91 ### ## ##');
     const deviceTokens = [faker.datatype.uuid()];
 
-    const props = {
+    const props: UserPreferencesProps = {
       userId,
-      emailPreferences: {
-        email,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      smsPreferences: {
-        phoneNumber: phone,
-        notificationType: 'Alert',
-        enabled: true,
-      },
-      pushPreferences: {
-        notificationType: 'Alert',
-        enabled: true,
-        deviceTokens,
-      },
+      emailPreferences: [
+        {
+          email,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      smsPreferences: [
+        {
+          phoneNumber: phone,
+          notificationType: 'Alert',
+          enabled: true,
+        },
+      ],
+      pushPreferences: [
+        {
+          notificationType: 'Alert',
+          enabled: true,
+          deviceTokens,
+        },
+      ],
     };
 
     expect(() => {
@@ -139,19 +163,26 @@ describe('UserPreferences', () => {
       expect(userPreferences.id).toBeDefined();
       expect(userPreferences.userId).toEqual(userId);
       expect(userPreferences.emailPreferences).toBeDefined();
-      expect(userPreferences.emailPreferences.email).toEqual(email);
-      expect(userPreferences.emailPreferences.enabled).toEqual(true);
-      expect(userPreferences.emailPreferences.notificationType).toEqual('Alert');
+      expect(userPreferences.emailPreferences[0].email).toEqual(email);
+      expect(userPreferences.emailPreferences[0].enabled).toEqual(true);
+      expect(userPreferences.emailPreferences[0].notificationType).toEqual('Alert');
 
-      expect(userPreferences.smsPreferences).toBeDefined();
-      expect(userPreferences.smsPreferences?.phoneNumber).toEqual(phone);
-      expect(userPreferences.smsPreferences?.enabled).toEqual(true);
-      expect(userPreferences.smsPreferences?.notificationType).toEqual('Alert');
+      const { smsPreferences, pushPreferences } = userPreferences;
 
-      expect(userPreferences.pushPreferences).toBeDefined();
-      expect(userPreferences.pushPreferences?.deviceTokens).toEqual(deviceTokens);
-      expect(userPreferences.pushPreferences?.enabled).toEqual(true);
-      expect(userPreferences.pushPreferences?.notificationType).toEqual('Alert');
+      expect(smsPreferences).toBeDefined();
+
+      if (smsPreferences) {
+        expect(smsPreferences[0].phoneNumber).toEqual(phone);
+        expect(smsPreferences[0].enabled).toEqual(true);
+        expect(smsPreferences[0].notificationType).toEqual('Alert');
+      }
+
+      expect(pushPreferences).toBeDefined();
+      if (pushPreferences) {
+        expect(pushPreferences[0].deviceTokens).toEqual(deviceTokens);
+        expect(pushPreferences[0].enabled).toEqual(true);
+        expect(pushPreferences[0].notificationType).toEqual('Alert');
+      }
     }
   });
 });
