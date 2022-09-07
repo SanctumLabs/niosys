@@ -1,29 +1,29 @@
 # Description
 
-BRIEF_DESCRIPTION
+Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context. List any dependencies that are required for this change.
 
-Hidden behind feature: FEATURE_FLAG_NAME
-
-[Link to ticket](link_to_ticket)
+Fixes # (issue)
 
 ## Resolution/What did you add?
 
 - WHAT_CHANGES_HAVE_BEEN_MADE
 
-## Test Cases
-
-- HOW_DID_YOU_TEST_YOUR_SOLUTION
-
 ## Additional Release Steps
 
 HOW_DO_YOU_GET_THIS_INTO_PRODUCTION
 
-## Related PR's
+## How can we test this?
 
-- [system_pr_relates_to](link_to_related_pr) 
+Please describe the tests that you ran to verify your changes.
 
-## Submitter Checklist
+Please also note any relevant details for your test configuration.
 
-- [ ] Have I written unit tests
+## Checklist
+
+- [ ] My code follows the style guidelines of this project
+- [ ] I have performed a self-review of my own code
+- [ ] I have commented my code, particularly in hard-to-understand areas
+- [ ] I have made corresponding changes to the documentation
+- [ ] My changes generate no new errors
 - [ ] Is my code backwards compatible
-- [ ] Have I kept the ReadMe up to date
+- [ ] Have I written unit tests

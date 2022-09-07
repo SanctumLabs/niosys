@@ -5,6 +5,7 @@ import Guard from '@utils/validators/Guard';
 import Name from '@core/entities/Name';
 import UserDevice from '@core/domain/devices/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
+import { convertArrayToMap } from '@utils/utils';
 
 type FullName = {
   firstName: Name;
@@ -80,12 +81,29 @@ export default class User extends AggregateRoot<UserProps> {
     return this.entity.emails;
   }
 
+  get emailMap(): Record<string, UserEmail | undefined> {
+    return convertArrayToMap(this.entity.emails, 'value');
+  }
+
   get phoneNumbers(): UserPhone[] | undefined {
     return this.entity.phoneNumbers;
   }
 
+  get phoneMap(): Record<string, UserPhone | undefined> {
+    const { phoneNumbers } = this.entity;
+    if (phoneNumbers) {
+      return convertArrayToMap(phoneNumbers, 'value');
+    }
+    return {};
+  }
+
   get devices(): UserDevice[] {
     return this.entity.devices;
+  }
+
+  get deviceMap(): Record<string, UserDevice | undefined> {
+    const { devices } = this.entity;
+    return convertArrayToMap(devices, 'token');
   }
 
   get createdOn(): Date | undefined {
