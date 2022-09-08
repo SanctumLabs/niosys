@@ -1,5 +1,5 @@
 import { injectable } from 'inversify';
-import { Db, MongoClient, Collection } from 'mongodb';
+import { Db, MongoClient, Collection, Document } from 'mongodb';
 import config from '@config';
 import logger from '@logger';
 
@@ -18,7 +18,7 @@ const {
 } = config;
 
 @injectable()
-export default class DocDbClient {
+export default class DocumentDbClient {
   private mongoClient: MongoClient;
   private db: Db;
 
@@ -50,7 +50,7 @@ export default class DocDbClient {
     }
   }
 
-  repository<T>(name: string): Collection<T> {
+  repository<T extends Document>(name: string): Collection<T> {
     return this.db.collection<T>(name);
   }
 }

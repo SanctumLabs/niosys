@@ -26,6 +26,7 @@ import UpdateUserPrefs from '@core/domain/users/preferences/updateUserPrefs';
 import GetUserPrefs from '@core/domain/users/preferences/getUserPrefs';
 import QueueClient from '@queueClient';
 import CacheClient from '@cacheClient';
+import KvDbClient from '@kvDbClient';
 import QueueSvc from '@core/adapters/QueueSvc';
 import PushNotificationClient from '@infra/pnClient/PnClient';
 import { EmailQueueSvcImpl, SmsQueueSvcImpl, PnQueueSvcImpl } from '@services';
@@ -63,6 +64,7 @@ container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceI
 container.bind<RestClient>(modules.RestClient).to(RestClient);
 container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
 container.bind<DocDbClient>(modules.DocDbClient).to(DocDbClient);
+container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);

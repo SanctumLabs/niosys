@@ -8,6 +8,7 @@ export default {
   RestClient: Symbol.for('RestClient'),
   DatabaseClient: Symbol.for('DatabaseClient'),
   DocDbClient: Symbol.for('DocDbClient'),
+  KvDbClient: Symbol.for('KvDbClient'),
   UserRepository: Symbol.for('UserRepository'),
   UserPreferencesRepository: Symbol.for('UserPreferencesRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),

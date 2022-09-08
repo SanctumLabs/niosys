@@ -110,6 +110,7 @@
     "@producerClient": "build/infra/broker/ProducerClient.js",
     "@consumerClient": "build/infra/broker/ConsumerClient.js",
     "@pnClient": "build/infra/pnClient/index.js",
+    "@kvDbClient": "build/infra/kvdb/index.js",
     "@datasource": "build/infra/db/Datasource.js",
     "@config": "build/config/index.js",
     "@dbConfig": "build/config/db.js",

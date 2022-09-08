@@ -10,6 +10,7 @@ import services from './services';
 import email from './email';
 import monitoring from './monitoring';
 import broker from './broker';
+import kvdb from './kvdb';
 
 export default {
   db,
@@ -20,6 +21,7 @@ export default {
   pn,
   cache,
   docdb,
+  kvdb,
   services,
   email,
   monitoring,

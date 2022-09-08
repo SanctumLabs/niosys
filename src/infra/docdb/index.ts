@@ -1,3 +1,3 @@
-import DocDbClient from './DocDbClient';
+import DocumentDbClient from './DocumentDbClient';
 
-export default DocDbClient;
+export default DocumentDbClient;

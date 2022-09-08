@@ -1,5 +1,5 @@
 import { injectable } from 'inversify';
-import { DataSource, EntityManager, EntityTarget, Repository } from 'typeorm';
+import { DataSource, EntityManager, EntityTarget, ObjectLiteral, Repository } from 'typeorm';
 import logger from '@logger';
 import PrimaryDataSource from './DataSource';
 
@@ -11,7 +11,7 @@ export default class DatabaseClient {
     this.datasource = PrimaryDataSource;
   }
 
-  repository<T>(entity: EntityTarget<T>): Repository<T> {
+  repository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
     return this.datasource.getRepository(entity);
   }
 
