@@ -1,3 +1,3 @@
-import Notification from './Notification';
+import Notification from './Notification.entity';
 
 export default Notification;

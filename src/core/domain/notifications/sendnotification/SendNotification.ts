@@ -10,6 +10,9 @@ import Notification from '../entities';
 import SendSms from '../sendsms';
 import SendEmail from '../sendemail';
 import SendPushNotification from '../sendpushnotification/SendPushNotification';
+import GetUserPrefs from '@core/domain/users/preferences/getUserPrefs';
+import Email from '../sendemail/entities/Email.entity';
+import { EmailParticipant } from '../sendemail/entities';
 
 @injectable()
 export default class SendNotification
@@ -20,6 +23,7 @@ export default class SendNotification
   private sendSms: SendSms;
   private sendEmail: SendEmail;
   private sendPushNotification: SendPushNotification;
+  private getUserPrefs: GetUserPrefs;
 
   constructor(
     @inject(types.NotificationSvc) notificationSvc: NotificationSvc,
@@ -27,25 +31,49 @@ export default class SendNotification
     @inject(types.SendSms) sendSms: SendSms,
     @inject(types.SendEmail) sendEmail: SendEmail,
     @inject(types.SendPushNotification) sendPushNotification: SendPushNotification,
+    @inject(types.GetUserPrefs) getUserPrefs: GetUserPrefs,
   ) {
     this.notificationSvc = notificationSvc;
     this.userRepo = userRepo;
     this.sendEmail = sendEmail;
     this.sendSms = sendSms;
     this.sendPushNotification = sendPushNotification;
+    this.getUserPrefs = getUserPrefs;
   }
 
   async execute(request: SendNotificationRequest): Promise<SendNotificationResponse> {
-    const { userId, channels } = request;
+    const { userId, notificationType, channels } = request;
 
     try {
       const user = await this.userRepo.findById(userId);
       if (!user) {
         throw new Error(`User with id ${userId} not found`);
       }
-      const { email, sms, push } = channels;
+      const { email: emailChannel, sms, push } = channels;
 
       // match with user preferences
+      const userPrefs = await this.getUserPrefs.execute(userId);
+
+      const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
+
+      emailPreferences.forEach((emailPref) => {
+        const { email, enabled } = emailPref;
+        if (enabled && emailPref.notificationType === notificationType) {
+          Email.create({
+            recipient: EmailParticipant.create({ email }),
+          });
+
+          // add to email notification
+        }
+      });
+
+      if (smsPreferences && sms) {
+        // match sms preferences
+      }
+
+      if (pushPreferences && push) {
+        // match push preferences
+      }
 
       // build notification request
       const notificationRequest = {

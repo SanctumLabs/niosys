@@ -43,6 +43,15 @@ services:
     volumes:
       - db3:/cockroach/cockroach-data
 
+  prefsdb1:
+    image: cassandra:4.0.6
+    container_name: niosys-prefs-primary-db
+    hostname: niosys-prefs-primary-db
+    networks:
+      - prefs-network
+    volumes:
+      - prefsdb1:var/lib/cassandra
+
   initdb:
     image: cockroachdb/cockroach:v21.2.9
     container_name: niosysdb-init
@@ -576,6 +585,7 @@ volumes:
   db1:
   db2:
   db3:
+  prefsdb1:
   cacheNode1:
   cacheNode2:
   cacheNode3:
@@ -599,6 +609,8 @@ networks:
   db-network:
     driver: bridge
 
+  prefs-network:
+    driver: bridge
   cache-network:
     driver: bridge
 

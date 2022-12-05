@@ -5,7 +5,7 @@ import Email from '../sendemail/entities/Email.entity';
 import PushNotificationEntity from '../sendpushnotification/PushNotification.entity';
 import { SmsMessage, SmsParticipant } from '../sendsms/entities';
 import Sms from '../sendsms/entities/Sms.entity';
-import Notification from './Notification';
+import Notification from './Notification.entity';
 
 describe('Notification', () => {
   it('should throw for missing sms, email & push types of notifications', () => {

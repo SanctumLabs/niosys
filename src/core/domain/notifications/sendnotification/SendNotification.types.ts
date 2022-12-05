@@ -1,3 +1,5 @@
+import { NotificationType } from '../entities/Notification.types';
+
 type EmailAttachmentRequest = {
   filename: string;
   content: string;
@@ -25,10 +27,11 @@ type PushRequest = {
 
 export type SendNotificationRequest = {
   userId: string;
+  notificationType: NotificationType;
   channels: {
     email: EmailRequest;
-    sms: SmsRequestRequest;
-    push: PushRequest;
+    sms?: SmsRequestRequest;
+    push?: PushRequest;
   };
 };
 
