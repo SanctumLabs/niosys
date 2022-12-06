@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { User } from '@core/domain/users/entities';
 import UserRepository from '@core/domain/users/UserRepository';
 import DatabaseClient from '@infra/db';
@@ -9,6 +9,8 @@ import { UserModel } from './User.model';
 import logger from '@logger';
 import { DeviceModel } from '@database/devices/Device.model';
 import UserMapper from './Mapper';
+import { PhoneModel } from '@database/phones/Phone.model';
+import { EmailModel } from '@database/emails/Email.model';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
@@ -24,17 +26,34 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async create(user: User): Promise<User> {
     try {
-      const { id, firstName, middleName, lastName, email, phoneNumber, devices } = user;
+      const { id, firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
 
       const userEntity = new UserModel();
       userEntity.uid = id.toValue();
-      userEntity.firstname = firstName.value;
-      userEntity.middlename = middleName ? middleName.value : undefined;
-      userEntity.lastname = lastName.value;
-      userEntity.email = email.value;
-      userEntity.phoneNumber = phoneNumber ? phoneNumber.value : undefined;
+      userEntity.firstName = firstName.value;
+      userEntity.middleName = middleName ? middleName.value : undefined;
+      userEntity.lastName = lastName.value;
 
-      const deviceEntities = devices.map(({ id, token, type }) => {
+      userEntity.emails = emails.map(({ value, isPrimary }) => {
+        const emailEntity = new EmailModel();
+        emailEntity.address = value;
+        emailEntity.isPrimary = isPrimary;
+        emailEntity.user = userEntity;
+        return emailEntity;
+      });
+
+      const phoneEntities = phoneNumbers
+        ? phoneNumbers?.map(({ isPrimary, value }) => {
+            const phoneEntity = new PhoneModel();
+            phoneEntity.isPrimary = isPrimary;
+            phoneEntity.number = value;
+            phoneEntity.user = userEntity;
+            return phoneEntity;
+          })
+        : [];
+      userEntity.phones = phoneEntities;
+
+      userEntity.devices = devices.map(({ id, token, type }) => {
         const deviceEntity = new DeviceModel();
         deviceEntity.deviceId = id;
         deviceEntity.token = token;
@@ -43,7 +62,6 @@ export default class UserRepositoryImpl implements UserRepository {
         deviceEntity.lastLoggedInAt = new Date();
         return deviceEntity;
       });
-      userEntity.devices = deviceEntities;
 
       const savedUser = await this.repo.save(userEntity);
       return UserMapper.toDomain(savedUser);
@@ -61,6 +79,8 @@ export default class UserRepositoryImpl implements UserRepository {
         },
         relations: {
           devices: true,
+          emails: true,
+          phones: true,
         },
       });
       if (user) {
@@ -73,43 +93,79 @@ export default class UserRepositoryImpl implements UserRepository {
     }
   }
 
-  findByEmail(email: string): Promise<User> {
-    throw new Error('Method not implemented.');
-  }
-
-  findByUsername(username: string): Promise<User> {
-    throw new Error('Method not implemented.');
-  }
-
-  updateInfo(user: User): Promise<User> {
-    throw new Error('Method not implemented.');
-  }
-
-  remove(user: User): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  async exists(u: User): Promise<boolean> {
+  async findByEmail(email: string): Promise<User | null> {
     try {
       const user = await this.repo.findOneBy({
-        email: u.email.value,
+        emails: In([email]),
       });
-      return user !== null;
+
+      if (user) {
+        return UserMapper.toDomain(user);
+      }
+      return null;
     } catch (error) {
-      logger.error(`Failed to check existence of user ${JSON.stringify(u)}. Error: ${error}`);
-      throw new Error(`Failed to check existence of user ${u.email}`);
+      logger.error(`Failed to get user by email ${email}`, error);
+      throw new Error(`Failed to find user by email ${email}`);
     }
   }
 
-  delete(t: User): Promise<any> {
-    throw new Error('Method not implemented.');
+  async exists(user: User): Promise<boolean> {
+    try {
+      const existingUser = await this.repo.findOneBy({
+        uid: user.uid,
+      });
+      return existingUser !== null;
+    } catch (error) {
+      logger.error(`Failed to check existence of user ${JSON.stringify(user)}. Error: ${error}`);
+      throw new Error(`Failed to check existence of user ${user.id}`);
+    }
   }
 
-  save(t: User): Promise<any> {
-    throw new Error('Method not implemented.');
+  async delete(user: User): Promise<void> {
+    try {
+      await this.repo.delete({ uid: user.uid });
+    } catch (error) {
+      logger.error(`Failed to delete user ${JSON.stringify(user)}. Error: ${error}`);
+      throw new Error(`Failed to delete user ${user.uid}`);
+    }
   }
 
-  update(t: User): Promise<User> {
-    throw new Error('Method not implemented.');
+  async save(user: User): Promise<User> {
+    return await this.create(user);
+  }
+
+  async update(user: User): Promise<User> {
+    try {
+      const existingUser = await this.repo.findOne({
+        where: {
+          uid: user.uid,
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        },
+      });
+
+      if (!existingUser) {
+        throw new Error(`Failed to update user ${user.id}. User Not found`);
+      }
+
+      await this.repo.update(
+        { uid: user.uid },
+        {
+          ...existingUser,
+          firstName: user.firstName.value,
+          middleName: user.middleName?.value,
+          lastName: user.lastName.value,
+          // TODO: perform updates on emails, phone numbers and devices where applicable
+        },
+      );
+
+      return user;
+    } catch (error) {
+      logger.error(`Failed to update user ${JSON.stringify(user)}. Error: ${error}`);
+      throw new Error(`Failed to update user ${user.uid}`);
+    }
   }
 }

@@ -1,6 +1,8 @@
 import { Column, Entity, OneToMany } from 'typeorm';
 import { BaseEntity } from '@database/BaseEntity';
 import { DeviceModel } from '@database/devices/Device.model';
+import { PhoneModel } from '@database/phones/Phone.model';
+import { EmailModel } from '@database/emails/Email.model';
 
 @Entity({
   name: 'users',
@@ -17,29 +19,27 @@ export class UserModel extends BaseEntity {
     type: 'varchar',
     name: 'first_name',
   })
-  firstname!: string;
+  firstName!: string;
 
   @Column({
     type: 'varchar',
     name: 'middle_name',
     nullable: true,
   })
-  middlename?: string;
+  middleName?: string;
 
   @Column({
     type: 'varchar',
     name: 'last_name',
   })
-  lastname!: string;
+  lastName!: string;
 
-  @Column({
-    type: 'varchar',
-  })
-  email!: string;
-
-  @Column({ name: 'phone_number', type: 'varchar', unique: true, nullable: true })
-  phoneNumber?: string;
+  @OneToMany(() => EmailModel, (email) => email.user, { cascade: true })
+  emails!: EmailModel[];
 
   @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true })
   devices!: DeviceModel[];
+
+  @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true })
+  phones!: PhoneModel[];
 }
