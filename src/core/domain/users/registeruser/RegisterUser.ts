@@ -21,9 +21,9 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
   }
 
   async execute(param: RegisterUserRequest): Promise<User> {
-    const { firstName, middleName, lastName, email, phoneNumber, deviceTokens } = param;
+    const { userId, firstName, middleName, lastName, email, phoneNumber, deviceTokens } = param;
 
-    const userId = new UniqueEntityId();
+    const userIdentifier = new UniqueEntityId(userId);
 
     const firstNameOrError = Name.create(firstName);
     const middleNameOrError = middleName ? Name.create(middleName) : Result.ok(undefined);
@@ -32,7 +32,12 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
     const phoneOrError = phoneNumber ? UserPhone.create(phoneNumber) : Result.ok(undefined);
     const devicesOrError = deviceTokens
       ? deviceTokens.map(({ token, type }) =>
-          UserDevice.create({ token, type, lastLoggedInAt: new Date(), userId: userId.toValue() }),
+          UserDevice.create({
+            token,
+            type,
+            lastLoggedInAt: new Date(),
+            userId: userIdentifier.toValue(),
+          }),
         )
       : [Result.ok(undefined)];
 
@@ -94,11 +99,11 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
             middleName: middleNameValue,
             lastName: lastNameValue,
           },
-          email: emailValue,
-          phoneNumber: phoneValue,
+          emails: [emailValue],
+          phoneNumbers: phoneValue ? [phoneValue] : [],
           devices: devicesValue,
         },
-        userId,
+        userIdentifier,
       );
 
       if (userOrError.isFailure) {

@@ -4,6 +4,7 @@ export type UserDeviceRequest = {
 };
 
 export type RegisterUserRequest = {
+  userId: string;
   firstName: string;
   middleName?: string;
   lastName: string;

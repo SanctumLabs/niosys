@@ -21,6 +21,7 @@ describe('RegisterUser', () => {
 
   describe('should throw error for invalid', () => {
     it('first name', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = '';
       const middleName = faker.name.middleName();
       const lastName = faker.name.lastName();
@@ -29,6 +30,7 @@ describe('RegisterUser', () => {
       const deviceType = faker.internet.userAgent();
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -46,6 +48,7 @@ describe('RegisterUser', () => {
     });
 
     it('last name', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = faker.name.firstName();
       const middleName = faker.name.middleName();
       const lastName = '';
@@ -54,6 +57,7 @@ describe('RegisterUser', () => {
       const deviceType = faker.internet.userAgent();
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -71,6 +75,7 @@ describe('RegisterUser', () => {
     });
 
     it('email', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = faker.name.firstName();
       const middleName = faker.name.middleName();
       const lastName = faker.name.lastName();
@@ -79,6 +84,7 @@ describe('RegisterUser', () => {
       const deviceType = faker.internet.userAgent();
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -96,6 +102,7 @@ describe('RegisterUser', () => {
     });
 
     it('device token', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = faker.name.firstName();
       const middleName = faker.name.middleName();
       const lastName = faker.name.lastName();
@@ -104,6 +111,7 @@ describe('RegisterUser', () => {
       const deviceType = faker.internet.userAgent();
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -121,6 +129,7 @@ describe('RegisterUser', () => {
     });
 
     it('device type', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = faker.name.firstName();
       const middleName = faker.name.middleName();
       const lastName = faker.name.lastName();
@@ -129,6 +138,7 @@ describe('RegisterUser', () => {
       const deviceType = '';
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -146,6 +156,7 @@ describe('RegisterUser', () => {
     });
 
     it('phone number', async () => {
+      const userId = faker.datatype.uuid();
       const firstName = faker.name.firstName();
       const middleName = faker.name.middleName();
       const lastName = faker.name.lastName();
@@ -155,6 +166,7 @@ describe('RegisterUser', () => {
       const deviceType = faker.internet.userAgent();
 
       const registerUserRequest: RegisterUserRequest = {
+        userId,
         firstName,
         middleName,
         lastName,
@@ -174,6 +186,7 @@ describe('RegisterUser', () => {
   });
 
   it('should throw AccountAlreadyExists Error for already existing accounts', async () => {
+    const userId = faker.datatype.uuid();
     const firstName = faker.name.firstName();
     const middleName = faker.name.middleName();
     const lastName = faker.name.lastName();
@@ -183,6 +196,7 @@ describe('RegisterUser', () => {
     const deviceType = faker.internet.userAgent();
 
     const registerUserRequest: RegisterUserRequest = {
+      userId,
       firstName,
       middleName,
       lastName,
@@ -203,6 +217,7 @@ describe('RegisterUser', () => {
   });
 
   it('should throw RegistrationException Error when there is an error creating user account', async () => {
+    const userId = faker.datatype.uuid();
     const firstName = faker.name.firstName();
     const middleName = faker.name.middleName();
     const lastName = faker.name.lastName();
@@ -212,6 +227,7 @@ describe('RegisterUser', () => {
     const deviceType = faker.internet.userAgent();
 
     const registerUserRequest: RegisterUserRequest = {
+      userId,
       firstName,
       middleName,
       lastName,
@@ -234,6 +250,7 @@ describe('RegisterUser', () => {
   });
 
   it('should return created user information when there is a success creating user account', async () => {
+    const userId = faker.datatype.uuid();
     const firstName = faker.name.firstName();
     const middleName = faker.name.middleName();
     const lastName = faker.name.lastName();
@@ -249,6 +266,7 @@ describe('RegisterUser', () => {
     ];
 
     const registerUserRequest: RegisterUserRequest = {
+      userId,
       firstName,
       middleName,
       lastName,
@@ -257,7 +275,7 @@ describe('RegisterUser', () => {
       deviceTokens,
     };
 
-    const userId = new UniqueEntityId();
+    const userIdentifier = new UniqueEntityId(userId);
     const userOrError = User.create(
       {
         name: {
@@ -265,19 +283,19 @@ describe('RegisterUser', () => {
           middleName: Name.create(middleName).getValue(),
           lastName: Name.create(lastName).getValue()!,
         },
-        email: UserEmail.create(email).getValue()!,
-        phoneNumber: UserPhone.create(phoneNumber).getValue()!,
+        emails: [UserEmail.create(email).getValue()!],
+        phoneNumbers: [UserPhone.create(phoneNumber).getValue()!],
         devices: deviceTokens.map(
           ({ type, token }) =>
             UserDevice.create({
               type,
               token,
               lastLoggedInAt: new Date(),
-              userId: userId.toValue(),
+              userId: userIdentifier.toValue(),
             }).getValue()!,
         ),
       },
-      userId,
+      userIdentifier,
     );
 
     const user = userOrError.getValue();
