@@ -2,7 +2,6 @@ import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
 import UseCase from '../../../usecase/UseCase';
-import { SendNotificationRequest, SendNotificationResponse } from './SendNotification.types';
 import NotificationSvc from './NotificationSvc';
 import UserRepository from '../../users/UserRepository';
 import { SendNotificationError } from './exceptions';
@@ -11,8 +10,8 @@ import SendSms from '../sendsms';
 import SendEmail from '../sendemail';
 import SendPushNotification from '../sendpushnotification/SendPushNotification';
 import GetUserPrefs from '@core/domain/users/preferences/getUserPrefs';
-import Email from '../sendemail/entities/Email.entity';
-import { EmailParticipant } from '../sendemail/entities';
+import { createEmailFromEmailPref, createSmsFromSmsPref } from './utils';
+import Sms from '../sendsms/entities/Sms.entity';
 
 @injectable()
 export default class SendNotification
@@ -47,28 +46,32 @@ export default class SendNotification
     try {
       const user = await this.userRepo.findById(userId);
       if (!user) {
-        throw new Error(`User with id ${userId} not found`);
+        throw new SendNotificationError({
+          name: 'USER_NOT_FOUND_ERROR',
+          message: `User with id ${userId} not found`,
+          cause: new Error(`User with id ${userId} not found`),
+        });
       }
-      const { email: emailChannel, sms, push } = channels;
+      const { email: emailChannel, sms: smsChannel, push: pushChannel } = channels;
 
-      // match with user preferences
       const userPrefs = await this.getUserPrefs.execute(userId);
 
       const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
 
-      emailPreferences.forEach((emailPref) => {
-        const { email, enabled } = emailPref;
-        if (enabled && emailPref.notificationType === notificationType) {
-          Email.create({
-            recipient: EmailParticipant.create({ email }),
-          });
+      const smsNotifications: Sms[] = [];
 
-          // add to email notification
-        }
-      });
+      const emails = emailPreferences
+        .map((emailPref) =>
+          createEmailFromEmailPref(userId, emailPref, emailChannel, notificationType),
+        )
+        .filter((email) => email != null || email != undefined);
 
-      if (smsPreferences && sms) {
-        // match sms preferences
+      if (smsPreferences && smsChannel) {
+        const smses = smsPreferences
+          .map((smsPref) => createSmsFromSmsPref(userId, smsPref, smsChannel, notificationType))
+          .filter((sms) => sms != null || sms != undefined);
+
+        smsNotifications.push(smses);
       }
 
       if (pushPreferences && push) {
@@ -93,9 +96,11 @@ export default class SendNotification
       };
     } catch (error) {
       logger.error(`Failed to send out notification to userId ${userId}`, error);
-      const err = error as Error;
-      const { message } = err;
-      throw new SendNotificationError(message);
+      throw new SendNotificationError({
+        name: 'SEND_NOTIFICATION_ERROR',
+        message: `Failed to send out notification to userId ${userId}`,
+        cause: error,
+      });
     }
   }
 }

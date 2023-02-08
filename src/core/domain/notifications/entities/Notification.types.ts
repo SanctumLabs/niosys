@@ -4,5 +4,3 @@ export enum NotificationChannel {
   Sms = 'SMS',
   Push = 'Push',
 }
-
-export type NotificationType = string;

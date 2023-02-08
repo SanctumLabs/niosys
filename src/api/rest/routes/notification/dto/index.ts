@@ -14,6 +14,7 @@ export {
 
 export type NotificationRequestDto = {
   userId: string;
+  notificationType: string;
   channels: {
     email: EmailRequestDto;
     sms: SmsRequestDto;

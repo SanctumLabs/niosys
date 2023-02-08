@@ -5,23 +5,6 @@ import Guard from '@utils/validators/Guard';
 import Entity from '@core/entities/Entity';
 import { isEmailValid, isPhoneValid } from '@utils/utils';
 
-type Preferences = {
-  notificationType: string;
-  enabled: boolean;
-};
-
-type EmailPreference = Preferences & {
-  email: string;
-};
-
-type SmsPreference = Preferences & {
-  phoneNumber: string;
-};
-
-type PushPreference = Preferences & {
-  deviceTokens: string[];
-};
-
 export type UserPreferencesProps = {
   userId: string;
   emailPreferences: EmailPreference[];

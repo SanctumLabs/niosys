@@ -7,6 +7,7 @@ import logger from '@logger';
 import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
 import notificationRequestSchema, { NotificationRequestDto } from './dto';
+import { SendNotificationRequest } from '@core/domain/notifications/sendnotification/SendNotification.types';
 
 @controller(`/notifications`)
 export default class NotificationRestApi extends BaseRestApi {
@@ -30,10 +31,16 @@ export default class NotificationRestApi extends BaseRestApi {
       return;
     }
 
-    const { userId, channels } = payload;
+    const { userId, channels, notificationType } = payload;
 
     try {
-      await this.sendNotificationSvc.execute({ userId, channels });
+      const request: SendNotificationRequest = {
+        userId,
+        channels,
+        notificationType,
+      };
+
+      await this.sendNotificationSvc.execute(request);
 
       res.status(200).json({ message: 'Notification sent' });
       return;

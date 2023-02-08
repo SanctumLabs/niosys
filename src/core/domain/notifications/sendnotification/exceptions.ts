@@ -1,7 +1,5 @@
-import UseCaseException from '@core/usecase/exceptions';
+import BaseException from '@utils/BaseException';
 
-export class SendNotificationError extends UseCaseException {
-  constructor(message: string) {
-    super(message);
-  }
-}
+type ErrorName = 'SEND_NOTIFICATION_ERROR' | 'USER_NOT_FOUND_ERROR' | 'VALIDATION_ERROR';
+
+export class SendNotificationError extends BaseException<ErrorName> {}
