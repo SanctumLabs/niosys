@@ -6,12 +6,12 @@ import NotificationSvc from './NotificationSvc';
 import UserRepository from '../../users/UserRepository';
 import { SendNotificationError } from './exceptions';
 import Notification from '../entities';
-import SendSms from '../sendsms';
-import SendEmail from '../sendemail';
-import SendPushNotification from '../sendpushnotification/SendPushNotification';
 import GetUserPrefs from '@core/domain/users/preferences/getUserPrefs';
-import { createEmailFromEmailPref, createSmsFromSmsPref } from './utils';
-import Sms from '../sendsms/entities/Sms.entity';
+import {
+  createEmailFromEmailPref,
+  createPushNotificationFromPref,
+  createSmsFromSmsPref,
+} from './utils';
 
 @injectable()
 export default class SendNotification
@@ -19,24 +19,15 @@ export default class SendNotification
 {
   private notificationSvc: NotificationSvc;
   private userRepo: UserRepository;
-  private sendSms: SendSms;
-  private sendEmail: SendEmail;
-  private sendPushNotification: SendPushNotification;
   private getUserPrefs: GetUserPrefs;
 
   constructor(
     @inject(types.NotificationSvc) notificationSvc: NotificationSvc,
     @inject(types.UserRepository) userRepo: UserRepository,
-    @inject(types.SendSms) sendSms: SendSms,
-    @inject(types.SendEmail) sendEmail: SendEmail,
-    @inject(types.SendPushNotification) sendPushNotification: SendPushNotification,
     @inject(types.GetUserPrefs) getUserPrefs: GetUserPrefs,
   ) {
     this.notificationSvc = notificationSvc;
     this.userRepo = userRepo;
-    this.sendEmail = sendEmail;
-    this.sendSms = sendSms;
-    this.sendPushNotification = sendPushNotification;
     this.getUserPrefs = getUserPrefs;
   }
 
@@ -58,38 +49,82 @@ export default class SendNotification
 
       const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
 
-      const smsNotifications: Sms[] = [];
+      const notifications: Notification[] = [];
 
-      const emails = emailPreferences
-        .map((emailPref) =>
-          createEmailFromEmailPref(userId, emailPref, emailChannel, notificationType),
-        )
-        .filter((email) => email != null || email != undefined);
+      emailPreferences
+        .map((emailPref) => createEmailFromEmailPref(emailPref, emailChannel, notificationType))
+        .filter((email) => email != null || email != undefined)
+        .forEach((emailNotification) => {
+          const notificationRequest = {
+            user,
+            channels: {
+              email: {
+                email: emailNotification,
+                status: 'pending',
+              },
+            },
+            publishedAt: new Date(),
+          };
+
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          const notification = Notification.create(notificationRequest);
+          notifications.push(notification);
+        });
 
       if (smsPreferences && smsChannel) {
-        const smses = smsPreferences
-          .map((smsPref) => createSmsFromSmsPref(userId, smsPref, smsChannel, notificationType))
-          .filter((sms) => sms != null || sms != undefined);
+        smsPreferences
+          .map((smsPref) => createSmsFromSmsPref(smsPref, smsChannel, notificationType))
+          .filter((sms) => sms != null || sms != undefined)
+          .forEach((smsNotification) => {
+            const notificationRequest = {
+              user,
+              channels: {
+                sms: {
+                  sms: smsNotification,
+                  status: 'pending',
+                },
+              },
+              publishedAt: new Date(),
+            };
 
-        smsNotifications.push(smses);
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const notification = Notification.create(notificationRequest);
+            notifications.push(notification);
+          });
       }
 
-      if (pushPreferences && push) {
-        // match push preferences
+      if (pushPreferences && pushChannel) {
+        pushPreferences
+          .map((pushPref) =>
+            createPushNotificationFromPref(pushPref, pushChannel, notificationType),
+          )
+          .filter((notification) => notification != null || notification != undefined)
+          .forEach((pn) => {
+            const notificationRequest = {
+              user,
+              channels: {
+                push: {
+                  push: pn,
+                  status: 'pending',
+                },
+              },
+              publishedAt: new Date(),
+            };
+
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            const notification = Notification.create(notificationRequest);
+            notifications.push(notification);
+          });
       }
 
-      // build notification request
-      const notificationRequest = {
-        user,
-        channels,
-        publishedAt: new Date(),
-      };
+      const notificationRequests = notifications.map((notification) => {
+        this.notificationSvc.sendNotification(notification);
+      });
 
-      // create notification
-      const notification = Notification.create(notificationRequest);
-
-      // send notification
-      await this.notificationSvc.sendNotification(notification);
+      Promise.all(notificationRequests);
       return {
         status: true,
         message: `Successfully sent out notification to ${userId}`,

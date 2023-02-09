@@ -1,11 +1,11 @@
 import { EmailMessage, EmailParticipant, EmailSubject } from '../sendemail/entities';
 import Email from '../sendemail/entities/Email.entity';
 import { SmsMessage, SmsParticipant } from '../sendsms/entities';
+import PushNotificationEntity from '../sendpushnotification/PushNotification.entity';
 import Sms from '../sendsms/entities/Sms.entity';
 import { SendNotificationError } from './exceptions';
 
 export const createEmailFromEmailPref = (
-  userId: string,
   emailPref: EmailPreference,
   emailChannel: EmailRequest,
   notificationType: NotificationType,
@@ -17,7 +17,7 @@ export const createEmailFromEmailPref = (
     const messageOrError = EmailMessage.create(emailChannel.message);
 
     if (recipientOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = recipientOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -31,12 +31,12 @@ export const createEmailFromEmailPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get recipient value',
-        cause: new Error(`Missing recipient value for user ID: ${userId}. RECIPIENT: ${recipient}`),
+        cause: new Error(`Missing recipient value. RECIPIENT: ${recipient}`),
       });
     }
 
     if (subjectOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = subjectOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -50,12 +50,12 @@ export const createEmailFromEmailPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get subject value',
-        cause: new Error(`Missing subject value for user ID: ${userId}. Subject: ${subject}`),
+        cause: new Error(`Missing subject value. Subject: ${subject}`),
       });
     }
 
     if (messageOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = messageOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -69,7 +69,7 @@ export const createEmailFromEmailPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
+        cause: new Error(`Missing message value. Message: ${message}`),
       });
     }
 
@@ -79,7 +79,7 @@ export const createEmailFromEmailPref = (
       message,
     });
     if (smsOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = smsOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -93,7 +93,7 @@ export const createEmailFromEmailPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
+        cause: new Error(`Missing message value. Message: ${message}`),
       });
     }
     return emailEntity;
@@ -101,7 +101,6 @@ export const createEmailFromEmailPref = (
 };
 
 export const createSmsFromSmsPref = (
-  userId: string,
   smsPref: SmsPreference,
   smsChannel: SmsRequest,
   notificationType: NotificationType,
@@ -113,7 +112,7 @@ export const createSmsFromSmsPref = (
     const smsMessageOrError = SmsMessage.create(smsChannel.message);
 
     if (phoneOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending sms notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending sms notification`;
       const err = phoneOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -127,12 +126,12 @@ export const createSmsFromSmsPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get phone number value',
-        cause: new Error(`Missing recipient value for user ID: ${userId}. Recipient: ${phone}`),
+        cause: new Error(`Missing recipient value for. Recipient: ${phone}`),
       });
     }
 
     if (smsMessageOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = smsMessageOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -146,7 +145,7 @@ export const createSmsFromSmsPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
+        cause: new Error(`Missing message value. Message: ${message}`),
       });
     }
 
@@ -155,7 +154,7 @@ export const createSmsFromSmsPref = (
       message,
     });
     if (smsOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
+      const defaultErrorMessage = `encountered error in sending notification`;
       const err = smsOrError.errorValue() || defaultErrorMessage;
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
@@ -169,85 +168,24 @@ export const createSmsFromSmsPref = (
       throw new SendNotificationError({
         name: 'VALIDATION_ERROR',
         message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
+        cause: new Error(`Missing message value. Message: ${message}`),
       });
     }
     return sms;
   }
 };
 
-export const createPushFromPushPref = (
-  userId: string,
-  smsPref: SmsPreference,
-  smsChannel: SmsRequest,
+export const createPushNotificationFromPref = (
+  pushPref: PushPreference,
+  pushChannel: PushRequest,
   notificationType: NotificationType,
-): Sms | undefined => {
-  const { phoneNumber, enabled, notificationType: prefNotificationType } = smsPref;
+): PushNotificationEntity | undefined => {
+  const { deviceToken, enabled, notificationType: prefNotificationType } = pushPref;
+  const { title, message } = pushChannel;
 
   if (enabled && prefNotificationType === notificationType) {
-    const phoneOrError = SmsParticipant.create(phoneNumber);
-    const smsMessageOrError = SmsMessage.create(smsChannel.message);
+    const pushNotification = PushNotificationEntity.create({ token: deviceToken, title, message });
 
-    if (phoneOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending sms notification to user ${userId}`;
-      const err = phoneOrError.errorValue() || defaultErrorMessage;
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: err.toString(),
-        cause: phoneOrError.errorValue(),
-      });
-    }
-
-    const phone = phoneOrError.getValue();
-    if (!phone) {
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: 'Could not get phone number value',
-        cause: new Error(`Missing recipient value for user ID: ${userId}. Recipient: ${phone}`),
-      });
-    }
-
-    if (smsMessageOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
-      const err = smsMessageOrError.errorValue() || defaultErrorMessage;
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: err.toString(),
-        cause: smsMessageOrError.errorValue(),
-      });
-    }
-
-    const message = smsMessageOrError.getValue();
-    if (!message) {
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
-      });
-    }
-
-    const smsOrError = Sms.create({
-      phone,
-      message,
-    });
-    if (smsOrError.isFailure) {
-      const defaultErrorMessage = `encountered error in sending notification to user ${userId}`;
-      const err = smsOrError.errorValue() || defaultErrorMessage;
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: err.toString(),
-        cause: smsOrError.errorValue(),
-      });
-    }
-
-    const sms = smsOrError.getValue();
-    if (!sms) {
-      throw new SendNotificationError({
-        name: 'VALIDATION_ERROR',
-        message: 'Could not get message value',
-        cause: new Error(`Missing message value for user ID: ${userId}. Message: ${message}`),
-      });
-    }
-    return sms;
+    return pushNotification;
   }
 };

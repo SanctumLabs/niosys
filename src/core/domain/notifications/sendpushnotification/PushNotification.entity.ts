@@ -14,26 +14,27 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
   }
 
   public static create(props: PushNotificationProps, id?: UniqueEntityId): PushNotificationEntity {
+    const { token, title, message } = props;
     const entityResult = Guard.againstNullOrUndefinedBulk([
-      { argument: props.token, argumentName: 'token' },
-      { argument: props.title, argumentName: 'title' },
-      { argument: props.message, argumentName: 'message' },
+      { argument: token, argumentName: 'token' },
+      { argument: title, argumentName: 'title' },
+      { argument: message, argumentName: 'message' },
     ]);
 
     if (!entityResult.succeeded) {
       throw new Error(entityResult.message);
     }
 
-    if (!props.token) {
-      throw new Error(`Invalid device token ${props.token}`);
+    if (!token) {
+      throw new Error(`Invalid device token ${token}`);
     }
 
-    if (!props.title) {
-      throw new Error(`Invalid notification title ${props.title}`);
+    if (!title) {
+      throw new Error(`Invalid notification title ${title}`);
     }
 
-    if (!props.message) {
-      throw new Error(`Invalid notification message ${props.message}`);
+    if (!message) {
+      throw new Error(`Invalid notification message ${message}`);
     }
 
     return new PushNotificationEntity(props, id);

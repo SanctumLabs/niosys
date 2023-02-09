@@ -1,1 +1,5 @@
-export class WorkerException extends Error {}
+import BaseException from '@utils/BaseException';
+
+type ErrorType = 'EMAIL_WORKER_EXCEPTION' | 'SMS_WORKER_EXCEPTION' | 'PN_WORKER_EXCEPTION';
+
+export class WorkerException extends BaseException<ErrorType> {}

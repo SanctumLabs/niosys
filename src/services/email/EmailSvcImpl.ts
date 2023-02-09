@@ -1,10 +1,9 @@
 import { inject, injectable } from 'inversify';
-import EmailSvc, { EmailRequestParam } from '@core/domain/notifications/sendemail/EmailSvc';
+import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
 import RestClient from '@restClient';
 import types from '@di/modules';
 import logger from '@logger';
 import config from '@config';
-import { EmailRequestDto, EmailResponseDto } from './Email.dto';
 
 const {
   email: { from: defaultEmail },

@@ -12,5 +12,5 @@ type SmsPreference = Preferences & {
 };
 
 type PushPreference = Preferences & {
-  deviceTokens: string[];
+  deviceToken: string;
 };
