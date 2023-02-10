@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UseCase from '@core/usecase/UseCase';
+import UseCase from '@core/domain/UseCase';
 import logger from '@logger';
 import { AccountDoesNotExist, GetUserException } from './exceptions';
 import UserRepository from '../UserRepository';

@@ -1,7 +1,7 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import UseCase from '../../../usecase/UseCase';
+import UseCase from '../../UseCase';
 import NotificationSvc from './NotificationSvc';
 import UserRepository from '../../users/UserRepository';
 import { SendNotificationError } from './exceptions';

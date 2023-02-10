@@ -1,8 +1,8 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UseCase from '@core/usecase/UseCase';
+import UseCase from '@core/domain/UseCase';
 import logger from '@logger';
-import { DeviceDoesNotExist, GetDeviceException } from './exceptions';
+import DeviceException from '../exceptions';
 import { UserDevice } from '../entities';
 import DeviceRepository from '../DeviceRepository';
 
@@ -19,14 +19,23 @@ export default class GetDeviceById implements UseCase<string, Promise<UserDevice
       const device = await this.deviceRepo.findById(id);
 
       if (!device) {
-        throw new DeviceDoesNotExist(id);
+        throw new DeviceException({
+          name: 'DEVICE_NOT_FOUND',
+          cause: 'Device does not exist',
+          message: `The device associated with the id ${id} does not exist`,
+        });
       }
 
       return device;
     } catch (error) {
-      const err = error as Error | DeviceDoesNotExist;
-      logger.error(`Encountered errors in fetching device by id ${id}`, err);
-      throw new GetDeviceException(err.message);
+      logger.error(`Encountered errors in fetching device by id ${id}`, error);
+      throw new DeviceException({
+        name: 'UNKNOWN_EXCEPTION',
+        cause: error,
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        message: error.message,
+      });
     }
   }
 }

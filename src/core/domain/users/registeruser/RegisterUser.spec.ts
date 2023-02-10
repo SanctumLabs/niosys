@@ -7,7 +7,7 @@ import { RegisterUserRequest } from './RegisterUser.types';
 import { User } from '../entities';
 import Name from '@core/entities/Name';
 import { UserEmail, UserPhone } from '@core/domain/entities';
-import { UserDevice } from '@core/domain/devices/entities';
+import { UserDevice } from 'modules/devices/domain/entities';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 
 describe('RegisterUser', () => {

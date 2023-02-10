@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import Repository from '@core/adapters/Repository';
+import Repository from '@core/infra/Repository';
 import { User } from './entities';
 
 export default interface UserRepository extends Repository<User> {

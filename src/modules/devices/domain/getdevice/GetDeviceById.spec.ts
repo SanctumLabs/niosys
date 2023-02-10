@@ -1,9 +1,9 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
-import { DeviceDoesNotExist } from './exceptions';
 import GetDeviceById from './GetDeviceById';
 import { createMockDevice } from '@testUtils/data/mockDevice';
+import DeviceException from '../exceptions';
 
 describe('GetDeviceById', () => {
   let getDeviceById: GetDeviceById;
@@ -28,7 +28,11 @@ describe('GetDeviceById', () => {
 
     mockDeviceRepo.findById.mockResolvedValue(null);
 
-    const expectedError = new DeviceDoesNotExist(id);
+    const expectedError = new DeviceException({
+      name: 'DEVICE_NOT_FOUND',
+      cause: 'Device does not exist',
+      message: `The device associated with the id ${id} does not exist`,
+    });
 
     await expect(getDeviceById.execute(id)).rejects.toThrowError(expectedError);
   });

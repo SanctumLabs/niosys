@@ -1,4 +1,4 @@
-import Repository from '@core/adapters/Repository';
+import Repository from '@core/infra/Repository';
 import Notification from './entities';
 
 export default interface NotificationRepository extends Repository<Notification> {

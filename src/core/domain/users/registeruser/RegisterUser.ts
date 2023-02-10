@@ -1,11 +1,11 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import { UserEmail, UserPhone } from '@core/domain/entities';
-import UseCase from '@core/usecase/UseCase';
+import UseCase from '@core/domain/UseCase';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Name from '@core/entities/Name';
-import Result from '@utils/monad/Result';
-import { UserDevice } from '@core/domain/devices/entities';
+import Result from '@core/utils/monad/Result';
+import { UserDevice } from 'modules/devices/domain/entities';
 import logger from '@logger';
 import { RegisterUserRequest } from './RegisterUser.types';
 import UserRepository from '../UserRepository';

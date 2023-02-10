@@ -1,7 +1,7 @@
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import Entity from '@core/entities/Entity';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
-import Guard from '@utils/validators/Guard';
+import Guard from '@core/utils/validators/Guard';
 
 type DeviceProps = {
   token: string;

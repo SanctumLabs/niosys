@@ -3,7 +3,7 @@ import { faker } from '@faker-js/faker';
 import Name from '@core/entities/Name';
 import User, { UserProps } from './User';
 import { UserEmail, UserPhone } from '@core/domain/entities';
-import { UserDevice } from '@core/domain/devices/entities';
+import { UserDevice } from 'modules/devices/domain/entities';
 
 describe('User', () => {
   it('should create user successfully when UserProps has valid data', () => {

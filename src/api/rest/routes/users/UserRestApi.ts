@@ -13,7 +13,7 @@ import RegisterUser from '@core/domain/users/registeruser';
 import logger from '@logger';
 import { UserRegistrationRequestDto, userRegistrationRequestSchema } from './User.dto';
 import { schemaValidator } from '../../../utils/validator';
-import BaseRestApi from '../../BaseRestApi';
+import BaseRestApi from '../../../../core/infra/BaseRestApi';
 import UserMapper from './Mapper';
 import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
 

@@ -1,6 +1,6 @@
 import { Column, Entity, OneToMany } from 'typeorm';
 import { BaseEntity } from '@database/BaseEntity';
-import { DeviceModel } from '@database/devices/Device.model';
+import { DeviceModel } from 'modules/devices/database/Device.model';
 import { PhoneModel } from '@database/phones/Phone.model';
 import { EmailModel } from '@database/emails/Email.model';
 

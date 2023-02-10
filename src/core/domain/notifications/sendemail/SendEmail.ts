@@ -1,12 +1,12 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import logger from '@logger';
 import { EmailSubject, EmailMessage, EmailAttachment, EmailParticipant } from './entities';
 import { SendEmailRequest, SendEmailResponse } from './SendEmail.types';
 import { SendEmailException } from './exceptions';
 import EmailService from './EmailSvc';
-import UseCase from '../../../usecase/UseCase';
+import UseCase from '../../UseCase';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {

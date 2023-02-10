@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { UserDevice } from '@core/domain/devices/entities';
+import { UserDevice } from 'modules/devices/domain/entities';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { User } from '@core/domain/users/entities';
 import Name from '@core/entities/Name';

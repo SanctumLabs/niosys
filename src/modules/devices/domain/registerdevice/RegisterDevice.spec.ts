@@ -3,7 +3,6 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
 import RegisterDevice from './RegisterDevice';
 import { createMockDevice } from '@testUtils/data/mockDevice';
-import { RegisterDeviceRequest } from './RegisterDevice.types';
 
 describe('RegisterDevice', () => {
   let registerDevice: RegisterDevice;

@@ -5,7 +5,7 @@ import types from '@di/modules';
 import SendEmail from '@core/domain/notifications/sendemail';
 import { GetUserById } from '@core/domain/users';
 import logger from '@logger';
-import BaseRestApi from '../../BaseRestApi';
+import BaseRestApi from '../../../../core/infra/BaseRestApi';
 import { EmailRequestDto, emailRequestSchema } from './Email.dto';
 import { schemaValidator } from '../../../utils/validator';
 

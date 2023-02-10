@@ -10,12 +10,12 @@ import {
 } from 'inversify-express-utils';
 import types from '@di/modules';
 import logger from '@logger';
-import RegisterDevice from '@core/domain/devices/registerdevice';
-import { GetDeviceById } from '@core/domain/devices/getdevice';
-import { DeviceRegistrationRequestDto, deviceRegistrationRequestSchema } from './Device.dto';
-import { schemaValidator } from '../../../utils/validator';
-import BaseRestApi from '../../BaseRestApi';
 import DeviceMapper from './Mapper';
+import { deviceRegistrationRequestSchema } from './schema';
+import BaseRestApi from '@core/infra/BaseRestApi';
+import { schemaValidator } from 'api/utils/validator';
+import RegisterDevice from '../domain/registerdevice';
+import { GetDeviceById } from '../domain/getdevice';
 
 @controller(`/devices`)
 export default class DeviceRestApi extends BaseRestApi {

@@ -1,6 +1,6 @@
 import every from 'lodash/every';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import Guard from '@utils/validators/Guard';
 import Entity from '@core/entities/Entity';
 import { isEmailValid, isPhoneValid } from '@utils/utils';

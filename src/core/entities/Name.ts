@@ -1,4 +1,4 @@
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import ValueObject from './ValueObject';
 
 interface NameProps {

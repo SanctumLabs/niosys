@@ -7,7 +7,7 @@ import DatabaseClient from '@infra/db';
 import types from '@di/modules';
 import { UserModel } from './User.model';
 import logger from '@logger';
-import { DeviceModel } from '@database/devices/Device.model';
+import { DeviceModel } from 'modules/devices/database/Device.model';
 import UserMapper from './Mapper';
 import { PhoneModel } from '@database/phones/Phone.model';
 import { EmailModel } from '@database/emails/Email.model';

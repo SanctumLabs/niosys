@@ -1,8 +1,8 @@
 import types from '@di/modules';
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import UseCase from '../../../usecase/UseCase';
+import UseCase from '../../UseCase';
 import { SmsMessage, SmsParticipant } from './entities';
 import { SendSmsRequest, SendSmsResponse } from './SendSms.types';
 import SmsSvc from './SmsSvc';

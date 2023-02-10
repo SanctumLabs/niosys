@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
 import dbConfig from '@dbConfig';
 import { UserModel } from '@database/users/User.model';
-import { DeviceModel } from '@database/devices/Device.model';
+import { DeviceModel } from 'modules/devices/database/Device.model';
 
 const { type, host, port, user, password, name, logging } = dbConfig;
 

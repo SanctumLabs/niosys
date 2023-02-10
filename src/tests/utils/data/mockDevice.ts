@@ -1,4 +1,4 @@
-import { UserDevice } from '@core/domain/devices/entities';
+import { UserDevice } from 'modules/devices/domain/entities';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import { faker } from '@faker-js/faker';
 

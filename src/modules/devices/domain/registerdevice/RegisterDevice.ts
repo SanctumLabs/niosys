@@ -1,11 +1,10 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UseCase from '@core/usecase/UseCase';
-import { UserDevice } from '@core/domain/devices/entities';
+import UseCase from '@core/domain/UseCase';
+import { UserDevice } from 'modules/devices/domain/entities';
 import logger from '@logger';
-import { DeviceAlreadyExists, DeviceRegistrationException } from './exceptions';
-import { RegisterDeviceRequest } from './RegisterDevice.types';
 import DeviceRepository from '../DeviceRepository';
+import DeviceException from '../exceptions';
 
 @injectable()
 export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Promise<UserDevice>> {
@@ -24,9 +23,11 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
       const defaultErrorMessage = 'encountered error in registering device';
       const err = deviceOrError.errorValue() || defaultErrorMessage;
       logger.error(defaultErrorMessage, err);
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      throw new DeviceRegistrationException(err);
+      throw new DeviceException({
+        cause: err,
+        message: defaultErrorMessage,
+        name: 'VALIDATION_EXCEPTION',
+      });
     }
 
     try {
@@ -39,15 +40,22 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
       const deviceExists = await this.deviceRepo.exists(deviceValue);
 
       if (deviceExists) {
-        throw new DeviceAlreadyExists(deviceValue.token);
+        throw new DeviceException({
+          name: 'DEVICE_ALREADY_EXISTS_EXCEPTION',
+          cause: `The device associated with the token ${token} already exists`,
+          message: `The device associated with the token ${token} already exists`,
+        });
       }
 
       const createdDevice = await this.deviceRepo.create(deviceValue);
       return createdDevice;
     } catch (error) {
-      const err = error as Error | DeviceAlreadyExists | DeviceRegistrationException;
-      logger.error(`Encountered errors in device registration`, err);
-      throw new DeviceRegistrationException(err.message);
+      logger.error(`Encountered errors in device registration`, error);
+      throw new DeviceException({
+        cause: error,
+        name: 'DEVICE_REGISTRATION_EXCEPTION',
+        message: `Encountered errors in device ${param.token} registration for user ${param.userId}`,
+      });
     }
   }
 }

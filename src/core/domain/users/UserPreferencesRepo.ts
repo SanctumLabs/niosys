@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import Repository from '@core/adapters/Repository';
+import Repository from '@core/infra/Repository';
 import UserPreferences from './entities/UserPreferences';
 
 export default interface UserPreferencesRepo extends Repository<UserPreferences> {

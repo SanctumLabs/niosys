@@ -5,9 +5,8 @@ import types from '@di/modules';
 import SendNotification from '@core/domain/notifications/sendnotification';
 import logger from '@logger';
 import { schemaValidator } from '../../../utils/validator';
-import BaseRestApi from '../../BaseRestApi';
+import BaseRestApi from '../../../../core/infra/BaseRestApi';
 import notificationRequestSchema, { NotificationRequestDto } from './dto';
-import { SendNotificationRequest } from '@core/domain/notifications/sendnotification/SendNotification.types';
 
 @controller(`/notifications`)
 export default class NotificationRestApi extends BaseRestApi {

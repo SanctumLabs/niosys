@@ -1,4 +1,4 @@
-import UseCase from '@core/usecase/UseCase';
+import UseCase from '@core/domain/UseCase';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';

@@ -1,4 +1,4 @@
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import Entity from '@core/entities/Entity';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import EmailParticipant from './EmailParticipant';

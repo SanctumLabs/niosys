@@ -1,4 +1,4 @@
-export type RegisterDeviceRequest = {
+type RegisterDeviceRequest = {
   token: string;
   type: string;
   userId: string;

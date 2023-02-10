@@ -1,9 +1,9 @@
 import AggregateRoot from '@core/entities/AggregateRoot';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
-import Result from '@utils/monad/Result';
+import Result from '@core/utils/monad/Result';
 import Guard from '@utils/validators/Guard';
 import Name from '@core/entities/Name';
-import UserDevice from '@core/domain/devices/entities/UserDevice';
+import UserDevice from 'modules/devices/domain/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { convertArrayToMap } from '@utils/utils';
 
