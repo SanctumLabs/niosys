@@ -43,7 +43,7 @@ import { ConsumerClient, ProducerClient } from '@infra/broker';
 import SendPushNotification from '@core/domain/notifications/sendpushnotification/SendPushNotification';
 import modules from './modules';
 import '@restapi/email';
-import '@restapi/sms';
+import 'modules/notification/api/sms';
 import '@restapi/notification';
 import 'modules/users/api';
 import '@restapi/devices';

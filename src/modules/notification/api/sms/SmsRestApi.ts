@@ -1,6 +1,5 @@
-import { Response } from 'express';
 import { inject } from 'inversify';
-import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
+import { controller } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/notifications/sendemail';
 import BaseRestApi from '../../../../core/infra/BaseRestApi';

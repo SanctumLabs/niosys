@@ -1,18 +1,5 @@
 import Joi from '@hapi/joi';
 
-type EmailAttachmentDto = {
-  filename: string;
-  content: string;
-  type: string;
-};
-
-export type EmailRequestDto = {
-  userId: string;
-  subject: string;
-  message: string;
-  attachments?: EmailAttachmentDto[];
-};
-
 const emailAttachmentSchema = Joi.object().keys({
   filename: Joi.string().required(),
   content: Joi.string().required(),

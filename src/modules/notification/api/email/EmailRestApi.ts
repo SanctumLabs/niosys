@@ -3,11 +3,11 @@ import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import SendEmail from '@core/domain/notifications/sendemail';
-import { GetUserById } from '@core/domain/users';
 import logger from '@logger';
 import BaseRestApi from '../../../../core/infra/BaseRestApi';
-import { EmailRequestDto, emailRequestSchema } from './Email.dto';
-import { schemaValidator } from '../../../utils/validator';
+import { schemaValidator } from 'api/utils/validator';
+import { GetUserById } from 'modules/users/domain';
+import { emailRequestSchema } from './schema';
 
 @controller(`/email`)
 export default class EmailRestApi extends BaseRestApi {
@@ -24,7 +24,7 @@ export default class EmailRestApi extends BaseRestApi {
   }
 
   @httpPost('')
-  async sendEmail(@requestBody() payload: EmailRequestDto, @response() res: Response) {
+  async sendEmail(@requestBody() payload: EmailApiRequestDto, @response() res: Response) {
     try {
       schemaValidator(emailRequestSchema, payload);
     } catch (error) {
@@ -36,26 +36,28 @@ export default class EmailRestApi extends BaseRestApi {
     try {
       const user = await this.getUserById.execute(userId);
 
-      const {
-        email: { value },
-      } = user;
+      const { emails } = user;
 
-      const sendEmailResult = await this.sendEmailSvc.execute({
-        email: value,
-        subject,
-        message,
-        attachments,
-      });
+      const primaryEmail = emails.find((email) => email.isPrimary);
 
-      if (sendEmailResult.isLeft()) {
-        const error = sendEmailResult.value;
-        logger.error(`SendEmail Error:`, error);
+      if (primaryEmail) {
+        const sendEmailResult = await this.sendEmailSvc.execute({
+          email: primaryEmail.value,
+          subject,
+          message,
+          attachments,
+        });
 
-        return res.status(400).json(error.getValue());
+        if (!sendEmailResult.status) {
+          return res.status(400).json('Failed to send email');
+        }
+
+        return res.status(200).json({ message: 'Email sent' });
       }
 
-      return res.status(200).json({ message: 'Email sent' });
+      return res.status(400).json({ message: 'User does not have primary email address' });
     } catch (error) {
+      logger.error('Failed to send email request to user');
       return this.fail(error as Error);
     }
   }
