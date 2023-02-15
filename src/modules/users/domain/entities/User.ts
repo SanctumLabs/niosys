@@ -1,11 +1,11 @@
 import AggregateRoot from '@core/entities/AggregateRoot';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Result from '@core/utils/monad/Result';
-import Guard from '@utils/validators/Guard';
 import Name from '@core/entities/Name';
 import UserDevice from 'modules/devices/domain/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { convertArrayToMap } from '@utils/utils';
+import Guard from '@core/utils/validators/Guard';
 
 type FullName = {
   firstName: Name;

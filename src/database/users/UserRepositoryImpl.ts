@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
 import { In, Repository } from 'typeorm';
-import { User } from '@core/domain/users/entities';
+import { User } from 'modules/users/domain/entities';
 import UserRepository from '@core/domain/users/UserRepository';
 import DatabaseClient from '@infra/db';
 import types from '@di/modules';

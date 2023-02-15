@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UserPreferences from '@core/domain/users/entities/UserPreferences';
+import UserPreferences from 'modules/users/domain/entities/UserPreferences';
 import UserPreferencesRepo from '@core/domain/users/UserPreferencesRepo';
 import DatabaseClient from '@infra/db';
 import { Repository } from 'typeorm';

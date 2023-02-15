@@ -2,8 +2,8 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { createMockUser } from '@testUtils/data/mockUser';
 import UserRepository from '../UserRepository';
-import { AccountDoesNotExist } from './exceptions';
 import GetUserById from './GetUserById';
+import UserException from '../exceptions';
 
 describe('GetUserById', () => {
   let getUserById: GetUserById;
@@ -28,7 +28,11 @@ describe('GetUserById', () => {
 
     mockUserRepo.findById.mockResolvedValue(null);
 
-    const expectedError = new AccountDoesNotExist(id);
+    const expectedError = new UserException({
+      name: 'ACCOUNT_DOES_NOT_EXIST',
+      cause: `User ${id} does not exist`,
+      message: `User ${id} does not exist`,
+    });
 
     await expect(getUserById.execute(id)).rejects.toThrowError(expectedError);
   });

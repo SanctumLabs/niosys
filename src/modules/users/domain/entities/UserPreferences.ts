@@ -1,9 +1,9 @@
 import every from 'lodash/every';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Result from '@core/utils/monad/Result';
-import Guard from '@utils/validators/Guard';
 import Entity from '@core/entities/Entity';
 import { isEmailValid, isPhoneValid } from '@utils/utils';
+import Guard from '@core/utils/validators/Guard';
 
 export type UserPreferencesProps = {
   userId: string;
@@ -50,14 +50,14 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     }
 
     if (pushPreferences) {
-      pushPreferences.forEach((pushPref) => {
-        const { deviceTokens } = pushPref;
-        const validDeviceTokens = every(deviceTokens, (token) => token.length !== 0);
+      const validDeviceTokens = every(
+        pushPreferences,
+        (pushPref) => pushPref.deviceToken.length !== 0,
+      );
 
-        if (!validDeviceTokens) {
-          throw Error(`PushPreference contains invalid device tokens ${deviceTokens}`);
-        }
-      });
+      if (!validDeviceTokens) {
+        throw Error(`PushPreference contains invalid device tokens`);
+      }
     }
 
     const userPreferences = new UserPreferences(

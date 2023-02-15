@@ -7,10 +7,9 @@ import Name from '@core/entities/Name';
 import Result from '@core/utils/monad/Result';
 import { UserDevice } from 'modules/devices/domain/entities';
 import logger from '@logger';
-import { RegisterUserRequest } from './RegisterUser.types';
 import UserRepository from '../UserRepository';
 import { User } from '../entities';
-import { AccountAlreadyExists, RegistrationException } from './exceptions';
+import UserException from '../exceptions';
 
 @injectable()
 export default class RegisterUser implements UseCase<RegisterUserRequest, Promise<User>> {
@@ -123,14 +122,22 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
 
       if (userExists) {
         logger.error(`Account already exists for email ${emailValue.value}`);
-        throw new AccountAlreadyExists(emailValue.value);
+        throw new UserException({
+          name: 'USER_ALREADY_EXISTS_EXCEPTION',
+          message: `user with email ${emailValue.value} already exists`,
+          cause: `user with email ${emailValue.value} already exists`,
+        });
       }
 
       const createdUser = await this.userRepo.create(user);
       return createdUser;
     } catch (error) {
       logger.error(`Encountered errors in user registration user`, error);
-      throw new RegistrationException((error as Error).message);
+      throw new UserException({
+        name: 'USER_REGISTRATION_EXCEPTION',
+        cause: error,
+        message: `Encountered errors in user registration user`,
+      });
     }
   }
 }

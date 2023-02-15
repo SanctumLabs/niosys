@@ -3,7 +3,6 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
-import { RegisterUserRequest } from './RegisterUser.types';
 import { User } from '../entities';
 import Name from '@core/entities/Name';
 import { UserEmail, UserPhone } from '@core/domain/entities';

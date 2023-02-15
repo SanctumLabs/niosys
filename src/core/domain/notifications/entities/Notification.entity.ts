@@ -1,4 +1,4 @@
-import { User } from '@core/domain/users/entities';
+import { User } from 'modules/users/domain/entities';
 import AggregateRoot from '@core/entities/AggregateRoot';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import Guard from '@utils/validators/Guard';

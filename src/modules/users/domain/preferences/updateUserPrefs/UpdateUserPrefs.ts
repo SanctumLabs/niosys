@@ -2,7 +2,6 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import UseCase from '@core/domain/UseCase';
 import UserPreferences, { UserPreferencesProps } from '../../entities/UserPreferences';
-import { UpdateUserPrefsCommand } from './UpdateUserPrefs.types';
 import UserPreferencesRepo from '../../UserPreferencesRepo';
 import UserRepository from '../../UserRepository';
 
@@ -65,7 +64,7 @@ export default class UpdateUserPrefs implements UseCase<UpdateUserPrefsCommand, 
         }
 
         return {
-          deviceTokens: [deviceToken],
+          deviceToken,
           enabled,
           notificationType,
         };

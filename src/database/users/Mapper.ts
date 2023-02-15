@@ -1,6 +1,6 @@
 import Mapper from '@core/adapters/Mapper';
 import { UserEmail, UserPhone } from '@core/domain/entities';
-import { User } from '@core/domain/users/entities';
+import { User } from 'modules/users/domain/entities';
 import Name from '@core/entities/Name';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
 import DeviceMapper from '@database/devices/Mapper';

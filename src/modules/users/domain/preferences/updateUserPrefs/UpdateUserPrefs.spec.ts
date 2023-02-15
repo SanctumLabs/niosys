@@ -5,7 +5,6 @@ import UserPreferences from '../../entities/UserPreferences';
 import UserPreferencesRepo from '../../UserPreferencesRepo';
 import UserRepository from '../../UserRepository';
 import UpdateUserPrefs from './UpdateUserPrefs';
-import { UpdateUserPrefsCommand } from './UpdateUserPrefs.types';
 
 describe('UpdateUserPrefs', () => {
   let updateUserPrefs: UpdateUserPrefs;
@@ -276,7 +275,7 @@ describe('UpdateUserPrefs', () => {
       ],
       pushPreferences: [
         {
-          deviceTokens: [deviceToken],
+          deviceToken,
           notificationType: 'Alert',
           enabled: true,
         },
@@ -363,7 +362,7 @@ describe('UpdateUserPrefs', () => {
       ],
       pushPreferences: [
         {
-          deviceTokens: [deviceToken],
+          deviceToken,
           notificationType: 'Alert',
           enabled: true,
         },
@@ -446,7 +445,7 @@ describe('UpdateUserPrefs', () => {
       ],
       pushPreferences: [
         {
-          deviceTokens: [deviceToken],
+          deviceToken,
           notificationType: 'Alert',
           enabled: true,
         },

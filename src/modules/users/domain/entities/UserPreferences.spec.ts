@@ -6,7 +6,7 @@ describe('UserPreferences', () => {
     const userId = faker.datatype.uuid();
     const email = '';
     const phone = '';
-    const deviceTokens = [faker.datatype.uuid()];
+    const deviceToken = faker.datatype.uuid();
 
     const props: UserPreferencesProps = {
       userId,
@@ -28,7 +28,7 @@ describe('UserPreferences', () => {
         {
           notificationType: 'Alert',
           enabled: true,
-          deviceTokens,
+          deviceToken,
         },
       ],
     };
@@ -42,7 +42,7 @@ describe('UserPreferences', () => {
     const userId = faker.datatype.uuid();
     const email = faker.internet.email();
     const phone = '';
-    const deviceTokens = [faker.datatype.uuid()];
+    const deviceToken = faker.datatype.uuid();
 
     const props: UserPreferencesProps = {
       userId,
@@ -64,7 +64,7 @@ describe('UserPreferences', () => {
         {
           notificationType: 'Alert',
           enabled: true,
-          deviceTokens,
+          deviceToken,
         },
       ],
     };
@@ -79,7 +79,8 @@ describe('UserPreferences', () => {
     const userId = faker.datatype.uuid();
     const email = faker.internet.email();
     const phone = faker.phone.number('+48 91 ### ## ##');
-    const deviceTokens = [faker.datatype.uuid(), ''];
+    const deviceToken = faker.datatype.uuid();
+    const invalidDeviceToken = '';
 
     const props: UserPreferencesProps = {
       userId,
@@ -101,14 +102,17 @@ describe('UserPreferences', () => {
         {
           notificationType: 'Alert',
           enabled: true,
-          deviceTokens,
+          deviceToken,
+        },
+        {
+          notificationType: 'Alert',
+          enabled: true,
+          deviceToken: invalidDeviceToken,
         },
       ],
     };
 
-    const expectedError = new Error(
-      `PushPreference contains invalid device tokens ${deviceTokens}`,
-    );
+    const expectedError = new Error(`PushPreference contains invalid device tokens`);
     expect(() => {
       UserPreferences.create(props);
     }).toThrowError(expectedError);
@@ -118,7 +122,7 @@ describe('UserPreferences', () => {
     const userId = faker.datatype.uuid();
     const email = faker.internet.email();
     const phone = faker.phone.number('+48 91 ### ## ##');
-    const deviceTokens = [faker.datatype.uuid()];
+    const deviceToken = faker.datatype.uuid();
 
     const props: UserPreferencesProps = {
       userId,
@@ -140,7 +144,7 @@ describe('UserPreferences', () => {
         {
           notificationType: 'Alert',
           enabled: true,
-          deviceTokens,
+          deviceToken,
         },
       ],
     };
@@ -179,7 +183,7 @@ describe('UserPreferences', () => {
 
       expect(pushPreferences).toBeDefined();
       if (pushPreferences) {
-        expect(pushPreferences[0].deviceTokens).toEqual(deviceTokens);
+        expect(pushPreferences[0].deviceToken).toEqual(deviceToken);
         expect(pushPreferences[0].enabled).toEqual(true);
         expect(pushPreferences[0].notificationType).toEqual('Alert');
       }

@@ -1,9 +1,9 @@
-export type UserDeviceRequest = {
+declare type UserDeviceRequest = {
   token: string;
   type: string;
 };
 
-export type RegisterUserRequest = {
+declare type RegisterUserRequest = {
   userId: string;
   firstName: string;
   middleName?: string;

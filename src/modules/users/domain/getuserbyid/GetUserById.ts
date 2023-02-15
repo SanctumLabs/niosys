@@ -2,9 +2,9 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import UseCase from '@core/domain/UseCase';
 import logger from '@logger';
-import { AccountDoesNotExist, GetUserException } from './exceptions';
 import UserRepository from '../UserRepository';
 import { User } from '../entities';
+import UserException from '../exceptions';
 
 @injectable()
 export default class GetUserById implements UseCase<string, Promise<User>> {
@@ -20,14 +20,21 @@ export default class GetUserById implements UseCase<string, Promise<User>> {
 
       if (!user) {
         logger.error(`User ${id} does not exist`);
-        throw new AccountDoesNotExist(id);
+        throw new UserException({
+          name: 'ACCOUNT_DOES_NOT_EXIST',
+          cause: `User ${id} does not exist`,
+          message: `User ${id} does not exist`,
+        });
       }
 
       return user;
     } catch (error) {
-      const err = error as Error | AccountDoesNotExist;
-      logger.error(`Encountered errors in fetching user by id ${id}`, err);
-      throw new GetUserException(err.message);
+      logger.error(`Encountered errors in fetching user by id ${id}`, error);
+      throw new UserException({
+        name: 'UNKNOWN_EXCEPTION',
+        message: '`Encountered errors in fetching user by id ${id}`',
+        cause: error,
+      });
     }
   }
 }

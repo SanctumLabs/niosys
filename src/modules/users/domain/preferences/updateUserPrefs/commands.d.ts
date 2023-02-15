@@ -15,7 +15,7 @@ type EmailPrefs = Prefs & {
   email: string;
 };
 
-export type UpdateUserPrefsCommand = {
+declare type UpdateUserPrefsCommand = {
   userId: string;
   preferences: {
     email: EmailPrefs[];
