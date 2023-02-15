@@ -11,11 +11,11 @@ import {
 import types from '@di/modules';
 import RegisterUser from '@core/domain/users/registeruser';
 import logger from '@logger';
-import { UserRegistrationRequestDto, userRegistrationRequestSchema } from './User.dto';
-import { schemaValidator } from '../../../utils/validator';
-import BaseRestApi from '../../../../core/infra/BaseRestApi';
 import UserMapper from './Mapper';
 import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
+import BaseRestApi from '@core/infra/BaseRestApi';
+import { schemaValidator } from 'api/utils/validator';
+import { userRegistrationRequestSchema } from './userapi.schema';
 
 @controller(`/users`)
 export default class UserRestApi extends BaseRestApi {
@@ -42,11 +42,12 @@ export default class UserRestApi extends BaseRestApi {
       this.badRequest((error as Error).message);
     }
 
-    const { firstName, middleName, lastName, email, phoneNumber, devices } = payload;
+    const { userId, firstName, middleName, lastName, email, phoneNumber, devices } = payload;
     const deviceTokens = devices ? devices.map(({ token, type }) => ({ token, type })) : [];
 
     try {
-      const registerUserResult = await this.registerUserSvc.execute({
+      const user = await this.registerUserSvc.execute({
+        userId,
         firstName,
         middleName,
         lastName,
@@ -55,15 +56,6 @@ export default class UserRestApi extends BaseRestApi {
         deviceTokens,
       });
 
-      const { value } = registerUserResult;
-
-      if (registerUserResult.isLeft()) {
-        const { error } = value;
-        logger.error(`Registration Error:`, error);
-        return res.status(400).json({ error });
-      }
-
-      const user = value.getValue();
       const response = UserMapper.toDto(user);
       return res.status(200).json({ message: 'Successfully registered user', data: response });
     } catch (error) {

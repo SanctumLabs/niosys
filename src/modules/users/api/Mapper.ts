@@ -1,6 +1,5 @@
 import Mapper from '@core/adapters/Mapper';
-import { User } from '@core/domain/users/entities';
-import { UserResponseDto } from './User.dto';
+import { User } from 'modules/users/domain/entities';
 
 export default class UserMapper implements Mapper<User, UserResponseDto> {
   map(entity: User): UserResponseDto {
@@ -20,8 +19,8 @@ export default class UserMapper implements Mapper<User, UserResponseDto> {
       firstName: entity.firstName.value,
       middleName: entity.middleName?.value,
       lastName: entity.lastName.value,
-      email: entity.email.value,
-      phoneNumber: entity.phoneNumber?.value,
+      emails: entity.emails.map(({ value }) => value),
+      phoneNumbers: entity.phoneNumbers?.map((phone) => phone.value),
       createdOn: entity.createdOn,
       updatedOn: entity.updatedOn,
       devices,
@@ -45,8 +44,8 @@ export default class UserMapper implements Mapper<User, UserResponseDto> {
       firstName: entity.firstName.value,
       middleName: entity.middleName?.value,
       lastName: entity.lastName.value,
-      email: entity.email.value,
-      phoneNumber: entity.phoneNumber?.value,
+      emails: entity.emails.map(({ value }) => value),
+      phoneNumbers: entity.phoneNumbers?.map((phone) => phone.value),
       createdOn: entity.createdOn,
       updatedOn: entity.updatedOn,
       devices,

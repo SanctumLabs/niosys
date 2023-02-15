@@ -45,7 +45,7 @@ import modules from './modules';
 import '@restapi/email';
 import '@restapi/sms';
 import '@restapi/notification';
-import '@restapi/users';
+import 'modules/users/api';
 import '@restapi/devices';
 
 const container = new Container();
