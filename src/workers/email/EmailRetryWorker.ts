@@ -6,8 +6,8 @@ import types from '@di/modules';
 import EmailSvc, { EmailRequestParam } from '@core/domain/notifications/sendemail/EmailSvc';
 import { EmailNotificationMessage } from '@emailQueueSvc';
 import { WorkerException } from '@workers/exceptions';
-import Notification from '@core/domain/notifications/entities';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import Notification from 'modules/notification/domain/entities';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 
 const {

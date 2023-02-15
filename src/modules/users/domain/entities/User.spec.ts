@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { faker } from '@faker-js/faker';
-import Name from '@core/entities/Name';
+import Name from '@core/domain/entities/Name';
 import User, { UserProps } from './User';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { UserDevice } from 'modules/devices/domain/entities';

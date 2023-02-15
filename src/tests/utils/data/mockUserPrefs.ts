@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import UserPreferences from 'modules/users/domain/entities/UserPreferences';
 
 export const createMockUserPrefs = ({

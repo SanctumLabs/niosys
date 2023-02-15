@@ -3,7 +3,7 @@ import types from '@di/modules';
 import logger from '@logger';
 import NotificationSvc from '@domain/notifications/sendnotification/NotificationSvc';
 import QueueSvc from '@core/adapters/QueueSvc';
-import Notification from '@core/domain/notifications/entities';
+import Notification from 'modules/notification/domain/entities';
 import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 
 @injectable()

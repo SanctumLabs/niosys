@@ -1,10 +1,9 @@
-import UserRepository from '@core/domain/users/UserRepository';
 import { faker } from '@faker-js/faker';
 import { createMockUser } from '@testUtils/data/mockUser';
 import { mock, MockProxy } from 'jest-mock-extended';
+import UserRepository from 'modules/users/domain/UserRepository';
 import NotificationSvc from './NotificationSvc';
-import SendNotification from './SendNotification';
-import { SendNotificationRequest } from './SendNotification.types';
+import { SendNotification } from './SendNotification';
 
 describe('SendNotification', () => {
   let mockNotificationSvc: MockProxy<NotificationSvc>;

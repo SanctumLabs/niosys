@@ -1,8 +1,8 @@
 import Mapper from '@core/adapters/Mapper';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { User } from 'modules/users/domain/entities';
-import Name from '@core/entities/Name';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import Name from '@core/domain/entities/Name';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import logger from '@logger';
 import { UserModel } from './User.model';
 import DeviceMapper from 'modules/devices/database/Mapper';

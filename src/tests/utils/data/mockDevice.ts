@@ -1,5 +1,5 @@
 import { UserDevice } from 'modules/devices/domain/entities';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import { faker } from '@faker-js/faker';
 
 export const createMockDevice = ({

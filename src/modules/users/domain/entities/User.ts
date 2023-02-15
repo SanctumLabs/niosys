@@ -1,7 +1,7 @@
-import AggregateRoot from '@core/entities/AggregateRoot';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import AggregateRoot from '@core/domain/entities/AggregateRoot';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Result from '@core/utils/monad/Result';
-import Name from '@core/entities/Name';
+import Name from '@core/domain/entities/Name';
 import UserDevice from 'modules/devices/domain/entities/UserDevice';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { convertArrayToMap } from '@utils/utils';

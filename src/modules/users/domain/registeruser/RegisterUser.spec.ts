@@ -4,10 +4,10 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
 import { User } from '../entities';
-import Name from '@core/entities/Name';
+import Name from '@core/domain/entities/Name';
 import { UserEmail, UserPhone } from '@core/domain/entities';
 import { UserDevice } from 'modules/devices/domain/entities';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 
 describe('RegisterUser', () => {
   let registerUser: RegisterUser;

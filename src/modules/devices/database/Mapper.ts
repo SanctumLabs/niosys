@@ -1,6 +1,6 @@
 import Mapper from '@core/adapters/Mapper';
 import { UserDevice } from 'modules/devices/domain/entities';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import logger from '@logger';
 import { DeviceModel } from './Device.model';
 

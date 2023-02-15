@@ -1,5 +1,5 @@
 import Result from '@core/utils/monad/Result';
-import ValueObject from '@core/entities/ValueObject';
+import ValueObject from '@core/domain/entities/ValueObject';
 
 interface EmailSubjectProps {
   value: string;

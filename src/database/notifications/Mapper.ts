@@ -1,6 +1,6 @@
 import Mapper from '@core/adapters/Mapper';
-import Notification from '@core/domain/notifications/entities';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import Notification from 'modules/notification/domain/entities';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import { NotificationModel } from './Notification.model';
 
 export default class DeviceMapper implements Mapper<NotificationModel, Notification> {

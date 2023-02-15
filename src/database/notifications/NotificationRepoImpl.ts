@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import DocDbClient from '@docDbClient';
 import NotificationRepository from '@core/domain/notifications/NotificationRepository';
-import Notification from '@core/domain/notifications/entities';
+import Notification from 'modules/notification/domain/entities';
 import logger from '@logger';
 import { Collection as NotificationCollection, NotificationModel } from './Notification.model';
 import Mapper from './Mapper';

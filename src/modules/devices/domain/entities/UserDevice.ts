@@ -1,6 +1,6 @@
 import Result from '@core/utils/monad/Result';
-import Entity from '@core/entities/Entity';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import Entity from '@core/domain/entities/Entity';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Guard from '@core/utils/validators/Guard';
 
 type DeviceProps = {

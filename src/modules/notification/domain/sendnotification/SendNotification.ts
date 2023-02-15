@@ -1,20 +1,20 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import UseCase from '../../UseCase';
 import NotificationSvc from './NotificationSvc';
-import UserRepository from '../../users/UserRepository';
 import { SendNotificationError } from './exceptions';
 import Notification from '../entities';
-import GetUserPrefs from '@core/domain/users/preferences/getUserPrefs';
 import {
   createEmailFromEmailPref,
   createPushNotificationFromPref,
   createSmsFromSmsPref,
 } from './utils';
+import GetUserPrefs from 'modules/users/domain/preferences/getUserPrefs';
+import UseCase from '@core/domain/UseCase';
+import UserRepository from 'modules/users/domain/UserRepository';
 
 @injectable()
-export default class SendNotification
+export class SendNotification
   implements UseCase<SendNotificationRequest, Promise<SendNotificationResponse>>
 {
   private notificationSvc: NotificationSvc;

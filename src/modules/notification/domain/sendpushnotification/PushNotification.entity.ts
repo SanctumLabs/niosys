@@ -1,5 +1,5 @@
-import Entity from '@core/entities/Entity';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import Entity from '@core/domain/entities/Entity';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Guard from '@utils/validators/Guard';
 
 type PushNotificationProps = {

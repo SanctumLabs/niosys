@@ -1,8 +1,8 @@
 import Result from '@core/utils/monad/Result';
-import Entity from '@core/entities/Entity';
+import Entity from '@core/domain/entities/Entity';
 import SmsParticipant from './SmsParticipant';
 import SmsMessage from './SmsMessage';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 
 type SmsProps = {
   phone: SmsParticipant;

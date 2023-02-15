@@ -3,10 +3,9 @@ import { inject, injectable } from 'inversify';
 import Result from '@core/utils/monad/Result';
 import logger from '@logger';
 import { EmailSubject, EmailMessage, EmailAttachment, EmailParticipant } from './entities';
-import { SendEmailRequest, SendEmailResponse } from './SendEmail.types';
-import { SendEmailException } from './exceptions';
 import EmailService from './EmailSvc';
-import UseCase from '../../UseCase';
+import UseCase from '@core/domain/UseCase';
+import { SendEmailException } from './exceptions';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {
@@ -38,11 +37,12 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     if (results.isFailure) {
       const defaultErrorMessage = 'Failed to send email';
       const err = results.errorValue();
-      const errMessage = err ? err : defaultErrorMessage;
       logger.error(defaultErrorMessage, err);
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      throw new SendEmailException(errMessage);
+      throw new SendEmailException({
+        name: 'VALIDATION_EXCEPTION',
+        cause: err,
+        message: defaultErrorMessage,
+      });
     }
 
     try {
@@ -52,8 +52,11 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
         message: `Successfully sent out email to ${email}`,
       };
     } catch (error) {
-      const e = error as Error;
-      throw new SendEmailException(e.message);
+      throw new SendEmailException({
+        name: 'UNKNOWN_EXCEPTION',
+        cause: error,
+        message: 'unknown exception',
+      });
     }
   }
 }

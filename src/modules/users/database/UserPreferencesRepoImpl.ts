@@ -4,7 +4,7 @@ import UserPreferences from 'modules/users/domain/entities/UserPreferences';
 import DatabaseClient from '@infra/db';
 import { Repository } from 'typeorm';
 import UserPreferenceModel from './UserPreference.model';
-import { NotificationChannel } from '@core/domain/notifications/entities/Notification.types';
+import { NotificationChannel } from 'modules/notification/domain/entities/Notification.types';
 import UserPreferencesRepo from '../domain/UserPreferencesRepo';
 
 @injectable()

@@ -1,10 +1,10 @@
 import { User } from 'modules/users/domain/entities';
-import AggregateRoot from '@core/entities/AggregateRoot';
-import UniqueEntityId from '@core/entities/UniqueEntityId';
-import Guard from '@utils/validators/Guard';
+import AggregateRoot from '@core/domain/entities/AggregateRoot';
+import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Email from '../sendemail/entities/Email.entity';
 import PushNotificationEntity from '../sendpushnotification/PushNotification.entity';
 import Sms from '../sendsms/entities/Sms.entity';
+import Guard from '@core/utils/validators/Guard';
 
 type EmailNotification = {
   email: Email;

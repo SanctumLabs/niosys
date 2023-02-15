@@ -1,7 +1,7 @@
 import Result from '@core/utils/monad/Result';
-import ValueObject from '@core/entities/ValueObject';
+import ValueObject from '@core/domain/entities/ValueObject';
 import { UserEmail } from '@core/domain/entities';
-import Name from '@core/entities/Name';
+import Name from '@core/domain/entities/Name';
 
 type EmailParticipantProps = {
   email: string;
