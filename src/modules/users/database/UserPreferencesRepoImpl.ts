@@ -1,11 +1,11 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import UserPreferences from 'modules/users/domain/entities/UserPreferences';
-import UserPreferencesRepo from '@core/domain/users/UserPreferencesRepo';
 import DatabaseClient from '@infra/db';
 import { Repository } from 'typeorm';
 import UserPreferenceModel from './UserPreference.model';
 import { NotificationChannel } from '@core/domain/notifications/entities/Notification.types';
+import UserPreferencesRepo from '../domain/UserPreferencesRepo';
 
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {

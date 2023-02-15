@@ -3,19 +3,19 @@ import { UserEmail, UserPhone } from '@core/domain/entities';
 import { User } from 'modules/users/domain/entities';
 import Name from '@core/entities/Name';
 import UniqueEntityId from '@core/entities/UniqueEntityId';
-import DeviceMapper from '@database/devices/Mapper';
 import logger from '@logger';
 import { UserModel } from './User.model';
+import DeviceMapper from 'modules/devices/database/Mapper';
 
 export default class UserMapper implements Mapper<UserModel, User> {
   map(entity: UserModel): User {
     const {
       uid,
-      firstname,
-      middlename,
-      lastname,
-      email,
-      phoneNumber,
+      firstName,
+      middleName,
+      lastName,
+      emails,
+      phones,
       createdOn,
       updatedOn,
       devices: deviceEntities,
@@ -26,12 +26,12 @@ export default class UserMapper implements Mapper<UserModel, User> {
     const userOrError = User.create(
       {
         name: {
-          firstName: Name.create(firstname).getValue()!,
-          middleName: middlename ? Name.create(middlename).getValue() : undefined,
-          lastName: Name.create(lastname).getValue()!,
+          firstName: Name.create(firstName).getValue()!,
+          middleName: middleName ? Name.create(middleName).getValue() : undefined,
+          lastName: Name.create(lastName).getValue()!,
         },
-        email: UserEmail.create(email).getValue()!,
-        phoneNumber: phoneNumber ? UserPhone.create(phoneNumber).getValue() : undefined,
+        emails: emails.map((email) => UserEmail.create(email.address).getValue()!),
+        phoneNumbers: phones.map((phone) => UserPhone.create(phone.number).getValue()!),
         createdOn,
         updatedOn,
         devices,
@@ -51,29 +51,27 @@ export default class UserMapper implements Mapper<UserModel, User> {
   public static toDomain(entity: UserModel): User {
     const {
       uid,
-      firstname,
-      middlename,
-      lastname,
-      email,
-      phoneNumber,
+      firstName,
+      middleName,
+      lastName,
+      emails,
+      phones,
       createdOn,
       updatedOn,
       devices: deviceEntities,
     } = entity;
 
-    const devices = deviceEntities.map((device) =>
-      DeviceMapper.toDomain({ ...device, user: entity }),
-    );
+    const devices = deviceEntities.map((device) => DeviceMapper.toDomain(device));
 
     const userOrError = User.create(
       {
         name: {
-          firstName: Name.create(firstname).getValue()!,
-          middleName: middlename ? Name.create(middlename).getValue() : undefined,
-          lastName: Name.create(lastname).getValue()!,
+          firstName: Name.create(firstName).getValue()!,
+          middleName: middleName ? Name.create(middleName).getValue() : undefined,
+          lastName: Name.create(lastName).getValue()!,
         },
-        email: UserEmail.create(email).getValue()!,
-        phoneNumber: phoneNumber ? UserPhone.create(phoneNumber).getValue() : undefined,
+        emails: emails.map((email) => UserEmail.create(email.address).getValue()!),
+        phoneNumbers: phones.map((phone) => UserPhone.create(phone.number).getValue()!),
         createdOn,
         updatedOn,
         devices,

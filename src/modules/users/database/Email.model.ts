@@ -1,5 +1,5 @@
 import { BaseEntity } from '@database/BaseEntity';
-import { UserModel } from '@database/users/User.model';
+import { UserModel } from './User.model';
 import { Column, Entity, ManyToOne } from 'typeorm';
 
 @Entity({
