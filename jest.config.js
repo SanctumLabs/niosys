@@ -63,7 +63,7 @@ module.exports = {
     '^@di/(.*)$': '<rootDir>/src/infra/di/$1',
     '^@restClient': '<rootDir>/src/infra/api/RestClient.ts',
     '^@dbClient': '<rootDir>/src/infra/db/index.ts',
-    '^@queueClient': '<rootDir>/src/infra/queue/index.ts',
+    '^@rabbitMqClient': '<rootDir>/src/infra/queue/index.ts',
     '^@pnClient': '<rootDir>/src/infra/pnClient/index.ts',
     '^@kvDbClient': '<rootDir>/src/infra/kvdb/index.ts',
     '^@datasource': '<rootDir>/src/infra/db/Datasource.ts',

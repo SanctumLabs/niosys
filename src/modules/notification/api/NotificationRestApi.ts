@@ -2,11 +2,11 @@ import { Response } from 'express';
 import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
-import SendNotification from '@core/domain/notifications/sendnotification';
 import logger from '@logger';
 import BaseRestApi from '@core/infra/BaseRestApi';
 import { schemaValidator } from 'api/utils/validator';
 import notificationRequestSchema from './schema';
+import SendNotification from '@notification/domain/sendnotification';
 
 @controller(`/notifications`)
 export default class NotificationRestApi extends BaseRestApi {

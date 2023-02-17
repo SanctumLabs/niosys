@@ -23,6 +23,7 @@ export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPr
     try {
       const user = await this.getUserById.execute(request);
       const userPrefs = await this.userPrefsRepo.findById(user.id.toString());
+
       if (!userPrefs) {
         throw new UserPreferencesException({
           name: 'USER_PREFERENCES_NOT_FOUND',
@@ -30,6 +31,7 @@ export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPr
           cause: `User preferences not found`,
         });
       }
+
       return userPrefs;
     } catch (error) {
       throw new UserPreferencesException({

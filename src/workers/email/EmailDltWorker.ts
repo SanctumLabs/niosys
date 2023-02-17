@@ -4,10 +4,10 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
 import Notification from 'modules/notification/domain/entities';
-import { EmailNotificationMessage } from '@emailQueueSvc';
+import { EmailNotificationMessage } from 'services/queues/email';
 import { WorkerException } from '@workers/exceptions';
-import NotificationRepository from '@core/domain/notifications/NotificationRepository';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
+import NotificationRepository from '@notification/domain/NotificationRepository';
 
 const {
   queue: {

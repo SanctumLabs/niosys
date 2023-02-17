@@ -36,6 +36,7 @@ export class SendNotification
 
     try {
       const user = await this.userRepo.findById(userId);
+
       if (!user) {
         throw new SendNotificationError({
           name: 'USER_NOT_FOUND_ERROR',
@@ -43,11 +44,12 @@ export class SendNotification
           cause: new Error(`User with id ${userId} not found`),
         });
       }
-      const { email: emailChannel, sms: smsChannel, push: pushChannel } = channels;
 
       const userPrefs = await this.getUserPrefs.execute(userId);
 
       const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
+
+      const { email: emailChannel, sms: smsChannel, push: pushChannel } = channels;
 
       const notifications: Notification[] = [];
 
@@ -124,11 +126,12 @@ export class SendNotification
         this.notificationSvc.sendNotification(notification);
       });
 
-      Promise.all(notificationRequests);
-      return {
-        status: true,
-        message: `Successfully sent out notification to ${userId}`,
-      };
+      return await Promise.allSettled(notificationRequests).then(() => {
+        return {
+          status: true,
+          message: `Successfully sent out notification to ${userId}`,
+        };
+      });
     } catch (error) {
       logger.error(`Failed to send out notification to userId ${userId}`, error);
       throw new SendNotificationError({

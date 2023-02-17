@@ -1,7 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import SendSms from './SendSms';
-import { SendSmsRequest, SendSmsResponse } from './SendSms.types';
 import SmsSvc from './SmsSvc';
 
 describe('SendSms', () => {
@@ -22,7 +21,7 @@ describe('SendSms', () => {
         faker.phone.number('+48 91 ### ## ##'),
         faker.phone.number('+48 91 ### ## ##'),
       ];
-      const smsRequest: SendSmsRequest = {
+      const smsRequest: SendSmsCommandRequest = {
         sender,
         message,
         recipients,
@@ -36,7 +35,7 @@ describe('SendSms', () => {
       const message = faker.lorem.words(10);
       const sender = faker.phone.number('+48 91 ### ## ##');
       const recipients = [''];
-      const smsRequest: SendSmsRequest = {
+      const smsRequest: SendSmsCommandRequest = {
         sender,
         message,
         recipients,
@@ -50,7 +49,7 @@ describe('SendSms', () => {
       const message = faker.lorem.words(10);
       const sender = '';
       const recipients = [faker.phone.number('+48 91 ### ## ##')];
-      const smsRequest: SendSmsRequest = {
+      const smsRequest: SendSmsCommandRequest = {
         sender,
         message,
         recipients,
@@ -65,7 +64,7 @@ describe('SendSms', () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
     const recipients = [faker.phone.number('+48 91 ### ## ##')];
-    const smsRequest: SendSmsRequest = {
+    const smsRequest: SendSmsCommandRequest = {
       sender,
       message,
       recipients,
@@ -84,7 +83,7 @@ describe('SendSms', () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
     const recipients = [faker.phone.number('+48 91 ### ## ##')];
-    const smsRequest: SendSmsRequest = {
+    const smsRequest: SendSmsCommandRequest = {
       sender,
       message,
       recipients,
@@ -92,7 +91,7 @@ describe('SendSms', () => {
 
     mockSmsSvc.sendSms.mockResolvedValue();
 
-    const expectedResponse: SendSmsResponse = {
+    const expectedResponse: SendSmsCommandResponse = {
       status: true,
       message: `Successfully sent sms to ${recipients}`,
     };

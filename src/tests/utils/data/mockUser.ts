@@ -1,7 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { UserDevice } from 'modules/devices/domain/entities';
-import { UserEmail, UserPhone } from '@core/domain/entities';
-import { User } from 'modules/users/domain/entities';
+import { User, UserEmail, UserPhone } from 'modules/users/domain/entities';
 import Name from '@core/domain/entities/Name';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 

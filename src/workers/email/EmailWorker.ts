@@ -1,11 +1,11 @@
 import amqplib from 'amqplib';
 import config from '@config';
 import { inject, injectable } from 'inversify';
-import EmailSvc from '@core/domain/notifications/sendemail/EmailSvc';
 import types from '@di/modules';
 import { WorkerException } from '@workers/exceptions';
 import WorkerImpl from '@workers/WorkerImpl';
-import { EmailNotificationMessage } from '@emailQueueSvc';
+import { EmailNotificationMessage } from 'services/queues/email';
+import EmailSvc from '@emailSvc';
 
 const {
   queue: {

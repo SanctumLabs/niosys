@@ -1,9 +1,9 @@
 import config from '@config';
-import SmsSvc from '@core/domain/notifications/sendsms/SmsSvc';
 import WorkerImpl from '@workers/WorkerImpl';
 import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
+import SmsSvc from '@notification/domain/sendsms/SmsSvc';
 
 const {
   queue: {

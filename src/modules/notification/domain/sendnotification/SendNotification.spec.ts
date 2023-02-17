@@ -1,5 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { createMockUser } from '@testUtils/data/mockUser';
+import GetUserPrefs from '@users/domain/preferences/getUserPrefs';
+import UserPreferencesRepo from '@users/domain/UserPreferencesRepo';
 import { mock, MockProxy } from 'jest-mock-extended';
 import UserRepository from 'modules/users/domain/UserRepository';
 import NotificationSvc from './NotificationSvc';
@@ -8,12 +10,14 @@ import { SendNotification } from './SendNotification';
 describe('SendNotification', () => {
   let mockNotificationSvc: MockProxy<NotificationSvc>;
   let mockUserRepo: MockProxy<UserRepository>;
+  let mockGetPrefs: MockProxy<GetUserPrefs>;
   let sendNotification: SendNotification;
 
   beforeAll(() => {
     mockNotificationSvc = mock<NotificationSvc>();
     mockUserRepo = mock<UserRepository>();
-    sendNotification = new SendNotification(mockNotificationSvc, mockUserRepo);
+    mockGetPrefs = mock<GetUserPrefs>();
+    sendNotification = new SendNotification(mockNotificationSvc, mockUserRepo, mockGetPrefs);
   });
 
   it('should throw exception when user does not exist', async () => {

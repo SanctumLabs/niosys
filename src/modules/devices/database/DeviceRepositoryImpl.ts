@@ -6,8 +6,8 @@ import { UserDevice } from 'modules/devices/domain/entities';
 import logger from '@logger';
 import { DeviceModel } from './Device.model';
 import DeviceMapper from './Mapper';
-import { UserModel } from '@database/users/User.model';
 import DeviceRepository from '../domain/DeviceRepository';
+import { UserModel } from '@users/database/User.model';
 
 @injectable()
 export default class DeviceRepositoryImpl implements DeviceRepository {
@@ -50,7 +50,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     throw new Error('Method not implemented.');
   }
 
-  async create(device: UserDevice): Promise<UserDevice | null> {
+  async create(device: UserDevice): Promise<UserDevice> {
     try {
       const { id, userId, token, type, lastLoggedInAt } = device;
 
@@ -74,7 +74,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
         const savedDevice = await this.repo.save(deviceEntity);
         return DeviceMapper.toDomain(savedDevice);
       }
-      return null;
+      return device;
     } catch (error) {
       logger.error(`Failed to create user device ${device}`, error);
       throw new Error(`Failed to create user device ${device}`);

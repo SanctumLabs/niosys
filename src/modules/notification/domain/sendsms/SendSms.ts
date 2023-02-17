@@ -2,21 +2,22 @@ import types from '@di/modules';
 import Result from '@core/utils/monad/Result';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import UseCase from '../../UseCase';
 import { SmsMessage, SmsParticipant } from './entities';
-import { SendSmsRequest, SendSmsResponse } from './SendSms.types';
 import SmsSvc from './SmsSvc';
-import { SendSmsException } from './SendSms.errors';
+import UseCase from '@core/domain/UseCase';
+import SendSmsException from './exceptions';
 
 @injectable()
-export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsResponse>> {
+export default class SendSms
+  implements UseCase<SendSmsCommandRequest, Promise<SendSmsCommandResponse>>
+{
   private smsSvc: SmsSvc;
 
   constructor(@inject(types.SmsSvc) smsSvc: SmsSvc) {
     this.smsSvc = smsSvc;
   }
 
-  async execute(request: SendSmsRequest): Promise<SendSmsResponse> {
+  async execute(request: SendSmsCommandRequest): Promise<SendSmsCommandResponse> {
     const { sender, message, recipients } = request;
 
     const senderOrError = SmsParticipant.create(sender);
@@ -28,11 +29,12 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
     if (results.isFailure) {
       const defaultErr = `Failed to send sms to ${recipients}. Validation errors`;
       const err = results.errorValue();
-      const errorMessage = err ? err : defaultErr;
       logger.error(defaultErr, err);
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      throw new SendSmsException(errorMessage);
+      throw new SendSmsException({
+        name: 'UNKNOWN_EXCEPTION',
+        message: defaultErr,
+        cause: err,
+      });
     }
 
     try {
@@ -43,8 +45,11 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
       };
     } catch (error) {
       logger.error('Failed to send sms', error);
-      const err = error as Error;
-      throw new SendSmsException(err.message);
+      throw new SendSmsException({
+        name: 'UNKNOWN_EXCEPTION',
+        message: 'Failed to send sms',
+        cause: error,
+      });
     }
   }
 }

@@ -9,10 +9,10 @@ import {
   response,
 } from 'inversify-express-utils';
 import types from '@di/modules';
-import RegisterUser from '@core/domain/users/registeruser';
+import RegisterUser from '@users/domain/registeruser';
 import logger from '@logger';
 import UserMapper from './Mapper';
-import GetUserById from '@core/domain/users/getuserbyid/GetUserById';
+import GetUserById from '@users/domain/getuserbyid/GetUserById';
 import BaseRestApi from '@core/infra/BaseRestApi';
 import { schemaValidator } from 'api/utils/validator';
 import { userRegistrationRequestSchema } from './userapi.schema';

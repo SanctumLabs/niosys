@@ -2,7 +2,6 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import EmailSvc from './EmailSvc';
 import SendEmail from './SendEmail';
-import { SendEmailRequest } from './types';
 
 describe('SendEmail', () => {
   let mockEmailSvc: MockProxy<EmailSvc>;

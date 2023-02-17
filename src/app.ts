@@ -15,6 +15,10 @@ const db = new DatabaseClient();
 const cache = new CacheClient();
 const docdb = new DocDbClient();
 
+const {
+  env: { port },
+} = config;
+
 server.setConfig((app) => {
   app.use('/health', (request: Request, response: Response) => {
     if (db.isConnected()) {
@@ -26,8 +30,8 @@ server.setConfig((app) => {
 
 server
   .build()
-  .listen(config.env.port, () => {
-    logger.info(`Application started on ${config.env.port}`);
+  .listen(port, () => {
+    logger.info(`Application started on ${port}`);
   })
   .on('listening', () => {
     db.connect().catch((e) => {

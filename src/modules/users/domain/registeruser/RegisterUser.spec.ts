@@ -3,9 +3,9 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
-import { User } from '../entities';
+import { User, UserEmail, UserPhone } from '../entities';
 import Name from '@core/domain/entities/Name';
-import { UserEmail, UserPhone } from '@core/domain/entities';
+
 import { UserDevice } from 'modules/devices/domain/entities';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 

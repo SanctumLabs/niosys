@@ -3,7 +3,7 @@ import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import WorkerImpl from '@workers/WorkerImpl';
 import types from '@di/modules';
-import PnSvc from '@core/domain/notifications/sendpushnotification/PushNotificationSvc';
+import PushNotificationSvc from '@notification/domain/sendpushnotification/PushNotificationSvc';
 
 const {
   queue: {
@@ -15,9 +15,9 @@ const {
 
 @injectable()
 export default class PnRetryWorker extends WorkerImpl {
-  private pnSvc: PnSvc;
+  private pnSvc: PushNotificationSvc;
 
-  constructor(@inject(types.PnSvc) pnSvc: PnSvc) {
+  constructor(@inject(types.PushNotificationSvc) pnSvc: PushNotificationSvc) {
     super(retryQueue, dlx, dltQueue);
     this.pnSvc = pnSvc;
   }

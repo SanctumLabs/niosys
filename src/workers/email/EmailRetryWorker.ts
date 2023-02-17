@@ -3,12 +3,12 @@ import amqplib from 'amqplib';
 import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import EmailSvc, { EmailRequestParam } from '@core/domain/notifications/sendemail/EmailSvc';
-import { EmailNotificationMessage } from '@emailQueueSvc';
+import { EmailNotificationMessage } from 'services/queues/email';
 import { WorkerException } from '@workers/exceptions';
 import Notification from 'modules/notification/domain/entities';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
-import NotificationRepository from '@core/domain/notifications/NotificationRepository';
+import EmailSvc from '@emailSvc';
+import NotificationRepository from '@notification/domain/NotificationRepository';
 
 const {
   queue: {
