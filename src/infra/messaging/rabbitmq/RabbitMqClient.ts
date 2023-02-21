@@ -3,7 +3,7 @@ import amqplib from 'amqplib';
 import Connection from './Connection';
 
 @injectable()
-export default class @rabbitMqClient {
+export default class RabbitMqClient {
   async connection(): Promise<amqplib.Connection> {
     return await Connection;
   }

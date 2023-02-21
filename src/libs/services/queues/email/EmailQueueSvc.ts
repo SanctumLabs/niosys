@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import QueueSvc from '@core/adapters/QueueSvc';
-import @rabbitMqClient from '@rabbitMqClient';
+import RabbitMqClient from '@rabbitMqClient';
 import config from '@config';
 import logger from '@logger';
 import { EmailNotificationMessage } from './emailmessage.types';
@@ -16,11 +16,11 @@ const {
 
 @injectable()
 export default class EmailQueueSvcImpl implements QueueSvc {
-  private @rabbitMqClient: @rabbitMqClient;
+  private rabbitMqClient: RabbitMqClient;
 
-  constructor(@inject(types.@rabbitMqClient) @rabbitMqClient: @rabbitMqClient) {
-    this.@rabbitMqClient = @rabbitMqClient;
-    this.@rabbitMqClient
+  constructor(@inject(types.RabbitMqClient) rabbitMqClient: RabbitMqClient) {
+    this.rabbitMqClient = rabbitMqClient;
+    this.rabbitMqClient
       .channel()
       .then((chan) => {
         chan.assertQueue(name, {
@@ -39,7 +39,7 @@ export default class EmailQueueSvcImpl implements QueueSvc {
       const payload = JSON.stringify(message);
       logger.info(`Sending Message ${payload} to queue ${name}`);
 
-      const channel = await this.@rabbitMqClient.channel();
+      const channel = await this.rabbitMqClient.channel();
 
       channel.sendToQueue(name, Buffer.from(payload), {
         persistent: true,

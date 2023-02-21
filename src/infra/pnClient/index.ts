@@ -1,3 +1,4 @@
-import PushNotificationClient from './PnClient';
+import ApnPushNotificationClient from './ios';
+import FCMPushNotificationClient from './fcm';
 
-export default PushNotificationClient;
+export default { ApnPushNotificationClient, FCMPushNotificationClient };

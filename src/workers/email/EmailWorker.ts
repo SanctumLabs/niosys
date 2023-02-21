@@ -4,8 +4,8 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import { WorkerException } from '@workers/exceptions';
 import WorkerImpl from '@workers/WorkerImpl';
-import { EmailNotificationMessage } from 'services/queues/email';
 import EmailSvc from '@emailSvc';
+import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
   queue: {

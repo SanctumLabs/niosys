@@ -1,8 +1,8 @@
 import { Column, Entity, OneToMany } from 'typeorm';
-import { BaseEntity } from '@database/BaseEntity';
 import { DeviceModel } from 'modules/devices/database/Device.model';
 import { PhoneModel } from 'modules/users/database/Phone.model';
 import { EmailModel } from 'modules/users/database/Email.model';
+import { BaseEntity } from '@core/database/BaseEntity';
 
 @Entity({
   name: 'users',

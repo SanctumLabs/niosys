@@ -4,10 +4,10 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
 import Notification from 'modules/notification/domain/entities';
-import { EmailNotificationMessage } from 'services/queues/email';
 import { WorkerException } from '@workers/exceptions';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import NotificationRepository from '@notification/domain/NotificationRepository';
+import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
   queue: {
@@ -56,7 +56,11 @@ export default class EmailDltWorker extends WorkerImpl {
       // 2. Alert in Slack
       // 3. Requeue for later?
     } catch (error) {
-      throw new WorkerException(`${error}`);
+      throw new WorkerException({
+        cause: error,
+        message: 'Failed to deliver message',
+        name: 'EMAIL_WORKER_EXCEPTION',
+      });
     } finally {
       await this.notificationRepo.create(notification);
     }

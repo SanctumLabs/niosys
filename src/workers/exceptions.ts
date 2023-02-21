@@ -1,4 +1,4 @@
-import BaseException from '@utils/BaseException';
+import BaseException from '@core/domain/BaseException';
 
 type ErrorType = 'EMAIL_WORKER_EXCEPTION' | 'SMS_WORKER_EXCEPTION' | 'PN_WORKER_EXCEPTION';
 

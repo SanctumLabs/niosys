@@ -1,3 +1,3 @@
-import @rabbitMqClient from './@rabbitMqClient';
+import RabbitMqClient from './RabbitMqClient';
 
-export default @rabbitMqClient;
+export default RabbitMqClient;

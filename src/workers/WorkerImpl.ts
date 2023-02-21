@@ -3,7 +3,7 @@ import { inject, injectable, unmanaged } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
 import Worker from '@core/adapters/Worker';
-import @rabbitMqClient from '@rabbitMqClient';
+import RabbitMqClient from '@rabbitMqClient';
 import { hashFn } from '@utils/hash';
 import CacheClient from '@cacheClient';
 
@@ -13,8 +13,8 @@ export default abstract class WorkerImpl implements Worker {
   private dlx: string;
   private retryQueue: string | undefined;
 
-  @inject(types.@rabbitMqClient)
-  private @rabbitMqClient!: @rabbitMqClient;
+  @inject(types.RabbitMqClient)
+  private rabbitMqClient!: RabbitMqClient;
 
   @inject(types.CacheClient)
   private cacheClient!: CacheClient;
@@ -33,7 +33,7 @@ export default abstract class WorkerImpl implements Worker {
     const clazz = Reflect.getPrototypeOf(this);
     const workerName = clazz ? clazz.constructor.name : 'Worker';
 
-    const channel = await this.@rabbitMqClient.channel();
+    const channel = await this.rabbitMqClient.channel();
 
     channel.assertQueue(this.queueName, {
       durable: true,

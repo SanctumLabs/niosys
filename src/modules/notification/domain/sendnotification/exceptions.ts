@@ -1,4 +1,4 @@
-import BaseException from '@utils/BaseException';
+import BaseException from '@core/domain/BaseException';
 
 type ErrorName = 'SEND_NOTIFICATION_ERROR' | 'USER_NOT_FOUND_ERROR' | 'VALIDATION_ERROR';
 

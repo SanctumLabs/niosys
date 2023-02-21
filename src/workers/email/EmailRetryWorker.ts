@@ -3,12 +3,12 @@ import amqplib from 'amqplib';
 import WorkerImpl from '@workers/WorkerImpl';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { EmailNotificationMessage } from 'services/queues/email';
 import { WorkerException } from '@workers/exceptions';
 import Notification from 'modules/notification/domain/entities';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import EmailSvc from '@emailSvc';
 import NotificationRepository from '@notification/domain/NotificationRepository';
+import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
   queue: {
@@ -65,9 +65,13 @@ export default class EmailRetryWorker extends WorkerImpl {
       };
 
       await this.emailSvc.sendEmail(request);
-      notification.status = 'delivered';
+      notification.updateStatus('delivered');
     } catch (error) {
-      throw new WorkerException(`${error}`);
+      throw new WorkerException({
+        name: 'EMAIL_WORKER_EXCEPTION',
+        message: 'failed to retry delivering email',
+        cause: error,
+      });
     } finally {
       await this.notificationRepo.create(notification);
     }

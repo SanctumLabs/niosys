@@ -16,7 +16,7 @@ const notificationOptions = {
 };
 
 @injectable()
-export default class PushNotificationClient {
+export default class FCMPushNotificationClient {
   private notificationClient: admin.app.App;
 
   constructor() {

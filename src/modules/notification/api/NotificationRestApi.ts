@@ -4,7 +4,7 @@ import { controller, httpPost, requestBody, response } from 'inversify-express-u
 import types from '@di/modules';
 import logger from '@logger';
 import BaseRestApi from '@core/infra/BaseRestApi';
-import { schemaValidator } from 'api/utils/validator';
+import { schemaValidator } from '@infra/api/utils/validator';
 import notificationRequestSchema from './schema';
 import SendNotification from '@notification/domain/sendnotification';
 

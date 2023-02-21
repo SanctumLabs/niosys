@@ -19,7 +19,7 @@ export default {
   GetUserPrefs: Symbol.for('GetUserPrefs'),
   RegisterDevice: Symbol.for('RegisterDevice'),
   GetDeviceById: Symbol.for('GetDeviceById'),
-  @rabbitMqClient: Symbol.for('@rabbitMqClient'),
+  RabbitMqClient: Symbol.for('@rabbitMqClient'),
   CacheClient: Symbol.for('CacheClient'),
   kafkaProducerClient: Symbol.for('kafkaProducerClient'),
   kafkaConsumerClient: Symbol.for('kafkaConsumerClient'),

@@ -2,7 +2,7 @@
  * UserPreference Model that maps directly to underlying storage's implementation of a record
  */
 import { Column, Entity } from 'typeorm';
-import { BaseEntity } from '@database/BaseEntity';
+import { BaseEntity } from '@core/database/BaseEntity';
 import { NotificationChannel } from 'modules/notification/domain/entities/Notification.types';
 
 @Entity({
