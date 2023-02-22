@@ -8,7 +8,7 @@ const {
 } = config;
 
 @injectable()
-export default class kafkaProducerClient {
+export default class KafkaProducerClient {
   private producer: Producer;
 
   constructor() {

@@ -1,3 +1,4 @@
-import PushNotificationSvcImpl from './PushNotificationSvcImpl';
+import ApnNotificationSvcImpl from './ApnNotificationSvcImpl';
+import FcmNotificationSvcImpl from './FcmNotificationSvcImpl';
 
-export default PushNotificationSvcImpl;
+export { ApnNotificationSvcImpl, FcmNotificationSvcImpl };

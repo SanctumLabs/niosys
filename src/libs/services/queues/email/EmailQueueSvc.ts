@@ -4,7 +4,6 @@ import QueueSvc from '@core/adapters/QueueSvc';
 import RabbitMqClient from '@rabbitMqClient';
 import config from '@config';
 import logger from '@logger';
-import { EmailNotificationMessage } from './emailmessage.types';
 
 const {
   queue: {
@@ -34,10 +33,11 @@ export default class EmailQueueSvcImpl implements QueueSvc {
   }
 
   async send(message: EmailNotificationMessage): Promise<unknown> {
+    logger.info(`Sending Message ${message} to queue ${name}`);
+
     const { publishedAt, id } = message;
     try {
       const payload = JSON.stringify(message);
-      logger.info(`Sending Message ${payload} to queue ${name}`);
 
       const channel = await this.rabbitMqClient.channel();
 

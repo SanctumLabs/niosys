@@ -5,7 +5,7 @@ type EmailAttachment = {
 };
 
 type SendEmailRequest = {
-  email: string;
+  userId: string;
   subject: string;
   message: string;
   attachments?: EmailAttachment[] | null | undefined;

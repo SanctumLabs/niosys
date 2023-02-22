@@ -1,4 +1,4 @@
-import kafkaProducerClient from './kafkaProducerClient';
-import kafkaConsumerClient from './kafkaConsumerClient';
+import KafkaProducerClient from './KafkaProducerClient';
+import KafkaConsumerClient from './KafkaConsumerClient';
 
-export { kafkaProducerClient, kafkaConsumerClient };
+export { KafkaProducerClient, KafkaConsumerClient };
