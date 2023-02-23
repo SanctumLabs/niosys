@@ -2,7 +2,7 @@ import { Repository } from 'typeorm';
 import { inject, injectable } from 'inversify';
 import DatabaseClient from '@infra/db';
 import types from '@di/modules';
-import { UserDevice } from 'modules/devices/domain/entities';
+import { UserDevice } from '@modules/devices/domain/entities';
 import logger from '@logger';
 import { DeviceModel } from './Device.model';
 import DeviceMapper from './Mapper';

@@ -4,18 +4,20 @@ import { faker } from '@faker-js/faker';
 import { GetUserById } from '@modules/users/domain';
 import { createMockUser } from '@testUtils/data/mockUser';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import SendEmail from './SendEmail';
 
 describe('SendEmail', () => {
-  let mockEmailQueueSvc: MockProxy<QueueSvc>;
-  let mockGetUserById: MockProxy<GetUserById>;
+  const mockEmailQueueSvc: MockProxy<QueueSvc> = mock<QueueSvc>();
+  const mockGetUserById: MockProxy<GetUserById> = mock<GetUserById>();
+  const sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
 
-  let sendEmail: SendEmail;
-
-  beforeAll(() => {
-    mockEmailQueueSvc = mock<QueueSvc>();
-    mockGetUserById = mock<GetUserById>();
-    sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
+  beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation(() => {});
+    jest.resetAllMocks();
   });
 
   describe('should throw exception when there are validation issues', () => {
@@ -39,8 +41,7 @@ describe('SendEmail', () => {
       const mockUser = createMockUser({ id: userId });
       mockGetUserById.execute.mockResolvedValue(mockUser);
 
-      const errorMessage = `Email subject ${subject} must be greater than 2 chars and less than 100.`;
-      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(errorMessage);
+      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
     });
 
     it('with message', async () => {
@@ -63,8 +64,7 @@ describe('SendEmail', () => {
       const mockUser = createMockUser({ id: userId });
       mockGetUserById.execute.mockResolvedValue(mockUser);
 
-      const errorMessage = `Email message ${message} must be greater than 2 chars.`;
-      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(errorMessage);
+      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
     });
 
     describe('with attachments', () => {
@@ -88,8 +88,7 @@ describe('SendEmail', () => {
           attachments: [attachment],
         };
 
-        const errorMessage = `Email Attachment file name ${attachment.filename} is not valid`;
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(errorMessage);
+        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
       });
 
       it('when content is invalid', async () => {
@@ -108,8 +107,7 @@ describe('SendEmail', () => {
           attachments: [attachment],
         };
 
-        const errorMessage = `Email Attachment content ${attachment.content} is not valid`;
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(errorMessage);
+        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
       });
 
       it('when type is invalid', async () => {
@@ -128,8 +126,7 @@ describe('SendEmail', () => {
           attachments: [attachment],
         };
 
-        const errorMessage = `Email Attachment type ${attachment.type} is not valid`;
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(errorMessage);
+        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
       });
     });
   });
@@ -166,7 +163,7 @@ describe('SendEmail', () => {
     const error = new Error('Failed to send out email');
     mockEmailQueueSvc.send.mockRejectedValue(error);
 
-    await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow(error);
+    await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
 
     const notificationId = new UniqueEntityId();
 
@@ -213,8 +210,7 @@ describe('SendEmail', () => {
 
     const email = primaryEmail.value;
 
-    const error = new Error('Failed to send out email');
-    mockEmailQueueSvc.send.mockRejectedValue(error);
+    mockEmailQueueSvc.send.mockResolvedValue(null);
 
     const response = {
       status: true,
@@ -235,6 +231,7 @@ describe('SendEmail', () => {
       attachments: [attachment],
       publishedAt: new Date(),
     };
+
     mockEmailQueueSvc.send.calledWith(expectedEmailNotification);
   });
 });

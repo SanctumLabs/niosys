@@ -28,7 +28,7 @@ export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPr
         throw new UserPreferencesException({
           name: 'USER_PREFERENCES_NOT_FOUND',
           message: `User preferences not found`,
-          cause: `User preferences not found`,
+          cause: new Error(`User preferences not found`),
         });
       }
 
@@ -37,7 +37,7 @@ export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPr
       throw new UserPreferencesException({
         name: 'UNKNOWN_EXCEPTION',
         message: `Failed to get preferences for user ${request}`,
-        cause: error,
+        cause: error as Error,
       });
     }
   }

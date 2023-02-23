@@ -2,7 +2,7 @@
 import { faker } from '@faker-js/faker';
 import Name from '@core/domain/entities/Name';
 import User, { UserProps } from './User';
-import { UserDevice } from 'modules/devices/domain/entities';
+import { UserDevice } from '@modules/devices/domain/entities';
 import UserEmail from './UserEmail';
 import UserPhone from './UserPhone';
 

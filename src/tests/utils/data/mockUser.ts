@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
-import { UserDevice } from 'modules/devices/domain/entities';
-import { User, UserEmail, UserPhone } from 'modules/users/domain/entities';
+import { UserDevice } from '@modules/devices/domain/entities';
+import { User, UserEmail, UserPhone } from '@modules/users/domain/entities';
 import Name from '@core/domain/entities/Name';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 
@@ -10,6 +10,7 @@ export const createMockUser = ({
   middleName = faker.name.middleName(),
   lastName = faker.name.lastName(),
   emails = [faker.internet.email()],
+  primaryEmail = faker.internet.email(),
   phoneNumbers = [faker.phone.number('+48 91 ### ## ##')],
   devices = [
     {
@@ -23,6 +24,7 @@ export const createMockUser = ({
   middleName?: string | undefined;
   lastName?: string | undefined;
   emails?: string[] | undefined;
+  primaryEmail?: string | undefined;
   phoneNumbers?: string[] | undefined;
   devices?: { token: string; type: string }[] | [];
 }): User => {
@@ -50,6 +52,13 @@ export const createMockUser = ({
     }
     return emailValue;
   });
+
+  const primaryEmailValue = UserEmail.create(primaryEmail, true).getValue();
+  if (!primaryEmailValue) {
+    throw new Error(`Failed to create Mock User primary email ${primaryEmailValue}`);
+  }
+
+  emailValues.push(primaryEmailValue);
 
   const phoneNumberValues = phoneNumbers.map((phoneNumber) => {
     const phoneNumberValue = UserPhone.create(phoneNumber).getValue();

@@ -36,7 +36,7 @@ import { PnDltWorker, PnRetryWorker, PnWorker } from '@workers/push';
 import PushNotificationSvc from '@notification/domain/sendpushnotification/PushNotificationSvc';
 import DocDbClient from '@docDbClient';
 import NotificationRepository from '@notification/domain/NotificationRepository';
-import NotificationRepoLog from 'modules/notification/database';
+import NotificationRepoLog from '@modules/notification/database';
 import SendPushNotification from '@notification/domain/sendpushnotification/SendPushNotification';
 import { KafkaConsumerClient, KafkaProducerClient } from '@kafka';
 import { ApnNotificationSvcImpl, FcmNotificationSvcImpl } from '@pushSvc';

@@ -9,9 +9,9 @@ import {
   createPushNotificationFromPref,
   createSmsFromSmsPref,
 } from './utils';
-import GetUserPrefs from 'modules/users/domain/preferences/getUserPrefs';
+import GetUserPrefs from '@modules/users/domain/preferences/getUserPrefs';
 import UseCase from '@core/domain/UseCase';
-import UserRepository from 'modules/users/domain/UserRepository';
+import UserRepository from '@modules/users/domain/UserRepository';
 
 @injectable()
 export class SendNotification
@@ -137,7 +137,7 @@ export class SendNotification
       throw new SendNotificationError({
         name: 'SEND_NOTIFICATION_ERROR',
         message: `Failed to send out notification to userId ${userId}`,
-        cause: error,
+        cause: error as Error,
       });
     }
   }

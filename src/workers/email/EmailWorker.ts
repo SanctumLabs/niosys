@@ -56,7 +56,7 @@ export default class EmailWorker extends WorkerImpl {
       throw new WorkerException({
         name: 'EMAIL_WORKER_EXCEPTION',
         message: `Failed to send Email ${data}`,
-        cause: error,
+        cause: error as Error,
       });
     }
   }

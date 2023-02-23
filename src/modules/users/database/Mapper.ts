@@ -1,10 +1,10 @@
 import Mapper from '@core/adapters/Mapper';
-import { User, UserEmail, UserPhone } from 'modules/users/domain/entities';
+import { User, UserEmail, UserPhone } from '@modules/users/domain/entities';
 import Name from '@core/domain/entities/Name';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import logger from '@logger';
 import { UserModel } from './User.model';
-import DeviceMapper from 'modules/devices/database/Mapper';
+import DeviceMapper from '@modules/devices/database/Mapper';
 
 export default class UserMapper implements Mapper<UserModel, User> {
   map(entity: UserModel): User {

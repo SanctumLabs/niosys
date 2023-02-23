@@ -48,7 +48,7 @@ export default class SendSms
       throw new SendSmsException({
         name: 'UNKNOWN_EXCEPTION',
         message: 'Failed to send sms',
-        cause: error,
+        cause: error as Error,
       });
     }
   }

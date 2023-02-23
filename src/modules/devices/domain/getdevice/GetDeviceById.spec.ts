@@ -30,7 +30,7 @@ describe('GetDeviceById', () => {
 
     const expectedError = new DeviceException({
       name: 'DEVICE_NOT_FOUND',
-      cause: 'Device does not exist',
+      cause: new Error('Device does not exist'),
       message: `The device associated with the id ${id} does not exist`,
     });
 

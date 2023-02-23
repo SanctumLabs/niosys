@@ -1,14 +1,13 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { UserEmail, UserPhone } from '@core/domain/entities';
 import UseCase from '@core/domain/UseCase';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Name from '@core/domain/entities/Name';
 import Result from '@core/utils/monad/Result';
-import { UserDevice } from 'modules/devices/domain/entities';
+import { UserDevice } from '@modules/devices/domain/entities';
 import logger from '@logger';
 import UserRepository from '../UserRepository';
-import { User } from '../entities';
+import { User, UserEmail, UserPhone } from '../entities';
 import UserException from '../exceptions';
 
 @injectable()
@@ -125,7 +124,7 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
         throw new UserException({
           name: 'USER_ALREADY_EXISTS_EXCEPTION',
           message: `user with email ${emailValue.value} already exists`,
-          cause: `user with email ${emailValue.value} already exists`,
+          cause: new Error(`user with email ${emailValue.value} already exists`),
         });
       }
 
@@ -135,7 +134,7 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
       logger.error(`Encountered errors in user registration user`, error);
       throw new UserException({
         name: 'USER_REGISTRATION_EXCEPTION',
-        cause: error,
+        cause: error as Error,
         message: `Encountered errors in user registration user`,
       });
     }

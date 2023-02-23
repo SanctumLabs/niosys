@@ -1,15 +1,15 @@
 import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
 import { In, Repository } from 'typeorm';
-import { User } from 'modules/users/domain/entities';
+import { User } from '@modules/users/domain/entities';
 import DatabaseClient from '@infra/db';
 import types from '@di/modules';
 import { UserModel } from './User.model';
 import logger from '@logger';
-import { DeviceModel } from 'modules/devices/database/Device.model';
+import { DeviceModel } from '@modules/devices/database/Device.model';
 import UserMapper from './Mapper';
-import { PhoneModel } from 'modules/users/database/Phone.model';
-import { EmailModel } from 'modules/users/database/Email.model';
+import { PhoneModel } from '@modules/users/database/Phone.model';
+import { EmailModel } from '@modules/users/database/Email.model';
 import UserRepository from '../domain/UserRepository';
 
 @injectable()

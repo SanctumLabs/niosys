@@ -1,4 +1,4 @@
-import { User } from 'modules/users/domain/entities';
+import { User } from '@modules/users/domain/entities';
 import AggregateRoot from '@core/domain/entities/AggregateRoot';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Email from '../sendemail/entities/Email.entity';

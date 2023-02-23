@@ -3,7 +3,7 @@ import amqplib from 'amqplib';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import WorkerImpl from '@workers/WorkerImpl';
-import Notification from 'modules/notification/domain/entities';
+import Notification from '@modules/notification/domain/entities';
 import { WorkerException } from '@workers/exceptions';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import NotificationRepository from '@notification/domain/NotificationRepository';
@@ -57,7 +57,7 @@ export default class EmailDltWorker extends WorkerImpl {
       // 3. Requeue for later?
     } catch (error) {
       throw new WorkerException({
-        cause: error,
+        cause: error as Error,
         message: 'Failed to deliver message',
         name: 'EMAIL_WORKER_EXCEPTION',
       });

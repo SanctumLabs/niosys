@@ -21,7 +21,7 @@ export default class GetDeviceById implements UseCase<string, Promise<UserDevice
       if (!device) {
         throw new DeviceException({
           name: 'DEVICE_NOT_FOUND',
-          cause: 'Device does not exist',
+          cause: new Error('Device does not exist'),
           message: `The device associated with the id ${id} does not exist`,
         });
       }
@@ -31,10 +31,8 @@ export default class GetDeviceById implements UseCase<string, Promise<UserDevice
       logger.error(`Encountered errors in fetching device by id ${id}`, error);
       throw new DeviceException({
         name: 'UNKNOWN_EXCEPTION',
-        cause: error,
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        message: error.message,
+        cause: error as Error,
+        message: (error as Error).message,
       });
     }
   }

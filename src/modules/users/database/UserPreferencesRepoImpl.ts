@@ -1,9 +1,9 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UserPreferences from 'modules/users/domain/entities/UserPreferences';
+import UserPreferences from '@modules/users/domain/entities/UserPreferences';
 import { Repository } from 'typeorm';
 import UserPreferenceModel from './UserPreference.model';
-import { NotificationChannel } from 'modules/notification/domain/entities/Notification.types';
+import { NotificationChannel } from '@modules/notification/domain/entities/Notification.types';
 import UserPreferencesRepo from '../domain/UserPreferencesRepo';
 import DatabaseClient from '@infra/database/db';
 

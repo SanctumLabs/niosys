@@ -22,7 +22,7 @@ export default class GetUserById implements UseCase<string, Promise<User>> {
         logger.error(`User ${id} does not exist`);
         throw new UserException({
           name: 'ACCOUNT_DOES_NOT_EXIST',
-          cause: `User ${id} does not exist`,
+          cause: new Error(`User ${id} does not exist`),
           message: `User ${id} does not exist`,
         });
       }
@@ -33,7 +33,7 @@ export default class GetUserById implements UseCase<string, Promise<User>> {
       throw new UserException({
         name: 'UNKNOWN_EXCEPTION',
         message: '`Encountered errors in fetching user by id ${id}`',
-        cause: error,
+        cause: error as Error,
       });
     }
   }

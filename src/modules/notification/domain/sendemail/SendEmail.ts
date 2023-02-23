@@ -33,7 +33,7 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     if (!primaryEmail) {
       throw new SendEmailException({
         name: 'VALIDATION_EXCEPTION',
-        cause: 'Missing primary email',
+        cause: new Error('Missing primary email'),
         message: 'User does not have primary email address',
       });
     }
@@ -41,31 +41,52 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     const email = primaryEmail.value;
 
     const emailParticipantOrError = EmailParticipant.create({ email });
-    const subjectOrError = EmailSubject.create(subject);
-    const messageOrError = EmailMessage.create(message);
-    const attachmentsOrError = attachments
-      ? attachments.map(({ filename, content, type }) =>
-          EmailAttachment.create({ filename, content, type }),
-        )
-      : [Result.ok()];
-
-    const results = Result.combine([
-      emailParticipantOrError,
-      subjectOrError,
-      messageOrError,
-      ...attachmentsOrError,
-    ]);
-
-    if (results.isFailure) {
-      const defaultErrorMessage = 'Failed to send email';
-      const err = results.errorValue();
-
+    if (emailParticipantOrError.isFailure) {
+      const defaultErrorMessage = `Provided email ${email} is invalid`;
+      const err = emailParticipantOrError.errorValue();
       throw new SendEmailException({
         name: 'VALIDATION_EXCEPTION',
         cause: err,
-        message: defaultErrorMessage,
+        message: err ? err.message : defaultErrorMessage,
       });
     }
+
+    const subjectOrError = EmailSubject.create(subject);
+    if (subjectOrError.isFailure) {
+      const defaultErrorMessage = `Provided email subject ${subject} is invalid`;
+      const err = subjectOrError.errorValue();
+      throw new SendEmailException({
+        name: 'VALIDATION_EXCEPTION',
+        cause: err,
+        message: err ? err.message : defaultErrorMessage,
+      });
+    }
+
+    const messageOrError = EmailMessage.create(message);
+    if (messageOrError.isFailure) {
+      const defaultErrorMessage = `Provided email message ${message} is invalid`;
+      const err = messageOrError.errorValue();
+      throw new SendEmailException({
+        name: 'VALIDATION_EXCEPTION',
+        cause: err,
+        message: err ? err.message : defaultErrorMessage,
+      });
+    }
+
+    attachments
+      ? attachments.map(({ filename, content, type }) => {
+          const attachmentOrError = EmailAttachment.create({ filename, content, type });
+          if (attachmentOrError.isFailure) {
+            const defaultErrorMessage = `Provided email attachment filename: ${filename}, content: ${content}, type: ${type} is invalid`;
+            const err = attachmentOrError.errorValue();
+            throw new SendEmailException({
+              name: 'VALIDATION_EXCEPTION',
+              cause: err,
+              message: err ? err.message : defaultErrorMessage,
+            });
+          }
+        })
+      : [Result.ok()];
 
     const notificationId = new UniqueEntityId();
 
@@ -87,11 +108,14 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
         message: `Successfully sent out email to ${email}`,
       };
     } catch (error) {
-      logger.error('Failed to send email', error);
+      const err = error as Error;
+      logger.error('Failed to send email', err);
       throw new SendEmailException({
-        name: 'UNKNOWN_EXCEPTION',
-        cause: error,
-        message: 'unknown exception',
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        name: err.name,
+        cause: err,
+        message: err.message,
       });
     }
   }

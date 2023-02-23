@@ -2,7 +2,7 @@ import AggregateRoot from '@core/domain/entities/AggregateRoot';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import Result from '@core/utils/monad/Result';
 import Name from '@core/domain/entities/Name';
-import UserDevice from 'modules/devices/domain/entities/UserDevice';
+import UserDevice from '@modules/devices/domain/entities/UserDevice';
 import { convertArrayToMap } from '@utils/utils';
 import Guard from '@core/utils/validators/Guard';
 import UserEmail from './UserEmail';

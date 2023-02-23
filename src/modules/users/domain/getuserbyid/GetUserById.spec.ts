@@ -30,7 +30,7 @@ describe('GetUserById', () => {
 
     const expectedError = new UserException({
       name: 'ACCOUNT_DOES_NOT_EXIST',
-      cause: `User ${id} does not exist`,
+      cause: new Error(`User ${id} does not exist`),
       message: `User ${id} does not exist`,
     });
 

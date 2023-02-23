@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import UseCase from '@core/domain/UseCase';
-import { UserDevice } from 'modules/devices/domain/entities';
+import { UserDevice } from '@modules/devices/domain/entities';
 import logger from '@logger';
 import DeviceRepository from '../DeviceRepository';
 import DeviceException from '../exceptions';
@@ -21,7 +21,7 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
 
     if (deviceOrError.isFailure) {
       const defaultErrorMessage = 'encountered error in registering device';
-      const err = deviceOrError.errorValue() || defaultErrorMessage;
+      const err = deviceOrError.errorValue();
       logger.error(defaultErrorMessage, err);
       throw new DeviceException({
         cause: err,
@@ -42,7 +42,7 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
       if (deviceExists) {
         throw new DeviceException({
           name: 'DEVICE_ALREADY_EXISTS_EXCEPTION',
-          cause: `The device associated with the token ${token} already exists`,
+          cause: new Error(`The device associated with the token ${token} already exists`),
           message: `The device associated with the token ${token} already exists`,
         });
       }
@@ -52,7 +52,7 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
     } catch (error) {
       logger.error(`Encountered errors in device registration`, error);
       throw new DeviceException({
-        cause: error,
+        cause: error as Error,
         name: 'DEVICE_REGISTRATION_EXCEPTION',
         message: `Encountered errors in device ${param.token} registration for user ${param.userId}`,
       });
