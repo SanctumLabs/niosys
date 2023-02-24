@@ -54,7 +54,7 @@
             "@config": ["config/index.ts"],
             "@dbConfig": ["config/db.ts"],
             "@envConfig": ["config/env.ts"],
-            "@queueConfig": ["config/queue.ts"],
+            "@brokerConfig": ["config/broker/index.ts"],
             "@core/*": ["core/*"],
             "@domain/*": ["core/domain/*"],
             "@entities/*": ["core/entities/*"],

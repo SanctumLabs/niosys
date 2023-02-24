@@ -80,7 +80,7 @@ module.exports = {
     '^@config': '<rootDir>/src/config/index.ts',
     '^@dbConfig': '<rootDir>/src/config/db.ts',
     '^@envConfig': '<rootDir>/src/config/env.ts',
-    '^@queueConfig': '<rootDir>/src/config/queue.ts',
+    '^@brokerConfig': '<rootDir>/src/config/broker/index.ts',
     '^@core/(.*)$': '<rootDir>/src/core/$1',
     '^@entities/(.*)$': '<rootDir>/src/core/entities/$1',
     '^@domain/(.*)$': '<rootDir>/src/core/domain/$1',
