@@ -1,25 +1,26 @@
 import { injectable } from 'inversify';
-import { KafkaConsumer } from 'node-rdkafka';
+import { ConsumerGlobalConfig, ConsumerTopicConfig, KafkaConsumer } from 'node-rdkafka';
 import config from '@config';
 import logger from '@logger';
 
 const {
-  broker: { bootstrapServers, offsetReset },
+  broker: {
+    kafka: {
+      bootstrapServers,
+      consumer: { offsetReset },
+      security: { protocol, saslMechanism, saslPassword, saslUsername },
+    },
+  },
 } = config;
 
 @injectable()
 export default class KafkaConsumerClient {
   private consumer: KafkaConsumer;
 
-  constructor() {
-    this.consumer = new KafkaConsumer(
-      {
-        'bootstrap.servers': bootstrapServers,
-      },
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      { 'auto.offset.reset': offsetReset },
-    );
+  constructor(groupId = 'niosys') {
+    const consumerConfig = this.createConsumerGlobalConfig(groupId);
+    const topicConfig = this.createConsumerTopicConfig();
+    this.consumer = new KafkaConsumer(consumerConfig, topicConfig);
   }
 
   connect() {
@@ -60,5 +61,36 @@ export default class KafkaConsumerClient {
       logger.error(errMsg, error);
       throw new Error(errMsg);
     }
+  }
+
+  private createConsumerGlobalConfig(groupId: string): ConsumerGlobalConfig {
+    let defaultConfig: ConsumerGlobalConfig = {
+      'bootstrap.servers': bootstrapServers,
+      'group.id': groupId,
+    };
+
+    if (protocol) {
+      const securityConfig: ConsumerGlobalConfig = {
+        'sasl.username': saslUsername,
+        'sasl.password': saslPassword,
+        'security.protocol': protocol,
+        'sasl.mechanisms': saslMechanism,
+      };
+
+      defaultConfig = {
+        ...defaultConfig,
+        ...securityConfig,
+      };
+    }
+
+    return defaultConfig;
+  }
+
+  private createConsumerTopicConfig(): ConsumerTopicConfig {
+    const defaultConfig: ConsumerTopicConfig = {
+      'auto.offset.reset': offsetReset,
+    };
+
+    return defaultConfig;
   }
 }

@@ -6,9 +6,11 @@ import config from '@config';
 import logger from '@logger';
 
 const {
-  queue: {
-    queues: {
-      email: { name, dlx },
+  broker: {
+    rabbitmq: {
+      queues: {
+        email: { name, dlx },
+      },
     },
   },
 } = config;
