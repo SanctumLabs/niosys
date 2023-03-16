@@ -1,73 +1,6 @@
 version: "3.8"
 
 services:
-  db1:
-    image: cockroachdb/cockroach:v22.1.5
-    container_name: niosys-primary-db
-    hostname: niosys-primary-db
-    networks:
-      - db-network
-    environment:
-      COCKROACH_USER: niosysUser
-      COCKROACH_PASSWORD: niosysPassword
-    ports:
-      - 26257:26257
-      - 8080:8080
-    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
-    volumes:
-      - db1:/cockroach/cockroach-data
-
-  db2:
-    image: cockroachdb/cockroach:v22.1.5
-    container_name: niosys-secondary-db1
-    hostname: niosys-secondary-db1
-    networks:
-      - db-network
-    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
-    environment:
-      COCKROACH_USER: niosysUser
-      COCKROACH_PASSWORD: niosysPassword
-    volumes:
-      - db2:/cockroach/cockroach-data
-
-  db3:
-    image: cockroachdb/cockroach:v22.1.5
-    container_name: niosys-secondary-db2
-    hostname: niosys-secondary-db2
-    networks:
-      - db-network
-    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
-    environment:
-      COCKROACH_USER: niosysUser
-      COCKROACH_PASSWORD: niosysPassword
-    volumes:
-      - db3:/cockroach/cockroach-data
-
-  prefsdb1:
-    image: cassandra:4.0.6
-    container_name: niosys-prefs-primary-db
-    hostname: niosys-prefs-primary-db
-    networks:
-      - prefs-network
-    volumes:
-      - prefsdb1:var/lib/cassandra
-
-  initdb:
-    image: cockroachdb/cockroach:v21.2.9
-    container_name: niosysdb-init
-    networks:
-      - db-network
-    environment:
-      DATABASE_NAME: niosysdb
-      DATABASE_USER: niosysUser
-      DATABASE_PASSWORD: niosysPassword
-      DATABASE_HOST: niosys-primary-db
-      DATABASE_PORT: 26257
-    command: |
-      sql --insecure --host=niosys-primary-db:26257 --execute="CREATE DATABASE IF NOT EXISTS niosysdb; CREATE USER IF NOT EXISTS niosysUser;GRANT ALL ON DATABASE niosysdb TO niosysUser;"
-    depends_on:
-      - db1
-
   documentdb-primary:
     image: mongo:4.4.14
     container_name: niosys-docdb-primary
@@ -159,20 +92,10 @@ services:
       - /scripts/rs-init.sh
 
 volumes:
-  db1:
-  db2:
-  db3:
-  prefsdb1:
   docdb1:
   docdb2:
   docdb3:
 
 networks:
   docdb-network:
-    driver: bridge
-
-  db-network:
-    driver: bridge
-
-  prefs-network:
     driver: bridge
