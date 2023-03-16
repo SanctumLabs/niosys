@@ -1,0 +1,178 @@
+version: "3.8"
+
+services:
+  db1:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-primary-db
+    hostname: niosys-primary-db
+    networks:
+      - db-network
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    ports:
+      - 26257:26257
+      - 8080:8080
+    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
+    volumes:
+      - db1:/cockroach/cockroach-data
+
+  db2:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-secondary-db1
+    hostname: niosys-secondary-db1
+    networks:
+      - db-network
+    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    volumes:
+      - db2:/cockroach/cockroach-data
+
+  db3:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-secondary-db2
+    hostname: niosys-secondary-db2
+    networks:
+      - db-network
+    command: start --insecure --join=niosys-primary-db,niosys-secondary-db1,niosys-secondary-db2
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    volumes:
+      - db3:/cockroach/cockroach-data
+
+  prefsdb1:
+    image: cassandra:4.0.6
+    container_name: niosys-prefs-primary-db
+    hostname: niosys-prefs-primary-db
+    networks:
+      - prefs-network
+    volumes:
+      - prefsdb1:var/lib/cassandra
+
+  initdb:
+    image: cockroachdb/cockroach:v21.2.9
+    container_name: niosysdb-init
+    networks:
+      - db-network
+    environment:
+      DATABASE_NAME: niosysdb
+      DATABASE_USER: niosysUser
+      DATABASE_PASSWORD: niosysPassword
+      DATABASE_HOST: niosys-primary-db
+      DATABASE_PORT: 26257
+    command: |
+      sql --insecure --host=niosys-primary-db:26257 --execute="CREATE DATABASE IF NOT EXISTS niosysdb; CREATE USER IF NOT EXISTS niosysUser;GRANT ALL ON DATABASE niosysdb TO niosysUser;"
+    depends_on:
+      - db1
+
+  documentdb-primary:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-primary
+    hostname: niosys-docdb-primary
+    networks:
+      - docdb-network
+    ports:
+      - "27017:27017"
+    links:
+      - documentdb-secondary-one
+      - documentdb-secondary-two
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]
+    extra_hosts:
+      - "niosys-docdb-primary:0.0.0.0"
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s      
+    volumes:
+      - docdb1:/data/db
+
+  documentdb-secondary-one:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-secondary-1
+    hostname: niosys-docdb-secondary-one
+    networks:
+      - docdb-network    
+    ports:
+      - "27018:27017"
+    extra_hosts:
+      - "niosys-docdb-secondary-one:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - docdb2:/data/db
+
+  documentdb-secondary-two:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-secondary-2
+    hostname: niosys-docdb-secondary-two
+    networks:
+      - docdb-network
+    ports:
+      - "27019:27017"
+    extra_hosts:
+      - "niosys-docdb-secondary-two:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "dbrs" ]      
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - docdb3:/data/db
+
+  documentdb-client:
+    image: mongo:4.4.14
+    container_name: niosys-docdb-client
+    hostname: niosys-docdb-client
+    networks:
+      - docdb-network
+    depends_on:
+      - documentdb-primary
+      - documentdb-secondary-one
+      - documentdb-secondary-two
+    volumes:
+      - ./conf/mongo/rs-init.sh:/scripts/rs-init.sh
+    entrypoint:
+      - /scripts/rs-init.sh
+
+volumes:
+  db1:
+  db2:
+  db3:
+  prefsdb1:
+  docdb1:
+  docdb2:
+  docdb3:
+
+networks:
+  docdb-network:
+    driver: bridge
+
+  db-network:
+    driver: bridge
+
+  prefs-network:
+    driver: bridge

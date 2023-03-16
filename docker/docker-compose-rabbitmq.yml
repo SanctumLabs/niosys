@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  queue-primary:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-primary
+    hostname: niosys-queue-primary
+    environment:
+        - RABBITMQ_ERLANG_COOKIE=cluster_cookie
+        - RABBITMQ_NODENAME=queue-primary
+    ports:
+        - "5672:5672"
+        - "15672:15672"
+    volumes:
+        - queueOne:/var/lib/rabbitmq
+        - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+        - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+  queue-secondary-one:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-secondary-one
+    hostname: niosys-queue-secondary-one
+    depends_on:
+      - queue-primary
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: queue-secondary-one
+    volumes:
+      - queueTwo:/var/lib/rabbitmq
+      - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+ 
+  queue-secondary-two:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-queue-secondary-two
+    hostname: niosys-queue-secondary-two
+    depends_on:
+      - queue-primary
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: queue-secondary-two
+    volumes:
+      - queueThree:/var/lib/rabbitmq
+      - "./conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+volumes:
+  queueOne:
+  queueTwo:
+  queueThree:
