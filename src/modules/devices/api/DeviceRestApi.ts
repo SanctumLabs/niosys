@@ -13,9 +13,9 @@ import logger from '@logger';
 import DeviceMapper from './Mapper';
 import { deviceRegistrationRequestSchema } from './schema';
 import BaseRestApi from '@core/infra/BaseRestApi';
-import { schemaValidator } from 'api/utils/validator';
 import RegisterDevice from '../domain/registerdevice';
 import { GetDeviceById } from '../domain/getdevice';
+import { schemaValidator } from '@infra/api/utils/validator';
 
 @controller(`/devices`)
 export default class DeviceRestApi extends BaseRestApi {

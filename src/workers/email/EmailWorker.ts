@@ -5,12 +5,13 @@ import types from '@di/modules';
 import { WorkerException } from '@workers/exceptions';
 import WorkerImpl from '@workers/WorkerImpl';
 import EmailSvc from '@emailSvc';
-import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
-  queue: {
-    queues: {
-      email: { name, dlx, retryQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        email: { name, dlx, retryQueue },
+      },
     },
   },
 } = config;
@@ -37,10 +38,9 @@ export default class EmailWorker extends WorkerImpl {
     const { content } = message;
 
     const data = JSON.parse(content.toString()) as EmailNotificationMessage;
-    const { user, email } = data;
+    const { user, email, from, subject, message: emailMessage, attachments } = data;
 
     const { email: emailAddress } = user;
-    const { from, subject, message: emailMessage, attachments } = email;
 
     try {
       const request: EmailRequestParam = {

@@ -34,8 +34,10 @@ export default class NotificationRepoImpl implements NotificationRepository {
         return notification;
       }
 
+      const idValue = id.toString();
+
       await this.repo.insertOne({
-        id,
+        id: idValue,
         user,
         email,
         sms,

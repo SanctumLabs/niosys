@@ -14,8 +14,8 @@ import logger from '@logger';
 import UserMapper from './Mapper';
 import GetUserById from '@users/domain/getuserbyid/GetUserById';
 import BaseRestApi from '@core/infra/BaseRestApi';
-import { schemaValidator } from 'api/utils/validator';
 import { userRegistrationRequestSchema } from './userapi.schema';
+import { schemaValidator } from '@infra/api/utils/validator';
 
 @controller(`/users`)
 export default class UserRestApi extends BaseRestApi {

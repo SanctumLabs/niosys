@@ -1,7 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { createMockUser } from '@testUtils/data/mockUser';
 import GetUserPrefs from '@users/domain/preferences/getUserPrefs';
-import UserPreferencesRepo from '@users/domain/UserPreferencesRepo';
 import { mock, MockProxy } from 'jest-mock-extended';
 import UserRepository from '@modules/users/domain/UserRepository';
 import NotificationSvc from './NotificationSvc';
@@ -46,6 +45,7 @@ describe('SendNotification', () => {
     };
 
     const sendNotificationRequest: SendNotificationRequest = {
+      notificationType: 'alert',
       userId: userID,
       channels: {
         email: emailRequest,
@@ -89,6 +89,7 @@ describe('SendNotification', () => {
     };
 
     const sendNotificationRequest: SendNotificationRequest = {
+      notificationType: 'alert',
       userId: userID,
       channels: {
         email: emailRequest,
@@ -134,6 +135,7 @@ describe('SendNotification', () => {
     };
 
     const sendNotificationRequest: SendNotificationRequest = {
+      notificationType: 'alert',
       userId: userID,
       channels: {
         email: emailRequest,

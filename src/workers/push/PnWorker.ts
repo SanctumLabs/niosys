@@ -6,9 +6,11 @@ import WorkerImpl from '@workers/WorkerImpl';
 import PushNotificationSvc from '@notification/domain/sendpushnotification/PushNotificationSvc';
 
 const {
-  queue: {
-    queues: {
-      pn: { name, dlx, retryQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        pn: { name, dlx, retryQueue },
+      },
     },
   },
 } = config;
@@ -17,7 +19,7 @@ const {
 export default class PnWorker extends WorkerImpl {
   private pnSvc: PushNotificationSvc;
 
-  constructor(@inject(types.PushNotificationSvc) pnSvc: PushNotificationSvc) {
+  constructor(@inject(types.FcmNotificationSvc) pnSvc: PushNotificationSvc) {
     super(name, dlx, retryQueue);
     this.pnSvc = pnSvc;
   }

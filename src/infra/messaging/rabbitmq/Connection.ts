@@ -2,7 +2,9 @@ import amqplib from 'amqplib';
 import config from '@config';
 
 const {
-  queue: { host, user, password },
+  broker: {
+    rabbitmq: { host, user, password },
+  },
 } = config;
 
 export default amqplib.connect({

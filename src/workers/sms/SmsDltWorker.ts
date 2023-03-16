@@ -4,9 +4,11 @@ import { injectable } from 'inversify';
 import WorkerImpl from '@workers/WorkerImpl';
 
 const {
-  queue: {
-    queues: {
-      sms: { dlx, dltQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        sms: { dlx, dltQueue },
+      },
     },
   },
 } = config;

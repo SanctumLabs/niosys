@@ -22,7 +22,7 @@ export const createMockUserPrefs = ({
     {
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
-      deviceTokens: [faker.datatype.uuid()],
+      deviceToken: faker.datatype.uuid(),
     },
   ],
 }: {
@@ -45,7 +45,7 @@ export const createMockUserPrefs = ({
     | {
         notificationType: string;
         enabled: boolean;
-        deviceTokens: string[];
+        deviceToken: string;
       }[]
     | undefined;
 }): UserPreferences => {

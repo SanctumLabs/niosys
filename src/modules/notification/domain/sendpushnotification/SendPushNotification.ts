@@ -15,7 +15,7 @@ export default class SendPushNotification
 {
   private pnSvc: PushNotificationSvc;
 
-  constructor(@inject(types.PushNotificationSvc) pnSvc: PushNotificationSvc) {
+  constructor(@inject(types.FcmNotificationSvc) pnSvc: PushNotificationSvc) {
     this.pnSvc = pnSvc;
   }
 

@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
 import { In, Repository } from 'typeorm';
 import { User } from '@modules/users/domain/entities';
-import DatabaseClient from '@infra/db';
 import types from '@di/modules';
 import { UserModel } from './User.model';
 import logger from '@logger';
@@ -11,6 +10,7 @@ import UserMapper from './Mapper';
 import { PhoneModel } from '@modules/users/database/Phone.model';
 import { EmailModel } from '@modules/users/database/Email.model';
 import UserRepository from '../domain/UserRepository';
+import DatabaseClient from '@infra/database/db';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {

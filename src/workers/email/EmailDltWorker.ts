@@ -7,12 +7,13 @@ import Notification from '@modules/notification/domain/entities';
 import { WorkerException } from '@workers/exceptions';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import NotificationRepository from '@notification/domain/NotificationRepository';
-import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
-  queue: {
-    queues: {
-      email: { dltQueue, dlx },
+  broker: {
+    rabbitmq: {
+      queues: {
+        email: { dltQueue, dlx },
+      },
     },
   },
 } = config;
@@ -35,9 +36,7 @@ export default class EmailDltWorker extends WorkerImpl {
     const { timestamp, messageId } = properties;
 
     const data = JSON.parse(content.toString()) as EmailNotificationMessage;
-    const { user, email } = data;
-
-    const { from, subject, message: emailMessage, attachments } = email;
+    const { userId, email, from, subject, message: emailMessage, attachments } = data;
 
     const notification = Notification.create(
       {
@@ -45,7 +44,9 @@ export default class EmailDltWorker extends WorkerImpl {
         attempts: 2,
         publishedAt: timestamp,
         status: 'failed',
-        email: { from, subject, message: emailMessage, attachments, status: 'failed' },
+        channels: {
+          email: { from, subject, message: emailMessage, attachments, status: 'failed' },
+        }
       },
       new UniqueEntityId(messageId),
     );

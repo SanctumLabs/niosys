@@ -6,9 +6,11 @@ import types from '@di/modules';
 import SmsSvc from '@notification/domain/sendsms/SmsSvc';
 
 const {
-  queue: {
-    queues: {
-      sms: { name, dlx, retryQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        sms: { name, dlx, retryQueue },
+      },
     },
   },
 } = config;

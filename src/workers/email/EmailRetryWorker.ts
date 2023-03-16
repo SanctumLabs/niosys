@@ -8,12 +8,13 @@ import Notification from '@modules/notification/domain/entities';
 import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import EmailSvc from '@emailSvc';
 import NotificationRepository from '@notification/domain/NotificationRepository';
-import { EmailNotificationMessage } from '@libs/services/queues/email';
 
 const {
-  queue: {
-    queues: {
-      email: { dlx, retryQueue, dltQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        email: { dlx, retryQueue, dltQueue },
+      },
     },
   },
 } = config;
@@ -39,10 +40,9 @@ export default class EmailRetryWorker extends WorkerImpl {
     const { timestamp, messageId } = properties;
 
     const data = JSON.parse(content.toString()) as EmailNotificationMessage;
-    const { user, email } = data;
+    const { user, email, from, subject, message: emailMessage, attachments } = data;
 
     const { email: emailAddress } = user;
-    const { from, subject, message: emailMessage, attachments } = email;
 
     const notification = Notification.create(
       {
@@ -50,7 +50,9 @@ export default class EmailRetryWorker extends WorkerImpl {
         attempts: 2,
         publishedAt: timestamp,
         status: 'pending',
-        email: { from, subject, message: emailMessage, attachments, status: 'pending' },
+        channels: {
+          email: { from, subject, message: emailMessage, attachments, status: 'pending' },
+        },
       },
       new UniqueEntityId(messageId),
     );

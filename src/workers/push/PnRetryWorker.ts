@@ -6,9 +6,11 @@ import types from '@di/modules';
 import PushNotificationSvc from '@notification/domain/sendpushnotification/PushNotificationSvc';
 
 const {
-  queue: {
-    queues: {
-      pn: { retryQueue, dlx, dltQueue },
+  broker: {
+    rabbitmq: {
+      queues: {
+        pn: { retryQueue, dlx, dltQueue },
+      },
     },
   },
 } = config;
@@ -17,7 +19,7 @@ const {
 export default class PnRetryWorker extends WorkerImpl {
   private pnSvc: PushNotificationSvc;
 
-  constructor(@inject(types.PushNotificationSvc) pnSvc: PushNotificationSvc) {
+  constructor(@inject(types.FcmNotificationSvc) pnSvc: PushNotificationSvc) {
     super(retryQueue, dlx, dltQueue);
     this.pnSvc = pnSvc;
   }

@@ -24,9 +24,9 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
       },
     });
 
-    const emailPreferences = [];
-    const smsPreferences = [];
-    const pushPreferences = [];
+    const emailPreferences: EmailPreference[] = [];
+    const smsPreferences: SmsPreference[] = [];
+    const pushPreferences: PushPreference[] = [];
 
     userPrefs.forEach((userPref) => {
       const { channel, enabled, email, phoneNumber, device, notificationType } = userPref;
@@ -55,7 +55,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
         case NotificationChannel.Push:
           if (enabled && device) {
             const pushPref = {
-              deviceTokens: [device],
+              deviceToken: device,
               enabled,
               notificationType,
             };

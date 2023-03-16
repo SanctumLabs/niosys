@@ -10,9 +10,11 @@ import {
 } from '@notification/domain/sendnotification/NotificationSvc';
 
 const {
-  queue: {
-    queues: {
-      sms: { name, dlx },
+  broker: {
+    rabbitmq: {
+      queues: {
+        sms: { name, dlx },
+      },
     },
   },
 } = config;
