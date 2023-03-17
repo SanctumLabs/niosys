@@ -1,0 +1,17 @@
+{
+  "tasksRunnerOptions": {
+    "default": {
+      "runner": "@nrwl/nx-cloud",
+      "options": {
+        "cacheableOperations": ["build", "lint", "lint:fix"],
+        "accessToken": "NzQ3ZDI0Y2EtNzY5ZS00NGYzLThiMmYtYTJkNDljOWUwOTBjfHJlYWQtd3JpdGU="
+      }
+    }
+  },
+  "defaultBase": "develop",
+  "targetDefaults": {
+    "test": {
+      "inputs": ["default", "^default", "{workspaceRoot}/jest.preset.js"]
+    }
+  }
+}
