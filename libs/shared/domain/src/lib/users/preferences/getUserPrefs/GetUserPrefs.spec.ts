@@ -1,6 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { createMockUser } from '@testUtils/data/mockUser';
-import { createMockUserPrefs } from '@testUtils/data/mockUserPrefs';
+import { createMockUserPrefs, createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import GetUserById from '../../getuserbyid';
 import UserPreferencesRepo from '../../UserPreferencesRepo';

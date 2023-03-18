@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
 import RegisterDevice from './RegisterDevice';
-import { createMockDevice } from '@testUtils/data/mockDevice';
+import { createMockDevice } from '@testUtils';
 
 describe('RegisterDevice', () => {
   let registerDevice: RegisterDevice;

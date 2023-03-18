@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
 import GetDeviceById from './GetDeviceById';
-import { createMockDevice } from '@testUtils/data/mockDevice';
+import { createMockDevice } from '@testUtils';
 import DeviceException from '../exceptions';
 
 describe('GetDeviceById', () => {

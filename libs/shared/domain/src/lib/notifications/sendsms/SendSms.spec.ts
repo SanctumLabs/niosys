@@ -70,7 +70,7 @@ describe('SendSms', () => {
       recipients,
     };
 
-    const expectedError = `Failed sms delivery`;
+    const expectedError = `Failed to send sms`;
     const error = new Error(expectedError);
     mockSmsSvc.sendSms.mockRejectedValue(error);
 

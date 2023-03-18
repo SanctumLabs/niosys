@@ -1,7 +1,4 @@
-const version = process.env.VERSION || "1.0.0"
-
 export default {
-  version,
+  version: process.env.VERSION || "1.0.0",
   serverName: process.env.SERVER_NAME || 'NioSys',
-  basePath: process.env.BASE_PATH || `/api/v1/niosys`,
 };

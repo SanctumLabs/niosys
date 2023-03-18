@@ -1,7 +1,7 @@
 // import QueueSvc from '@core/adapters/QueueSvc';
 import { UniqueEntityId } from '@entities';
 import { faker } from '@faker-js/faker';
-import { createMockUser } from '@testUtils/data/mockUser';
+import { createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendEmail from './SendEmail';
@@ -168,7 +168,7 @@ describe('SendEmail', () => {
 
     const notificationId = new UniqueEntityId();
 
-    const expectedEmailNotification: EmailNotificationMessage = {
+    const expectedEmailNotification = {
       id: notificationId.toValue(),
       userId: userId,
       email,
@@ -222,7 +222,7 @@ describe('SendEmail', () => {
 
     const notificationId = new UniqueEntityId();
 
-    const expectedEmailNotification: EmailNotificationMessage = {
+    const expectedEmailNotification = {
       id: notificationId.toValue(),
       userId: userId,
       email,

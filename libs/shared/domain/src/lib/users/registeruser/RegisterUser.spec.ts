@@ -3,11 +3,8 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
-import { User, UserEmail, UserPhone } from '../entities';
-import Name from '@core/domain/entities/Name';
-
-import { UserDevice } from '@modules/devices/domain/entities';
-import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
+import { User, UserEmail, UserPhone, UserDevice } from '../../entities';
+import { Name, UniqueEntityId } from '@entities';
 
 describe('RegisterUser', () => {
   let registerUser: RegisterUser;
@@ -278,9 +275,9 @@ describe('RegisterUser', () => {
     const userOrError = User.create(
       {
         name: {
-          firstName: Name.create(firstName).getValue()!,
-          middleName: Name.create(middleName).getValue(),
-          lastName: Name.create(lastName).getValue()!,
+          firstName: Name.create(firstName),
+          middleName: Name.create(middleName),
+          lastName: Name.create(lastName),
         },
         emails: [UserEmail.create(email).getValue()!],
         phoneNumbers: [UserPhone.create(phoneNumber).getValue()!],

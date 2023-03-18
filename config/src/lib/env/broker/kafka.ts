@@ -53,6 +53,6 @@ export default {
       }    
     },
     consumer: {
-      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET)
+      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'latest')
     }
 }

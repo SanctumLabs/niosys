@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { faker } from '@faker-js/faker';
-import Name from '@core/domain/entities/Name';
+import { Name } from '@entities';
 import User, { UserProps } from './User';
-import { UserDevice } from '@modules/devices/domain/entities';
+import UserDevice from './UserDevice';
 import UserEmail from './UserEmail';
 import UserPhone from './UserPhone';
 
@@ -21,9 +21,9 @@ describe('User', () => {
     };
 
     const deviceValue = UserDevice.create(deviceProps).getValue();
-    const firstNameValue = Name.create(firstName).getValue();
-    const middleNameValue = Name.create(middleName).getValue();
-    const lastNameValue = Name.create(lastName).getValue();
+    const firstNameValue = Name.create(firstName);
+    const middleNameValue = Name.create(middleName);
+    const lastNameValue = Name.create(lastName);
     const emailValue = UserEmail.create(email).getValue();
     const phoneValue = UserPhone.create(phone).getValue();
 
