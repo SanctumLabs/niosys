@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import Kafka, { Producer, MessageHeader, ProducerGlobalConfig } from 'node-rdkafka';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 
 const {

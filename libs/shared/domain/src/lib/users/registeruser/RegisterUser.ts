@@ -1,14 +1,12 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import UseCase from '@core/domain/UseCase';
-import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
-import Name from '@core/domain/entities/Name';
-import Result from '@core/utils/monad/Result';
-import { UserDevice } from '@modules/devices/domain/entities';
+import { UniqueEntityId, Name } from '@entities';
+import { Result } from '@utils';
+import { UserDevice, User, UserEmail, UserPhone } from '@domain';
 import logger from '@logger';
 import UserRepository from '../UserRepository';
-import { User, UserEmail, UserPhone } from '../entities';
 import UserException from '../exceptions';
+import UseCase from '../../UseCase';
 
 @injectable()
 export default class RegisterUser implements UseCase<RegisterUserRequest, Promise<User>> {
@@ -24,7 +22,7 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
     const userIdentifier = new UniqueEntityId(userId);
 
     const firstNameOrError = Name.create(firstName);
-    const middleNameOrError = middleName ? Name.create(middleName) : Result.ok(undefined);
+    const middleNameOrError = middleName ? Name.create(middleName) : undefined;
     const lastNameOrError = Name.create(lastName);
     const emailOrError = UserEmail.create(email);
     const phoneOrError = phoneNumber ? UserPhone.create(phoneNumber) : Result.ok(undefined);
@@ -39,14 +37,7 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
         )
       : [Result.ok(undefined)];
 
-    const results = Result.combine([
-      emailOrError,
-      firstNameOrError,
-      middleNameOrError,
-      lastNameOrError,
-      phoneOrError,
-      ...devicesOrError,
-    ]);
+    const results = Result.combine([emailOrError, phoneOrError, ...devicesOrError]);
 
     if (results.isFailure) {
       logger.error(`Encountered errors in registering user ${results}`, results);
@@ -54,14 +45,14 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
     }
 
     try {
-      const firstNameValue = firstNameOrError.getValue();
+      const firstNameValue = firstNameOrError;
 
       if (!firstNameValue) {
         logger.error(`Invalid first name value in registration ${firstNameValue}`);
         throw new Error(`Invalid first name value in registration ${firstNameValue}`);
       }
 
-      const lastNameValue = lastNameOrError.getValue();
+      const lastNameValue = lastNameOrError;
       if (!lastNameValue) {
         throw new Error(`Invalid last name value in registration ${lastNameValue}`);
       }
@@ -71,7 +62,7 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
         throw new Error(`Invalid email value in registration ${emailValue}`);
       }
 
-      const middleNameValue = middleNameOrError.getValue();
+      const middleNameValue = middleNameOrError;
 
       const phoneValue = phoneOrError.getValue();
       if (!phoneValue) {

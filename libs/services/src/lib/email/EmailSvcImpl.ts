@@ -1,16 +1,16 @@
 import { inject, injectable } from 'inversify';
-import EmailSvc from '@notification/domain/sendemail/EmailSvc';
-import RestClient from '@restClient';
+import { EmailSvc } from '@domain';
+import { RestClient } from '@restClient';
 import types from '@di/modules';
 import logger from '@logger';
-import config from '@config';
+import env from '@envConfig';
 
 const {
   email: { from: defaultEmail },
   services: {
     email: { url, user, password },
   },
-} = config;
+} = env;
 
 @injectable()
 export default class EmailService implements EmailSvc {

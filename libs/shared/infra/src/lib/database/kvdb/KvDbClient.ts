@@ -1,10 +1,10 @@
 import { injectable } from 'inversify';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 import { KvDbConnectionException } from './exceptions';
 
 const {
-  kvdb: { host, port, user, password, db },
+  kvdb: { host, port },
 } = config;
 
 /**

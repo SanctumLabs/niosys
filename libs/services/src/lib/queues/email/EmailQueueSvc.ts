@@ -1,8 +1,8 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import QueueSvc from '@core/adapters/QueueSvc';
+import { QueueSvc } from '@core';
 import RabbitMqClient from '@rabbitMqClient';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 
 const {

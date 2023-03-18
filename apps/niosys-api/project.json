@@ -13,7 +13,7 @@
         "outputPath": "dist/apps/niosys-api",
         "format": ["cjs"],
         "bundle": false,
-        "main": "apps/niosys-api/src/main.ts",
+        "main": "apps/niosys-api/src/app.ts",
         "tsConfig": "apps/niosys-api/tsconfig.app.json",
         "assets": ["apps/niosys-api/src/assets"],
         "esbuildOptions": {

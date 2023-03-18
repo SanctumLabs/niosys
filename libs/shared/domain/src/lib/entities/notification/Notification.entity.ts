@@ -2,7 +2,7 @@ import { User } from '../user';
 import { AggregateRoot, UniqueEntityId } from '@entities';
 import { Guard } from '@utils';
 import { Email } from '../email';
-import PushNotificationEntity from '../pn';
+import { PushNotificationEntity } from '../pn';
 import { Sms } from '../sms';
 
 type EmailNotification = {

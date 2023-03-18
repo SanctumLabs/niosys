@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { Db, MongoClient, Collection, Document } from 'mongodb';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 
 const {

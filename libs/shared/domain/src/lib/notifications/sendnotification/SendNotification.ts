@@ -14,7 +14,7 @@ import UseCase from '../../UseCase';
 import UserRepository from '../../users/UserRepository';
 
 @injectable()
-export class SendNotification
+export default class SendNotification
   implements UseCase<SendNotificationRequest, Promise<SendNotificationResponse>>
 {
   private notificationSvc: NotificationSvc;

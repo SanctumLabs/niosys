@@ -1,1 +1,1 @@
-export * from './lib/shared-test-utils';
+export * from './lib';

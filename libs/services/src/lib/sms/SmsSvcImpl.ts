@@ -1,4 +1,4 @@
-import SmsSvc from '@notification/domain/sendsms/SmsSvc';
+import { SmsSvc } from '@domain';
 import { injectable } from 'inversify';
 
 @injectable()

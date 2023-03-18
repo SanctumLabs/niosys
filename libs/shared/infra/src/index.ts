@@ -1,1 +1,1 @@
-export * from './lib/shared-infra';
+export * from './lib';

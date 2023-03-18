@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { ConsumerGlobalConfig, ConsumerTopicConfig, KafkaConsumer } from 'node-rdkafka';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 
 const {

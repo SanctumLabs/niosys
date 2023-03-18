@@ -1,5 +1,5 @@
 {
-  "name": "shared-test-utils",
+  "name": "test-utils",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/test-utils/src",
   "projectType": "library",

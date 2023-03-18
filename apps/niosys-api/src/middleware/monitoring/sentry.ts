@@ -1,7 +1,7 @@
 import { Express } from 'express';
 import * as Sentry from '@sentry/node';
 import * as Tracing from '@sentry/tracing';
-import config from '@config';
+import config from '@envConfig';
 
 const {
   monitoring: {

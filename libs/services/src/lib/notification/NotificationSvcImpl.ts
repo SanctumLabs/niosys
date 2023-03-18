@@ -1,10 +1,9 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
-import NotificationSvc from '@notification/domain/sendnotification/NotificationSvc';
-import QueueSvc from '@core/adapters/QueueSvc';
-import Notification from '@modules/notification/domain/entities';
-import NotificationRepository from '@notification/domain/NotificationRepository';
+import { NotificationSvc } from '@domain';
+import { Notification, NotificationRepository } from '@domain';
+import { QueueSvc } from '@core';
 
 @injectable()
 export default class NotificationServiceImpl implements NotificationSvc {

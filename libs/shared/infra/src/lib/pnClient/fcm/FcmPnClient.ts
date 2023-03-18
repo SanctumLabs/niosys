@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import * as admin from 'firebase-admin';
-import config from '@config';
+import config from '@envConfig';
 import {
   MessagingDevicesResponse,
   NotificationMessagePayload,

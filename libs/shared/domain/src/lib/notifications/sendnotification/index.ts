@@ -1,3 +1,4 @@
-import { SendNotification } from './SendNotification';
+import SendNotification from './SendNotification';
+import NotificationSvc from './NotificationSvc';
 
-export default SendNotification;
+export { NotificationSvc, SendNotification };

@@ -30,14 +30,5 @@ export default {
   FcmNotificationSvc: Symbol.for('FcmNotificationSvc'),
   ApnNotificationSvc: Symbol.for('ApnNotificationSvc'),
   FCMPushNotificationClient: Symbol.for('FCMPushNotificationClient'),
-  ApnPushNotificationClient: Symbol.for('ApnPushNotificationClient'),
-  EmailWorker: Symbol.for('EmailWorker'),
-  EmailDltWorker: Symbol.for('EmailDltWorker'),
-  EmailRetryWorker: Symbol.for('EmailRetryWorker'),
-  SmsWorker: Symbol.for('SmsWorker'),
-  SmsDltWorker: Symbol.for('SmsDltWorker'),
-  SmsRetryWorker: Symbol.for('SmsRetryWorker'),
-  PnWorker: Symbol.for('PnWorker'),
-  PnDltWorker: Symbol.for('PnDltWorker'),
-  PnRetryWorker: Symbol.for('PnRetryWorker'),
+  ApnPushNotificationClient: Symbol.for('ApnPushNotificationClient')
 };

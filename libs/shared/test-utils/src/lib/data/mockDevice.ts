@@ -1,6 +1,6 @@
-import { UserDevice } from '@modules/devices/domain/entities';
-import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
 import { faker } from '@faker-js/faker';
+import { UserDevice } from '@domain';
+import { UniqueEntityId } from '@entities';
 
 export const createMockDevice = ({
   id = faker.datatype.uuid(),

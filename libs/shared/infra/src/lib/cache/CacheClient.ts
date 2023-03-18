@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { createClient, RedisClientType } from 'redis';
-import config from '@config';
+import config from '@envConfig';
 import logger from '@logger';
 import { CacheConnectionException, CacheException } from './exceptions';
 

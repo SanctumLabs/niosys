@@ -1,8 +1,6 @@
 import { faker } from '@faker-js/faker';
-import { UserDevice } from '@modules/devices/domain/entities';
-import { User, UserEmail, UserPhone } from '@modules/users/domain/entities';
-import Name from '@core/domain/entities/Name';
-import UniqueEntityId from '@core/domain/entities/UniqueEntityId';
+import { UserDevice, User, UserEmail, UserPhone } from '@domain';
+import { Name, UniqueEntityId } from '@entities';
 
 export const createMockUser = ({
   id = faker.datatype.uuid(),
@@ -30,17 +28,17 @@ export const createMockUser = ({
 }): User => {
   const userId = new UniqueEntityId(id);
 
-  const firstNameValue = Name.create(firstName).getValue();
+  const firstNameValue = Name.create(firstName);
   if (!firstNameValue) {
     throw new Error(`Failed to create Mock User first name ${firstNameValue}`);
   }
 
-  const middleNameValue = Name.create(middleName).getValue();
+  const middleNameValue = Name.create(middleName);
   if (!middleNameValue) {
     throw new Error(`Failed to create Mock User middle name ${middleNameValue}`);
   }
 
-  const lastNameValue = Name.create(lastName).getValue();
+  const lastNameValue = Name.create(lastName);
   if (!lastNameValue) {
     throw new Error(`Failed to create Mock User last name ${lastNameValue}`);
   }

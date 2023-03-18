@@ -7,7 +7,7 @@ import {
   SmsMessage,
   SmsParticipant,
 } from '../../entities';
-import PushNotificationEntity from '../../entities/pn';
+import { PushNotificationEntity } from '../../entities';
 import { SendNotificationError } from './exceptions';
 
 export const createEmailFromEmailPref = (

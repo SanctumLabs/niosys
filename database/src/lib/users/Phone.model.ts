@@ -1,6 +1,6 @@
-import { BaseEntity } from '@core/database/BaseEntity';
 import { UserModel } from './User.model';
 import { Column, Entity, ManyToOne } from 'typeorm';
+import { BaseEntity } from '../BaseEntity';
 
 @Entity({
   name: 'phones',

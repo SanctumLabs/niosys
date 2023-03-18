@@ -7,7 +7,7 @@ import {
 } from './SendPushNotification.types';
 import PushNotificationSvc from './PushNotificationSvc';
 import UseCase from '../../UseCase';
-import PushNotificationEntity from '../../entities/pn';
+import { PushNotificationEntity } from '../../entities';
 
 @injectable()
 export default class SendPushNotification

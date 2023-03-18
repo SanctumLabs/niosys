@@ -1,9 +1,11 @@
 import { DataSource } from 'typeorm';
-import dbConfig from '@dbConfig';
-import { UserModel } from '@users/database/User.model';
-import { DeviceModel } from '@modules/devices/database/Device.model';
+import env from '@envConfig';
+import { UserModel } from 'database/src/lib/users/User.model';
+import { DeviceModel } from 'database/src/lib/devices/Device.model';
 
-const { type, host, port, user, password, name, logging } = dbConfig;
+const {
+  db: { type, host, port, user, password, name, logging },
+} = env;
 
 export default new DataSource({
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
