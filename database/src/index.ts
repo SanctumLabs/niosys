@@ -1,1 +1,1 @@
-export * from './lib/datastore-datastore';
+export * from './lib';

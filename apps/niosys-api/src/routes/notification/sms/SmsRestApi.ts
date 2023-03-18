@@ -1,8 +1,8 @@
 import { inject } from 'inversify';
 import { controller } from 'inversify-express-utils';
 import types from '@di/modules';
-import SendSms from '@notification/domain/sendsms';
-import BaseRestApi from '@core/infra/BaseRestApi';
+import BaseRestApi from '../../BaseRestApi';
+import { SendSms } from '@domain';
 
 @controller(`/sms`)
 export default class SmsRestApi extends BaseRestApi {

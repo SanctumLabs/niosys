@@ -3,10 +3,10 @@ import { inject } from 'inversify';
 import { controller, httpPost, requestBody, response } from 'inversify-express-utils';
 import types from '@di/modules';
 import logger from '@logger';
-import BaseRestApi from '@core/infra/BaseRestApi';
 import { emailRequestSchema } from './schema';
-import SendEmail from '@notification/domain/sendemail';
-import { schemaValidator } from '@infra/api/utils/validator';
+import { schemaValidator } from '../../../utils/validator';
+import BaseRestApi from '../../BaseRestApi';
+import { SendEmail } from '@domain';
 
 @controller(`/email`)
 export default class EmailRestApi extends BaseRestApi {

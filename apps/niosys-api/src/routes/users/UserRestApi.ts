@@ -9,13 +9,12 @@ import {
   response,
 } from 'inversify-express-utils';
 import types from '@di/modules';
-import RegisterUser from '@users/domain/registeruser';
 import logger from '@logger';
 import UserMapper from './Mapper';
-import GetUserById from '@users/domain/getuserbyid/GetUserById';
 import BaseRestApi from '../BaseRestApi';
 import { userRegistrationRequestSchema } from './userapi.schema';
 import { schemaValidator } from '../../utils/validator';
+import { GetUserById, RegisterUser } from '@domain';
 
 @controller(`/users`)
 export default class UserRestApi extends BaseRestApi {

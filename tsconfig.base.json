@@ -20,12 +20,11 @@
       "@cacheClient": ["libs/shared/infra/src/lib/cache/index.ts"],
       "@config": ["config/src/index.ts"],
       "@core": ["libs/shared/core/src/index.ts"],
-      "@utils": ["libs/utils/src/index.ts"],
       "@datasource": ["libs/shared/infra/src/lib/database/db/Datasource.ts"],
       "@dbClient": ["libs/shared/infra/src/lib/database/db/index.ts"],
       "@di/*": ["config/src/lib/di/*"],
       "@docDbClient": ["libs/shared/infra/src/lib/database/docdb/index.ts"],
-      "@domain": ["libs/shared/domain/src/index.ts"],
+      "@domain": ["libs/shared/domain/src/lib/index.ts"],
       "@entities": ["libs/shared/core/src/lib/entities/index.ts"],
       "@envConfig": ["config/src/lib/env/index.ts"],
       "@fcmPnClient": ["libs/shared/infra/src/lib/pnClient/fcm/index.ts"],
@@ -38,11 +37,13 @@
       "@middleware/*": ["libs/shared/infra/src/lib/middleware/*"],
       "@pnClient": ["libs/shared/infra/src/lib/pnClient/index.ts"],
       "@rabbitMqClient": ["libs/shared/infra/src/lib/messaging/rabbitmq/index.ts"],
+      "@restClient": ["libs/restclient/src/index.ts"],
       "@server": ["libs/shared/infra/src/lib/server/index.ts"],
+      "@telemetry": ["libs/telemetry/src/index.ts"],
+      "@utils": ["libs/utils/src/index.ts"],
       "database": ["database/src/index.ts"],
-      "modules": ["modules/src/index.ts"],
-      "restclient": ["libs/restclient/src/index.ts"],
-      "services": ["libs/services/src/index.ts"]
+      "services": ["libs/services/src/index.ts"],
+      "@testUtils": ["libs/shared/test-utils/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

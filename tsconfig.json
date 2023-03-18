@@ -44,6 +44,6 @@
       "@workers/*": ["workers/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "apps/consumer/src/email", "libs/shared/test-utils/src/lib/data/mockDevice.ts", "libs/shared/domain/src/lib/entities/@types"],
   "exclude": ["node_modules", "build", "dist", ".vscode"]
 }

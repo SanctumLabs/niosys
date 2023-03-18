@@ -13,9 +13,8 @@ import logger from '@logger';
 import DeviceMapper from './Mapper';
 import { deviceRegistrationRequestSchema } from './schema';
 import BaseRestApi from '../BaseRestApi';
-import RegisterDevice from '../../../../../modules/src/lib/devices/domain/registerdevice';
-import { GetDeviceById } from '../../../../../modules/src/lib/devices/domain/getdevice';
 import { schemaValidator } from '../../utils/validator';
+import { GetDeviceById, RegisterDevice } from '@domain';
 
 @controller(`/devices`)
 export default class DeviceRestApi extends BaseRestApi {

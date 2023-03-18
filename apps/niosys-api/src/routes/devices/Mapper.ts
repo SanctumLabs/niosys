@@ -1,5 +1,5 @@
-import Mapper from '@core/adapters/Mapper';
-import { UserDevice } from '@modules/devices/domain/entities';
+import { Mapper } from '@core';
+import { UserDevice } from '@domain';
 
 export default class DeviceMapper implements Mapper<UserDevice, DeviceResponseDto> {
   map(entity: UserDevice): DeviceResponseDto {

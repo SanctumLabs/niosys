@@ -1,5 +1,5 @@
-import Mapper from '@core/adapters/Mapper';
-import { User } from '@modules/users/domain/entities';
+import { Mapper } from '@core';
+import { User } from '@domain';
 
 export default class UserMapper implements Mapper<User, UserResponseDto> {
   map(entity: User): UserResponseDto {

@@ -6,7 +6,7 @@ import logger from '@logger';
 import BaseRestApi from '../BaseRestApi';
 import { schemaValidator } from '../../utils/validator';
 import notificationRequestSchema from './schema';
-import SendNotification from '@notification/domain/sendnotification';
+import { SendNotification } from '@domain';
 
 @controller(`/notifications`)
 export default class NotificationRestApi extends BaseRestApi {
@@ -33,7 +33,7 @@ export default class NotificationRestApi extends BaseRestApi {
     const { userId, channels, notificationType } = payload;
 
     try {
-      const request: SendNotificationRequest = {
+      const request = {
         userId,
         channels,
         notificationType,
