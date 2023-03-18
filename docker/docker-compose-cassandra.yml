@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  prefsdb1:
+    image: cassandra:4.0.6
+    container_name: niosys-prefs-primary-db
+    hostname: niosys-prefs-primary-db
+    networks:
+      - prefs-network
+    volumes:
+      - prefsdb1:var/lib/cassandra
+
+volumes:
+  prefsdb1:
+
+networks:
+  prefs-network:
+    driver: bridge
