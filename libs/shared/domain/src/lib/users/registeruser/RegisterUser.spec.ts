@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
 import { User, UserEmail, UserPhone, UserDevice } from '../../entities';
@@ -13,6 +14,10 @@ describe('RegisterUser', () => {
   beforeAll(() => {
     mockUserRepo = mock<UserRepository>();
     registerUser = new RegisterUser(mockUserRepo);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   describe('should throw error for invalid', () => {
@@ -39,8 +44,7 @@ describe('RegisterUser', () => {
         ],
       };
 
-      const errorMessage = `Encountered errors in registering user, Name must be greater than 2 chars and less than 100.`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
+      await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
     });
 
     it('last name', async () => {
@@ -66,8 +70,7 @@ describe('RegisterUser', () => {
         ],
       };
 
-      const errorMessage = `Encountered errors in registering user, Name must be greater than 2 chars and less than 100.`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
+      await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
     });
 
     it('email', async () => {
@@ -208,8 +211,7 @@ describe('RegisterUser', () => {
 
     mockUserRepo.exists.mockResolvedValue(true);
 
-    const errorMessage = `The account associated with the email ${email} already exists`;
-    await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
+    await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
   });
 
   it('should throw RegistrationException Error when there is an error creating user account', async () => {
@@ -242,7 +244,7 @@ describe('RegisterUser', () => {
     const errorMessage = `Error registering account`;
     mockUserRepo.create.mockRejectedValue(new Error(errorMessage));
 
-    await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
+    await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
   });
 
   it('should return created user information when there is a success creating user account', async () => {

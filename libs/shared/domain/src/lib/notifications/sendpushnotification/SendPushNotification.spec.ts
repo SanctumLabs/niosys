@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import PushNotificationSvc from './PushNotificationSvc';
 import SendAndroidNotification from './SendPushNotification';
 import {
@@ -14,6 +15,10 @@ describe('SendPushNotification', () => {
   beforeAll(() => {
     mockPnSvc = mock<PushNotificationSvc>();
     sendAndroidNotification = new SendAndroidNotification(mockPnSvc);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   afterEach(() => {

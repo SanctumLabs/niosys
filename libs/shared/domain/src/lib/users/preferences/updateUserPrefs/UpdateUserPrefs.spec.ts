@@ -1,6 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import { UserPreferences } from '../../../entities';
 import UserPreferencesRepo from '../../UserPreferencesRepo';
 import UserRepository from '../../UserRepository';
@@ -15,6 +16,10 @@ describe('UpdateUserPrefs', () => {
     mockUserPrefsRepo = mock<UserPreferencesRepo>();
     mockUserRepo = mock<UserRepository>();
     updateUserPrefs = new UpdateUserPrefs(mockUserPrefsRepo, mockUserRepo);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   it('should throw Error if user does not exist', async () => {

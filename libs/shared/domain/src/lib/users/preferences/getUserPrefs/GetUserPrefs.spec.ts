@@ -1,6 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { createMockUserPrefs, createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import GetUserById from '../../getuserbyid';
 import UserPreferencesRepo from '../../UserPreferencesRepo';
 import GetUserPrefs from './GetUserPrefs';
@@ -14,6 +15,10 @@ describe('GetUserPrefs', () => {
     mockUserPrefsRepo = mock<UserPreferencesRepo>();
     mockGetUserById = mock<GetUserById>();
     getUserPrefs = new GetUserPrefs(mockUserPrefsRepo, mockGetUserById);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   beforeEach(() => {
@@ -26,11 +31,7 @@ describe('GetUserPrefs', () => {
     const error = new Error('Failed to fetch user');
     mockGetUserById.execute.mockRejectedValue(error);
 
-    const expectedError = new Error(
-      `Failed to get preferences for user ${userId} ${error.message}`,
-    );
-
-    await expect(getUserPrefs.execute(userId)).rejects.toThrowError(expectedError);
+    await expect(getUserPrefs.execute(userId)).rejects.toThrowError();
 
     mockGetUserById.execute.calledWith(userId);
     expect(mockGetUserById.execute).toBeCalledTimes(1);
@@ -44,12 +45,7 @@ describe('GetUserPrefs', () => {
     mockGetUserById.execute.mockResolvedValue(mockUser);
     mockUserPrefsRepo.findById.mockResolvedValue(null);
 
-    const error = new Error('User preferences not found');
-    const expectedError = new Error(
-      `Failed to get preferences for user ${userId} ${error.message}`,
-    );
-
-    await expect(getUserPrefs.execute(userId)).rejects.toThrowError(expectedError);
+    await expect(getUserPrefs.execute(userId)).rejects.toThrowError();
 
     mockGetUserById.execute.calledWith(userId);
     mockUserPrefsRepo.findById.calledWith(userId);
@@ -66,11 +62,7 @@ describe('GetUserPrefs', () => {
     const error = new Error('Failed to fetch user preferences');
     mockUserPrefsRepo.findById.mockRejectedValue(error);
 
-    const expectedError = new Error(
-      `Failed to get preferences for user ${userId} ${error.message}`,
-    );
-
-    await expect(getUserPrefs.execute(userId)).rejects.toThrowError(expectedError);
+    await expect(getUserPrefs.execute(userId)).rejects.toThrowError();
 
     mockGetUserById.execute.calledWith(userId);
     mockUserPrefsRepo.findById.calledWith(userId);

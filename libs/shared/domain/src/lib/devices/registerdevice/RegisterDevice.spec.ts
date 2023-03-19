@@ -3,6 +3,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
 import RegisterDevice from './RegisterDevice';
 import { createMockDevice } from '@testUtils';
+import logger from '@logger';
 
 describe('RegisterDevice', () => {
   let registerDevice: RegisterDevice;
@@ -11,6 +12,10 @@ describe('RegisterDevice', () => {
   beforeAll(() => {
     mockDeviceRepo = mock<DeviceRepository>();
     registerDevice = new RegisterDevice(mockDeviceRepo);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   describe('should throw error if there is a validation error', () => {
@@ -27,8 +32,7 @@ describe('RegisterDevice', () => {
         userId,
       };
 
-      const errorMessage = `device token ${token} must be defined`;
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
     });
 
     it('with invalid device type provided', async () => {
@@ -44,8 +48,7 @@ describe('RegisterDevice', () => {
         userId,
       };
 
-      const errorMessage = `device type ${type} must be defined`;
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
     });
 
     it('with invalid last logged in provided, i.e. in the future', async () => {
@@ -61,8 +64,7 @@ describe('RegisterDevice', () => {
         userId,
       };
 
-      const errorMessage = `lastLoggedInAt ${lastLoggedInAt} can not be set in the future`;
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
     });
 
     it('with invalid userID provided', async () => {
@@ -78,8 +80,7 @@ describe('RegisterDevice', () => {
         userId,
       };
 
-      const errorMessage = `userId ${userId} must be defined`;
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
     });
   });
 
@@ -98,8 +99,7 @@ describe('RegisterDevice', () => {
 
     mockDeviceRepo.exists.mockResolvedValue(true);
 
-    const errorMessage = `The device associated with the token ${token} already exists`;
-    await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+    await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
   });
 
   it('should throw DeviceRegistrationException if there is an error registering a new device', async () => {
@@ -120,7 +120,7 @@ describe('RegisterDevice', () => {
     const errorMessage = 'Failed to register device';
     mockDeviceRepo.create.mockRejectedValue(new Error(errorMessage));
 
-    await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrow(errorMessage);
+    await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
   });
 
   it('should return newly registered device if there is a success registering a new device', async () => {

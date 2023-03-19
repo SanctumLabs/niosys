@@ -103,6 +103,7 @@ export const createEmailFromEmailPref = (
     }
     return emailEntity;
   }
+  return;
 };
 
 export const createSmsFromSmsPref = (
@@ -178,6 +179,7 @@ export const createSmsFromSmsPref = (
     }
     return sms;
   }
+  return;
 };
 
 export const createPushNotificationFromPref = (
@@ -193,4 +195,5 @@ export const createPushNotificationFromPref = (
 
     return pushNotification;
   }
+  return;
 };

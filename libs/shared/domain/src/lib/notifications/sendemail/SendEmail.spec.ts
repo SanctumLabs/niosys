@@ -14,11 +14,11 @@ describe('SendEmail', () => {
   const sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
 
   beforeEach(() => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/ban-ts-comment
+    jest.resetAllMocks();
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     // eslint-disable-next-line @typescript-eslint/no-empty-function
-    jest.spyOn(logger, 'error').mockImplementation(() => {});
-    jest.resetAllMocks();
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   describe('should throw exception when there are validation issues', () => {
