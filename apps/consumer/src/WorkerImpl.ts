@@ -2,10 +2,10 @@ import amqplib from 'amqplib';
 import { inject, injectable, unmanaged } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
-import Worker from '@core/adapters/Worker';
+import { Worker } from '@core';
 import RabbitMqClient from '@rabbitMqClient';
-import { hashFn } from '@utils/hash';
 import CacheClient from '@cacheClient';
+import hashFn from 'libs/utils/src/lib/hash/hash';
 
 @injectable()
 export default abstract class WorkerImpl implements Worker {
