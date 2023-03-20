@@ -1,3 +1,3 @@
-import SmsQueueSvcImpl from './SmsQueueSvc';
+import SmsProducerSvc from './SmsProducerSvc';
 
-export default SmsQueueSvcImpl;
+export default SmsProducerSvc;

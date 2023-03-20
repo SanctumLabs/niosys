@@ -1,0 +1,44 @@
+import { ProducerSvc } from '@core';
+import KafkaProducerClient from '@kafkaProducerClient';
+import { inject, injectable, unmanaged } from 'inversify';
+import types from '@di/modules';
+import logger from '@logger';
+
+@injectable()
+export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
+  private topicName: string;
+  private partition: number;
+
+  @inject(types.kafkaProducerClient)
+  private kafkaProducerClient!: KafkaProducerClient;
+
+  public constructor(@unmanaged() topicName: string, @unmanaged() partition: number) {
+    this.topicName = topicName;
+    this.partition = partition;
+    this.kafkaProducerClient.connect();
+  }
+
+  async publish(message: T): Promise<unknown> {
+    logger.info(`Publishing message ${message} to topic ${this.topicName}`);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    const { publishedAt } = message;
+    const payload = JSON.stringify(message);
+    const messageBuffer = Buffer.from(payload);
+
+    try {
+      this.kafkaProducerClient.produce(
+        this.topicName,
+        this.partition,
+        messageBuffer,
+        null,
+        publishedAt.getUTCDate(),
+      );
+      return;
+    } catch (error) {
+      const errMessage = `Failed to publish message ${message} to topic: ${this.topicName}`;
+      logger.error(errMessage, error);
+      throw new Error(errMessage);
+    }
+  }
+}
