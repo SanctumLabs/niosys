@@ -1,4 +1,4 @@
-export type SendPushNotificationCommand = {
+export type SendPushNotificationRequest = {
   token: string;
   title: string;
   message: string;

@@ -2,16 +2,16 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
 import {
-  SendPushNotificationCommand,
+  SendPushNotificationRequest,
   SendPushNotificationResponse,
 } from './SendPushNotification.types';
-import PushNotificationSvc from './PushNotificationSvc';
+import PushNotificationSvc from '../PushNotificationSvc';
 import UseCase from '../../UseCase';
 import { PushNotificationEntity } from '../../entities';
 
 @injectable()
 export default class SendPushNotification
-  implements UseCase<SendPushNotificationCommand, SendPushNotificationResponse>
+  implements UseCase<SendPushNotificationRequest, SendPushNotificationResponse>
 {
   private pnSvc: PushNotificationSvc;
 
@@ -19,7 +19,7 @@ export default class SendPushNotification
     this.pnSvc = pnSvc;
   }
 
-  async execute(request: SendPushNotificationCommand): Promise<SendPushNotificationResponse> {
+  async execute(request: SendPushNotificationRequest): Promise<SendPushNotificationResponse> {
     try {
       const pushNotification = PushNotificationEntity.create({ ...request });
       await this.pnSvc.pushNotification(pushNotification);

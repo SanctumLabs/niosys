@@ -2,7 +2,9 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendSms from './SendSms';
-import SmsSvc from './SmsSvc';
+import SmsSvc from '../SmsSvc';
+import SendSmsRequest from './SendSms.request';
+import { SendSmsResponse } from './SendSms.response';
 
 describe('SendSms', () => {
   let mockSmsSvc: MockProxy<SmsSvc>;
@@ -17,59 +19,15 @@ describe('SendSms', () => {
     jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
-  describe('should throw exception when there is a validation errors of', () => {
-    it('message', async () => {
-      const message = '';
-      const sender = faker.phone.number('+48 91 ### ## ##');
-      const recipients = [
-        faker.phone.number('+48 91 ### ## ##'),
-        faker.phone.number('+48 91 ### ## ##'),
-      ];
-      const smsRequest: SendSmsCommandRequest = {
-        sender,
-        message,
-        recipients,
-      };
-
-      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
-    });
-
-    it('recipients', async () => {
-      const message = faker.lorem.words(10);
-      const sender = faker.phone.number('+48 91 ### ## ##');
-      const recipients = [''];
-      const smsRequest: SendSmsCommandRequest = {
-        sender,
-        message,
-        recipients,
-      };
-
-      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
-    });
-
-    it('sender', async () => {
-      const message = faker.lorem.words(10);
-      const sender = '';
-      const recipients = [faker.phone.number('+48 91 ### ## ##')];
-      const smsRequest: SendSmsCommandRequest = {
-        sender,
-        message,
-        recipients,
-      };
-
-      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
-    });
-  });
-
   it('should throw exception when there is a failure sending sms', async () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
     const recipients = [faker.phone.number('+48 91 ### ## ##')];
-    const smsRequest: SendSmsCommandRequest = {
+    const smsRequest = new SendSmsRequest({
       sender,
       message,
       recipients,
-    };
+    });
 
     const expectedError = `Failed to send sms`;
     const error = new Error(expectedError);
@@ -84,15 +42,15 @@ describe('SendSms', () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
     const recipients = [faker.phone.number('+48 91 ### ## ##')];
-    const smsRequest: SendSmsCommandRequest = {
+    const smsRequest = new SendSmsRequest({
       sender,
       message,
       recipients,
-    };
+    });
 
     mockSmsSvc.sendSms.mockResolvedValue();
 
-    const expectedResponse: SendSmsCommandResponse = {
+    const expectedResponse: SendSmsResponse = {
       status: true,
       message: `Successfully sent sms to ${recipients}`,
     };

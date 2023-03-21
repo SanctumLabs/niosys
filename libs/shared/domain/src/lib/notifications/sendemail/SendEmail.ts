@@ -8,6 +8,8 @@ import { UniqueEntityId } from '@entities';
 import UseCase from '../../UseCase';
 import { QueueSvc } from '@core';
 import { GetUserById } from '../../users';
+import SendEmailRequest from './SendEmail.request';
+import SendEmailResponse from './SendEmailResponse';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {
