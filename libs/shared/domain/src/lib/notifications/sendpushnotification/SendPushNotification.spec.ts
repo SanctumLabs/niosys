@@ -1,10 +1,10 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
-import PushNotificationSvc from './PushNotificationSvc';
+import PushNotificationSvc from '../PushNotificationSvc';
 import SendAndroidNotification from './SendPushNotification';
 import {
-  SendPushNotificationCommand,
+  SendPushNotificationRequest,
   SendPushNotificationResponse,
 } from './SendPushNotification.types';
 
@@ -30,7 +30,7 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = faker.lorem.words();
       const title = '';
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -46,7 +46,7 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = '';
       const title = faker.lorem.word();
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -62,7 +62,7 @@ describe('SendPushNotification', () => {
       const token = '';
       const message = faker.lorem.words();
       const title = faker.lorem.word();
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -79,7 +79,7 @@ describe('SendPushNotification', () => {
     const token = faker.datatype.uuid();
     const message = faker.lorem.words();
     const title = faker.lorem.word();
-    const notificationCommand: SendPushNotificationCommand = {
+    const notificationCommand: SendPushNotificationRequest = {
       title,
       message,
       token,
@@ -100,7 +100,7 @@ describe('SendPushNotification', () => {
     const token = faker.datatype.uuid();
     const message = faker.lorem.words();
     const title = faker.lorem.word();
-    const notificationCommand: SendPushNotificationCommand = {
+    const notificationCommand: SendPushNotificationRequest = {
       title,
       message,
       token,

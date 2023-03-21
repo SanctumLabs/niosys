@@ -81,7 +81,7 @@ describe('SendEmailRequest', () => {
           message,
           attachments: [attachment],
         });
-      }).rejects.toThrow();
+      }).toThrow();
     });
 
     it('should throw exception when there are validation issues when content is invalid', () => {
