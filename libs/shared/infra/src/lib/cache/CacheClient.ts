@@ -23,16 +23,7 @@ export default class CacheClient {
       },
     });
 
-    this.client
-      .connect()
-      .then(() => {
-        logger.debug(`CacheClient connected to ${host}:${port}`);
-      })
-      .catch((error) => {
-        const errMessage = `Failed to connect to cache server ${host}:${port}`;
-        logger.error(errMessage, error);
-        throw new CacheConnectionException(errMessage);
-      });
+    this.connect();
   }
 
   async connect() {

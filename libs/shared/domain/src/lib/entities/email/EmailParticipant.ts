@@ -20,14 +20,14 @@ export default class EmailParticipant extends ValueObject<EmailParticipantProps>
     }
 
     if (name) {
-      const nameOrError = Name.create(name);
-
-      if (!nameOrError) {
-        return Result.fail<EmailParticipant>(`Name ${name} is not valid`);
+      try {
+        const validName = Name.create(name || '');
+        return Result.ok<EmailParticipant>(new EmailParticipant({ email, name: validName.value }));
+      } catch (error) {
+        return Result.fail<EmailParticipant>(`Name ${name} is not valid. ${error}`);
       }
     }
-
-    return Result.ok<EmailParticipant>(new EmailParticipant({ email, name }));
+    return Result.ok<EmailParticipant>(new EmailParticipant({ email }));
   }
 
   get email(): string {

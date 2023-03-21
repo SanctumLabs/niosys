@@ -1,9 +1,6 @@
-import { inject, injectable } from 'inversify';
-import types from '@di/modules';
-import { QueueSvc } from '@core';
-import RabbitMqClient from '@rabbitMqClient';
+import { injectable } from 'inversify';
 import config from '@envConfig';
-import logger from '@logger';
+import QueueSvcImpl from '../QueueSvcImpl';
 
 const {
   broker: {
@@ -16,45 +13,12 @@ const {
 } = config;
 
 @injectable()
-export default class EmailQueueSvcImpl implements QueueSvc {
-  private rabbitMqClient: RabbitMqClient;
-
-  constructor(@inject(types.RabbitMqClient) rabbitMqClient: RabbitMqClient) {
-    this.rabbitMqClient = rabbitMqClient;
-    this.rabbitMqClient
-      .channel()
-      .then((chan) => {
-        chan.assertQueue(name, {
-          durable: true,
-          deadLetterExchange: dlx,
-        });
-      })
-      .catch((err) => {
-        logger.error(`Failed to create email channel`, err);
-      });
+export default class EmailQueueSvcImpl extends QueueSvcImpl<EmailNotificationMessage> {
+  constructor() {
+    super(name, dlx);
   }
 
-  async send(message: EmailNotificationMessage): Promise<unknown> {
-    logger.info(`Sending Message ${message} to queue ${name}`);
-
-    const { publishedAt, id } = message;
-    try {
-      const payload = JSON.stringify(message);
-
-      const channel = await this.rabbitMqClient.channel();
-
-      channel.sendToQueue(name, Buffer.from(payload), {
-        persistent: true,
-        contentType: 'application/json',
-        timestamp: publishedAt.getDate(),
-        correlationId: id,
-        messageId: id,
-      });
-      return;
-    } catch (error) {
-      const errMessage = `Failed to send message ${message} to queue: ${name}`;
-      logger.error(errMessage, error);
-      throw new Error(errMessage);
-    }
+  override async send(message: EmailNotificationMessage): Promise<unknown> {
+    return await super.send(message);
   }
 }

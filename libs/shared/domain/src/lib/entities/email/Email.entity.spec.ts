@@ -7,10 +7,11 @@ import EmailSubject from './EmailSubject';
 describe('Email', () => {
   it('should create a valid Email entity with valid values', () => {
     const emailAddress = faker.internet.exampleEmail();
+    const name = faker.name.fullName();
     const subject = faker.lorem.word(5);
     const message = faker.lorem.words();
 
-    const emailParticipant = EmailParticipant.create({ email: emailAddress });
+    const emailParticipant = EmailParticipant.create({ email: emailAddress, name });
 
     expect(emailParticipant.errorValue()).toBeUndefined();
     expect(emailParticipant.isFailure).toEqual(false);
@@ -51,7 +52,7 @@ describe('Email', () => {
 
       expect(emailValue?.id).toBeDefined();
       expect(emailValue?.attachments).toBeUndefined();
-      expect(emailValue?.recipientName).toBeUndefined();
+      expect(emailValue?.recipientName).toEqual(name);
       expect(emailValue?.recipientEmail).toEqual(emailAddress);
       expect(emailValue?.subject).toEqual(subject);
       expect(emailValue?.message).toEqual(message);

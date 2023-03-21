@@ -3,7 +3,6 @@ import camelCase from 'lodash/camelCase';
 import snakeCase from 'lodash/snakeCase';
 import keyBy from 'lodash/keyBy';
 import phoneLib from 'google-libphonenumber';
-import logger from '@logger';
 
 const phoneUtil = phoneLib.PhoneNumberUtil.getInstance();
 
@@ -45,7 +44,6 @@ export const isPhoneValid = (phoneNumber: string): boolean => {
     const phone = phoneUtil.parse(phoneNumber);
     return phoneUtil.isPossibleNumber(phone);
   } catch (error) {
-    logger.error(`Failed to validate phone number ${phoneNumber}`, error);
     return false;
   }
 };

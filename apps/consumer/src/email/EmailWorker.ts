@@ -1,9 +1,9 @@
 import amqplib from 'amqplib';
-import config from '@config';
+import config from '@envConfig';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { WorkerException } from '@workers/exceptions';
-import WorkerImpl from '@workers/WorkerImpl';
+import { WorkerException } from '../exceptions';
+import WorkerImpl from '../WorkerImpl';
 import EmailSvc from '@emailSvc';
 
 const {

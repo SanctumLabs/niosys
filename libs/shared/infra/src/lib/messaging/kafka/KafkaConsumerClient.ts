@@ -47,7 +47,7 @@ export default class KafkaConsumerClient {
     try {
       this.consumer.subscribe(topics);
     } catch (error) {
-      const errMsg = `BrokerConsumer failed to subscribe to ${topics}`;
+      const errMsg = `KafkaConsumer failed to subscribe to ${topics}`;
       logger.error(errMsg, error);
       throw new Error(errMsg);
     }
@@ -57,7 +57,7 @@ export default class KafkaConsumerClient {
     try {
       this.consumer.consume();
     } catch (error) {
-      const errMsg = `BrokerConsumer failed to consume messages`;
+      const errMsg = `KafkaConsumer failed to consume messages`;
       logger.error(errMsg, error);
       throw new Error(errMsg);
     }

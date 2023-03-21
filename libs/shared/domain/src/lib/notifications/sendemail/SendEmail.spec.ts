@@ -1,7 +1,7 @@
 // import QueueSvc from '@core/adapters/QueueSvc';
 import { UniqueEntityId } from '@entities';
 import { faker } from '@faker-js/faker';
-import { createMockUser } from '@testUtils/data/mockUser';
+import { createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendEmail from './SendEmail';
@@ -14,11 +14,11 @@ describe('SendEmail', () => {
   const sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
 
   beforeEach(() => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/ban-ts-comment
+    jest.resetAllMocks();
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     // eslint-disable-next-line @typescript-eslint/no-empty-function
-    jest.spyOn(logger, 'error').mockImplementation(() => {});
-    jest.resetAllMocks();
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   describe('should throw exception when there are validation issues', () => {
@@ -168,7 +168,7 @@ describe('SendEmail', () => {
 
     const notificationId = new UniqueEntityId();
 
-    const expectedEmailNotification: EmailNotificationMessage = {
+    const expectedEmailNotification = {
       id: notificationId.toValue(),
       userId: userId,
       email,
@@ -222,7 +222,7 @@ describe('SendEmail', () => {
 
     const notificationId = new UniqueEntityId();
 
-    const expectedEmailNotification: EmailNotificationMessage = {
+    const expectedEmailNotification = {
       id: notificationId.toValue(),
       userId: userId,
       email,

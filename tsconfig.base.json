@@ -7,6 +7,8 @@
     "moduleResolution": "node",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
+    "esModuleInterop": true,
+    "noPropertyAccessFromIndexSignature": false,
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
@@ -47,5 +49,6 @@
       "@consumerApp/*": ["apps/consumer/*"]
     }
   },
+  "include": [ "./config/src/lib/@types/env.d.ts", "./libs/shared/domain/lib/**/*.d.ts" ],
   "exclude": ["node_modules", "tmp"]
 }

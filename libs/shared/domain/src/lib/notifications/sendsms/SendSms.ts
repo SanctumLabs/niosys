@@ -27,9 +27,8 @@ export default class SendSms
     const results = Result.combine([senderOrError, messageOrError, ...recipientsOrError]);
 
     if (results.isFailure) {
-      const defaultErr = `Failed to send sms to ${recipients}. Validation errors`;
       const err = results.errorValue();
-      logger.error(defaultErr, err);
+      const defaultErr = `Failed to send sms to ${recipients}. ${err}`;
       throw new SendSmsException({
         name: 'UNKNOWN_EXCEPTION',
         message: defaultErr,

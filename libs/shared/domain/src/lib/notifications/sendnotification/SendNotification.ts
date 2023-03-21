@@ -136,7 +136,7 @@ export default class SendNotification
       logger.error(`Failed to send out notification to userId ${userId}`, error);
       throw new SendNotificationError({
         name: 'SEND_NOTIFICATION_ERROR',
-        message: `Failed to send out notification to userId ${userId}`,
+        message: `Failed to send out notification to userId ${userId}, ${error}`,
         cause: error as Error,
       });
     }

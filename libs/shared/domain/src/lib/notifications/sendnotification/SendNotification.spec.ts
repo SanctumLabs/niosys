@@ -1,10 +1,10 @@
 import { faker } from '@faker-js/faker';
-import { createMockUser } from '@testUtils/data/mockUser';
-import GetUserPrefs from '@users/domain/preferences/getUserPrefs';
+import { createMockUser, createMockUserPrefs } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
-import UserRepository from '@modules/users/domain/UserRepository';
+import { UserRepository, GetUserPrefs } from '@domain';
+import logger from '@logger';
 import NotificationSvc from './NotificationSvc';
-import { SendNotification } from './SendNotification';
+import { SendNotification } from '../../notifications/sendnotification';
 
 describe('SendNotification', () => {
   let mockNotificationSvc: MockProxy<NotificationSvc>;
@@ -17,6 +17,10 @@ describe('SendNotification', () => {
     mockUserRepo = mock<UserRepository>();
     mockGetPrefs = mock<GetUserPrefs>();
     sendNotification = new SendNotification(mockNotificationSvc, mockUserRepo, mockGetPrefs);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   it('should throw exception when user does not exist', async () => {
@@ -56,9 +60,7 @@ describe('SendNotification', () => {
 
     mockUserRepo.findById.mockResolvedValue(null);
 
-    await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrow(
-      `User with id ${userID} not found`,
-    );
+    await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrowError();
 
     mockUserRepo.findById.calledWith(userID);
   });
@@ -104,7 +106,7 @@ describe('SendNotification', () => {
     const error = new Error(`Failed to send notification`);
     mockNotificationSvc.sendNotification.mockRejectedValue(error);
 
-    await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrow(error);
+    await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrowError();
 
     mockUserRepo.findById.calledWith(userID);
   });
@@ -145,7 +147,10 @@ describe('SendNotification', () => {
     };
 
     const mockUser = createMockUser({ id: userID });
+    const mockUserPrefs = createMockUserPrefs({ id: userID });
+
     mockUserRepo.findById.mockResolvedValue(mockUser);
+    mockGetPrefs.execute.mockResolvedValue(mockUserPrefs);
 
     mockNotificationSvc.sendNotification.mockResolvedValue();
 

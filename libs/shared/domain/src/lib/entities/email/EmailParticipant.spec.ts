@@ -14,16 +14,16 @@ describe('EmailParticipant', () => {
     expect(emailParticipant.errorValue()).toBeDefined();
   });
 
-  it('should return error for invalid name if provided', () => {
+  it('should return success for valid name with 1 character if provided', () => {
     const props = {
       email: faker.internet.email(),
       name: 'J',
     };
 
     const emailParticipant = EmailParticipant.create(props);
-    expect(emailParticipant.isFailure).toBeTruthy();
-    expect(emailParticipant.isSuccess).toBeFalsy();
-    expect(emailParticipant.errorValue()).toBeDefined();
+    expect(emailParticipant.isFailure).toBeFalsy();
+    expect(emailParticipant.isSuccess).toBeTruthy();
+    expect(emailParticipant.errorValue()).toBeUndefined();
   });
 
   it('should return value for valid props', () => {

@@ -7,4 +7,5 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../../coverage/database',
+  setupFiles: ['../scripts/tests/setup-tests.ts'],
 };

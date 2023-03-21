@@ -7,7 +7,9 @@ import {
 } from 'firebase-admin/lib/messaging/messaging-api';
 
 const {
-  pn: { projectId },
+  pn: {
+    ios: { projectId },
+  },
 } = config;
 
 const notificationOptions = {

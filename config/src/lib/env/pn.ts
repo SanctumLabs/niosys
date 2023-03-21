@@ -1,3 +1,8 @@
 export default {
-    projectId: process.env.PROJECT_ID,
+    fcm: {
+        projectId: process.env.FCM_PROJECT_ID,
+    },
+    ios: {
+        projectId: process.env.FCM_PROJECT_ID,
+    }
 }

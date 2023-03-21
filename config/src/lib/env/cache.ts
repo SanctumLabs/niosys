@@ -1,9 +1,9 @@
 export default {
-    db: process.env.CACHE_DB || 0,
-    host: process.env.CACHE_HOST || 'localhost',
-    port: process.env.CACHE_PORT || 6379,
-    user: process.env.CACHE_USER || 'niosysUser' ,
-    password: process.env.CACHE_PASSWORD || 'niosysPassword',
-    logging: process.env.CACHE_LOGGING || false,
+    db: process.env.REDIS_DB || 0,
+    host: process.env.REDIS_HOST || 'localhost',
+    port: process.env.REDIS_PORT || 6379,
+    user: process.env.REDIS_USER || 'niosysUser' ,
+    password: process.env.REDIS_PASSWORD || 'niosysPassword',
+    logging: process.env.REDIS_LOGGING || false,
   };
   

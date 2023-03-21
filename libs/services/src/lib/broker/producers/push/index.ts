@@ -1,3 +1,4 @@
-import PnQueueSvcImpl from './PnQueueSvc';
+import IosPnProducer from './IosPnProducerSvc';
+import AndroidPnProducer from './AndroidPnProducerSvc';
 
-export default PnQueueSvcImpl;
+export { AndroidPnProducer, IosPnProducer };

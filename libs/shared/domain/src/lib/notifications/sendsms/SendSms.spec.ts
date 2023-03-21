@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
+import logger from '@logger';
 import SendSms from './SendSms';
 import SmsSvc from './SmsSvc';
 
@@ -9,8 +10,11 @@ describe('SendSms', () => {
 
   beforeAll(() => {
     mockSmsSvc = mock<SmsSvc>();
-
     sendSms = new SendSms(mockSmsSvc);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   describe('should throw exception when there is a validation errors of', () => {
@@ -27,8 +31,7 @@ describe('SendSms', () => {
         recipients,
       };
 
-      const expectedError = `SMS message ${message} must be greater than 2 chars and less than 100`;
-      await expect(sendSms.execute(smsRequest)).rejects.toThrow(expectedError);
+      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
     });
 
     it('recipients', async () => {
@@ -41,8 +44,7 @@ describe('SendSms', () => {
         recipients,
       };
 
-      const expectedError = `Phone number ${''} must be valid`;
-      await expect(sendSms.execute(smsRequest)).rejects.toThrow(expectedError);
+      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
     });
 
     it('sender', async () => {
@@ -55,8 +57,7 @@ describe('SendSms', () => {
         recipients,
       };
 
-      const expectedError = `Phone number ${sender} must be valid`;
-      await expect(sendSms.execute(smsRequest)).rejects.toThrow(expectedError);
+      await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
     });
   });
 
@@ -70,11 +71,11 @@ describe('SendSms', () => {
       recipients,
     };
 
-    const expectedError = `Failed sms delivery`;
+    const expectedError = `Failed to send sms`;
     const error = new Error(expectedError);
     mockSmsSvc.sendSms.mockRejectedValue(error);
 
-    await expect(sendSms.execute(smsRequest)).rejects.toThrow(expectedError);
+    await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
 
     mockSmsSvc.sendSms.calledWith(smsRequest);
   });

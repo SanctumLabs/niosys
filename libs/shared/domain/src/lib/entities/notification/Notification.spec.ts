@@ -1,11 +1,16 @@
 import { faker } from '@faker-js/faker';
-import { createMockUser } from '@testUtils/data/mockUser';
-import { EmailMessage, EmailParticipant, EmailSubject } from '../sendemail/entities';
-import Email from '../sendemail/entities/Email.entity';
-import PushNotificationEntity from '../sendpushnotification/PushNotification.entity';
-import { SmsMessage, SmsParticipant } from '../sendsms/entities';
-import Sms from '../sendsms/entities/Sms.entity';
-import Notification from './Notification.entity';
+import { createMockUser } from '@testUtils';
+import {
+  Email,
+  EmailMessage,
+  EmailParticipant,
+  EmailSubject,
+  PushNotificationEntity,
+  SmsMessage,
+  SmsParticipant,
+  Sms,
+  Notification,
+} from '../../entities';
 
 describe('Notification', () => {
   it('should throw for missing sms, email & push types of notifications', () => {

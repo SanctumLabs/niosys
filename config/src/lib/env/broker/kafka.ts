@@ -23,6 +23,7 @@ const KafkaAutoOffSetReset = (offsetReset: string | undefined) : ConsumerTopicCo
 
 export default {
     bootstrapServers: process.env.KAFKA_BOOTSTRAP_SERVERS || 'http://localhost:9092',
+    partition: process.env.KAFKA_DEFAULT_PARTITION || 3,
     security: {
       protocol: KafkaSecurityProtocol(process.env.KAFKA_SECURITY_PROTOCOL || undefined),
       saslUsername: process.env.KAFKA_SASL_USERNAME || "",
@@ -33,26 +34,29 @@ export default {
       email: { 
         name: process.env.KAFKA_TOPIC_EMAIL_NAME || 'email-topic' ,
         partition: process.env.KAFKA_TOPIC_EMAIL_PARTITION || 3,
-        retryQueue: process.env.KAFKA_TOPIC_EMAIL_RETRY || 'email-queue-retry',
-        dltQueue: process.env.KAFKA_TOPIC_EMAIL_DLT || 'email-queue-dlt',        
+        retryTopic: process.env.KAFKA_TOPIC_EMAIL_RETRY || 'email-topic-retry',
+        deadLetterTopic: process.env.KAFKA_TOPIC_EMAIL_DLT || 'email-dead-letter-topic',        
       },
       sms: {
-        name: process.env.KAFKA_TOPIC_SMS || 'sms-queue',
-        dlx: process.env.KAFKA_TOPIC_SMS_DLX || 'sms-queue-dlx',
-        retryQueue: process.env.KAFKA_TOPIC_SMS_RETRY || 'sms-queue-retry',
-        dltQueue: process.env.KAFKA_TOPIC_SMS_DLT || 'sms-queue-dlt',
+        name: process.env.KAFKA_TOPIC_SMS || 'sms-topic',
+        retryQueue: process.env.KAFKA_TOPIC_SMS_RETRY || 'sms-topic-retry',
+        partition: process.env.KAFKA_TOPIC_SMS_PARTITION || 3,
+        deadLetterTopic: process.env.KAFKA_TOPIC_SMS_DLT || 'sms-dead-letter-topic',
       },
       iospn: { 
-        name: process.env.KAFKA_TOPIC_PN || 'pn-queue', 
-        dlx: process.env.KAFKA_TOPIC_PN_DLX || 'pn-queue-dlx',
-        retryQueue: process.env.KAFKA_TOPIC_PN_RETRY || 'pn-queue-retry',
-        dltQueue: process.env.KAFKA_TOPIC_PN_DLT || 'pn-queue-dlt',
+        name: process.env.KAFKA_TOPIC_PN || 'iospn-topic', 
+        partition: process.env.KAFKA_TOPIC_PN_PARTITION || 3,
+        retryTopic: process.env.KAFKA_TOPIC_PN_RETRY || 'iospn-topic-retry',
+        deadLetterTopic: process.env.KAFKA_TOPIC_PN_DLT || 'iospn-dead-letter-topic',
       },
       androidpn: {
-
+        name: process.env.KAFKA_TOPIC_PN || 'android-pn-topic', 
+        partition: process.env.KAFKA_TOPIC_PN_PARTITION || 3,
+        retryTopic: process.env.KAFKA_TOPIC_PN_RETRY || 'android-pn-topic-retry',
+        deadLetterTopic: process.env.KAFKA_TOPIC_PN_DLT || 'android-pn-dead-letter-topic',
       }    
     },
     consumer: {
-      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET)
+      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'latest')
     }
 }

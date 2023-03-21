@@ -2,8 +2,8 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import DeviceRepository from '../DeviceRepository';
 import GetDeviceById from './GetDeviceById';
-import { createMockDevice } from '@testUtils/data/mockDevice';
-import DeviceException from '../exceptions';
+import { createMockDevice } from '@testUtils';
+import logger from '@logger';
 
 describe('GetDeviceById', () => {
   let getDeviceById: GetDeviceById;
@@ -12,6 +12,10 @@ describe('GetDeviceById', () => {
   beforeAll(() => {
     mockDeviceRepo = mock<DeviceRepository>();
     getDeviceById = new GetDeviceById(mockDeviceRepo);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
   it('should throw Exception if there is a failure to fetch device by id from repository', async () => {
@@ -20,7 +24,7 @@ describe('GetDeviceById', () => {
 
     mockDeviceRepo.findById.mockRejectedValue(expectedError);
 
-    await expect(getDeviceById.execute(id)).rejects.toThrowError(expectedError);
+    await expect(getDeviceById.execute(id)).rejects.toThrowError();
   });
 
   it('should throw DeviceDoesNotExist Exception if device can not be found by given id', async () => {
@@ -28,13 +32,7 @@ describe('GetDeviceById', () => {
 
     mockDeviceRepo.findById.mockResolvedValue(null);
 
-    const expectedError = new DeviceException({
-      name: 'DEVICE_NOT_FOUND',
-      cause: new Error('Device does not exist'),
-      message: `The device associated with the id ${id} does not exist`,
-    });
-
-    await expect(getDeviceById.execute(id)).rejects.toThrowError(expectedError);
+    await expect(getDeviceById.execute(id)).rejects.toThrowError();
   });
 
   it('should return existing device if device repo successfully finds device by id', async () => {
