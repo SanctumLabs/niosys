@@ -14,7 +14,7 @@ import UserMapper from './Mapper';
 import BaseRestApi from '../BaseRestApi';
 import { userRegistrationRequestSchema } from './userapi.schema';
 import { schemaValidator } from '../../utils/validator';
-import { GetUserById, RegisterUser } from '@domain';
+import { GetUserById, RegisterUser, RegisterUserRequest } from '@domain';
 
 @controller(`/users`)
 export default class UserRestApi extends BaseRestApi {
@@ -45,7 +45,7 @@ export default class UserRestApi extends BaseRestApi {
     const deviceTokens = devices ? devices.map(({ token, type }) => ({ token, type })) : [];
 
     try {
-      const user = await this.registerUserSvc.execute({
+      const registerUserRequest = new RegisterUserRequest({
         userId,
         firstName,
         middleName,
@@ -54,6 +54,8 @@ export default class UserRestApi extends BaseRestApi {
         phoneNumber,
         deviceTokens,
       });
+
+      const user = await this.registerUserSvc.execute(registerUserRequest);
 
       const response = UserMapper.toDto(user);
       return res.status(200).json({ message: 'Successfully registered user', data: response });

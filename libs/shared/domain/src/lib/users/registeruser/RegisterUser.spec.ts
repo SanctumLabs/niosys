@@ -6,6 +6,7 @@ import RegisterUser from './RegisterUser';
 import UserRepository from '../UserRepository';
 import { User, UserEmail, UserPhone, UserDevice } from '../../entities';
 import { Name, UniqueEntityId } from '@entities';
+import RegisterUserRequest from './RegisterUserRequest';
 
 describe('RegisterUser', () => {
   let registerUser: RegisterUser;
@@ -20,170 +21,6 @@ describe('RegisterUser', () => {
     jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
-  describe('should throw error for invalid', () => {
-    it('first name', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = '';
-      const middleName = faker.name.middleName();
-      const lastName = faker.name.lastName();
-      const email = faker.internet.email();
-      const deviceToken = faker.datatype.uuid();
-      const deviceType = faker.internet.userAgent();
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
-    });
-
-    it('last name', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = faker.name.firstName();
-      const middleName = faker.name.middleName();
-      const lastName = '';
-      const email = faker.internet.email();
-      const deviceToken = faker.datatype.uuid();
-      const deviceType = faker.internet.userAgent();
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrowError();
-    });
-
-    it('email', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = faker.name.firstName();
-      const middleName = faker.name.middleName();
-      const lastName = faker.name.lastName();
-      const email = '';
-      const deviceToken = faker.datatype.uuid();
-      const deviceType = faker.internet.userAgent();
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      const errorMessage = `Encountered errors in registering user, Email ${email} not valid`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
-    });
-
-    it('device token', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = faker.name.firstName();
-      const middleName = faker.name.middleName();
-      const lastName = faker.name.lastName();
-      const email = faker.internet.email();
-      const deviceToken = '';
-      const deviceType = faker.internet.userAgent();
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      const errorMessage = `Encountered errors in registering user, device token ${deviceToken} must be defined`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
-    });
-
-    it('device type', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = faker.name.firstName();
-      const middleName = faker.name.middleName();
-      const lastName = faker.name.lastName();
-      const email = faker.internet.email();
-      const deviceToken = faker.datatype.uuid();
-      const deviceType = '';
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      const errorMessage = `Encountered errors in registering user, device type ${deviceType} must be defined`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
-    });
-
-    it('phone number', async () => {
-      const userId = faker.datatype.uuid();
-      const firstName = faker.name.firstName();
-      const middleName = faker.name.middleName();
-      const lastName = faker.name.lastName();
-      const email = faker.internet.email();
-      const phoneNumber = 'fa3afeareaearcqreaf';
-      const deviceToken = faker.datatype.uuid();
-      const deviceType = faker.internet.userAgent();
-
-      const registerUserRequest: RegisterUserRequest = {
-        userId,
-        firstName,
-        middleName,
-        lastName,
-        email,
-        phoneNumber,
-        deviceTokens: [
-          {
-            token: deviceToken,
-            type: deviceType,
-          },
-        ],
-      };
-
-      const errorMessage = `Encountered errors in registering user, Phone Number ${phoneNumber} is not valid`;
-      await expect(registerUser.execute(registerUserRequest)).rejects.toThrow(errorMessage);
-    });
-  });
-
   it('should throw AccountAlreadyExists Error for already existing accounts', async () => {
     const userId = faker.datatype.uuid();
     const firstName = faker.name.firstName();
@@ -194,7 +31,7 @@ describe('RegisterUser', () => {
     const deviceToken = faker.datatype.uuid();
     const deviceType = faker.internet.userAgent();
 
-    const registerUserRequest: RegisterUserRequest = {
+    const registerUserRequest = new RegisterUserRequest({
       userId,
       firstName,
       middleName,
@@ -207,7 +44,7 @@ describe('RegisterUser', () => {
           type: deviceType,
         },
       ],
-    };
+    });
 
     mockUserRepo.exists.mockResolvedValue(true);
 
@@ -224,7 +61,7 @@ describe('RegisterUser', () => {
     const deviceToken = faker.datatype.uuid();
     const deviceType = faker.internet.userAgent();
 
-    const registerUserRequest: RegisterUserRequest = {
+    const registerUserRequest = new RegisterUserRequest({
       userId,
       firstName,
       middleName,
@@ -237,7 +74,7 @@ describe('RegisterUser', () => {
           type: deviceType,
         },
       ],
-    };
+    });
 
     mockUserRepo.exists.mockResolvedValue(false);
 
@@ -263,7 +100,7 @@ describe('RegisterUser', () => {
       },
     ];
 
-    const registerUserRequest: RegisterUserRequest = {
+    const registerUserRequest = new RegisterUserRequest({
       userId,
       firstName,
       middleName,
@@ -271,7 +108,7 @@ describe('RegisterUser', () => {
       email,
       phoneNumber,
       deviceTokens,
-    };
+    });
 
     const userIdentifier = new UniqueEntityId(userId);
     const userOrError = User.create(

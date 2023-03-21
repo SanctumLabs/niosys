@@ -49,6 +49,6 @@
       "@consumerApp/*": ["apps/consumer/*"]
     }
   },
-  "include": [ "./config/src/lib/@types/env.d.ts", "./libs/shared/domain/lib/**/*.d.ts" ],
+  "include": [ "./config/src/lib/@types/env.d.ts", "./libs/shared/domain/src/lib/**/*.d.ts"],
   "exclude": ["node_modules", "tmp"]
 }
