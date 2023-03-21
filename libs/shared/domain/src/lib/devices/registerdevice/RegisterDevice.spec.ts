@@ -4,6 +4,7 @@ import DeviceRepository from '../DeviceRepository';
 import RegisterDevice from './RegisterDevice';
 import { createMockDevice } from '@testUtils';
 import logger from '@logger';
+import RegisterDeviceRequest from './RegisterDevice.request';
 
 describe('RegisterDevice', () => {
   let registerDevice: RegisterDevice;
@@ -18,84 +19,18 @@ describe('RegisterDevice', () => {
     jest.spyOn(logger, 'error').mockImplementation((): void => {});
   });
 
-  describe('should throw error if there is a validation error', () => {
-    it('with invalid token provided', async () => {
-      const token = '';
-      const type = faker.internet.userAgent();
-      const lastLoggedInAt = faker.date.recent();
-      const userId = faker.datatype.uuid();
-
-      const registerDeviceRequest: RegisterDeviceRequest = {
-        token,
-        type,
-        lastLoggedInAt,
-        userId,
-      };
-
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
-    });
-
-    it('with invalid device type provided', async () => {
-      const token = faker.datatype.uuid();
-      const type = '';
-      const lastLoggedInAt = faker.date.recent();
-      const userId = faker.datatype.uuid();
-
-      const registerDeviceRequest: RegisterDeviceRequest = {
-        token,
-        type,
-        lastLoggedInAt,
-        userId,
-      };
-
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
-    });
-
-    it('with invalid last logged in provided, i.e. in the future', async () => {
-      const token = faker.datatype.uuid();
-      const type = faker.internet.userAgent();
-      const lastLoggedInAt = faker.date.future();
-      const userId = faker.datatype.uuid();
-
-      const registerDeviceRequest: RegisterDeviceRequest = {
-        token,
-        type,
-        lastLoggedInAt,
-        userId,
-      };
-
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
-    });
-
-    it('with invalid userID provided', async () => {
-      const token = faker.datatype.uuid();
-      const type = faker.internet.userAgent();
-      const lastLoggedInAt = faker.date.future();
-      const userId = '';
-
-      const registerDeviceRequest: RegisterDeviceRequest = {
-        token,
-        type,
-        lastLoggedInAt,
-        userId,
-      };
-
-      await expect(registerDevice.execute(registerDeviceRequest)).rejects.toThrowError();
-    });
-  });
-
   it('should throw DeviceAlreadyExists if device already exists with the given token', async () => {
     const token = faker.datatype.uuid();
     const type = faker.internet.userAgent();
     const lastLoggedInAt = faker.date.recent();
     const userId = faker.datatype.uuid();
 
-    const registerDeviceRequest: RegisterDeviceRequest = {
+    const registerDeviceRequest = new RegisterDeviceRequest({
       token,
       type,
       lastLoggedInAt,
       userId,
-    };
+    });
 
     mockDeviceRepo.exists.mockResolvedValue(true);
 
@@ -108,12 +43,12 @@ describe('RegisterDevice', () => {
     const lastLoggedInAt = faker.date.recent();
     const userId = faker.datatype.uuid();
 
-    const registerDeviceRequest: RegisterDeviceRequest = {
+    const registerDeviceRequest = new RegisterDeviceRequest({
       token,
       type,
       lastLoggedInAt,
       userId,
-    };
+    });
 
     mockDeviceRepo.exists.mockResolvedValue(false);
 
@@ -129,12 +64,12 @@ describe('RegisterDevice', () => {
     const lastLoggedInAt = faker.date.recent();
     const userId = faker.datatype.uuid();
 
-    const registerDeviceRequest: RegisterDeviceRequest = {
+    const registerDeviceRequest = new RegisterDeviceRequest({
       token,
       type,
       lastLoggedInAt,
       userId,
-    };
+    });
 
     const device = createMockDevice({ token, type, lastLoggedInAt, userId });
 

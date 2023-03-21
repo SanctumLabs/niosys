@@ -1,5 +1,5 @@
 import GetDeviceById from './getdevice';
-import RegisterDevice from './registerdevice';
+import RegisterDevice, { RegisterDeviceRequest } from './registerdevice';
 import DeviceRepository from './DeviceRepository';
 
-export { RegisterDevice, GetDeviceById, DeviceRepository };
+export { RegisterDevice, GetDeviceById, DeviceRepository, RegisterDeviceRequest };

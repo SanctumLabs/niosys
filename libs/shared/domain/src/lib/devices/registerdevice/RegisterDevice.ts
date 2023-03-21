@@ -5,6 +5,7 @@ import DeviceRepository from '../DeviceRepository';
 import DeviceException from '../exceptions';
 import UseCase from '../../UseCase';
 import { UserDevice } from '../../entities';
+import RegisterDeviceRequest from './RegisterDevice.request';
 
 @injectable()
 export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Promise<UserDevice>> {

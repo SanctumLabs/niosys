@@ -14,7 +14,7 @@ import DeviceMapper from './Mapper';
 import { deviceRegistrationRequestSchema } from './schema';
 import BaseRestApi from '../BaseRestApi';
 import { schemaValidator } from '../../utils/validator';
-import { GetDeviceById, RegisterDevice } from '@domain';
+import { GetDeviceById, RegisterDevice, RegisterDeviceRequest } from '@domain';
 
 @controller(`/devices`)
 export default class DeviceRestApi extends BaseRestApi {
@@ -44,12 +44,14 @@ export default class DeviceRestApi extends BaseRestApi {
     const { token, type, userId } = payload;
 
     try {
-      const userDevice = await this.registerDeviceSvc.execute({
+      const request = new RegisterDeviceRequest({
         token,
         type,
         userId,
         lastLoggedInAt: new Date(),
       });
+
+      const userDevice = await this.registerDeviceSvc.execute(request);
 
       if (!userDevice) {
         return res.status(400).json({ error: 'Failed to register device' });
