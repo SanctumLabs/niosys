@@ -2,6 +2,23 @@ import every from 'lodash/every';
 import { Entity, UniqueEntityId } from '@entities';
 import { Guard, Result, isEmailValid, isPhoneValid } from '@utils';
 
+type Preferences = {
+  notificationType: string;
+  enabled: boolean;
+};
+
+type EmailPreference = Preferences & {
+  email: string;
+};
+
+type SmsPreference = Preferences & {
+  phoneNumber: string;
+};
+
+type PushPreference = Preferences & {
+  deviceToken: string;
+};
+
 export type UserPreferencesProps = {
   userId: string;
   emailPreferences: EmailPreference[];

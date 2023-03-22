@@ -3,7 +3,7 @@ import { createMockUser, createMockUserPrefs } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { UserRepository, GetUserPrefs } from '@domain';
 import logger from '@logger';
-import NotificationSvc from '../NotificationSvc';
+import NotificationSvc from '../../../../../core/src/lib/adapters/NotificationSvc';
 import { SendNotification } from '../../notifications/sendnotification';
 
 describe('SendNotification', () => {

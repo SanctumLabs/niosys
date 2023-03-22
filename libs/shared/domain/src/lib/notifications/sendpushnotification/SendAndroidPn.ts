@@ -5,24 +5,24 @@ import {
   SendPushNotificationRequest,
   SendPushNotificationResponse,
 } from './SendPushNotification.types';
-import PushNotificationSvc from '../PushNotificationSvc';
 import UseCase from '../../UseCase';
 import { PushNotificationEntity } from '../../entities';
+import { ProducerSvc } from '@core';
 
 @injectable()
-export default class SendPushNotification
+export default class SendAndroidPushNotification
   implements UseCase<SendPushNotificationRequest, SendPushNotificationResponse>
 {
-  private pnSvc: PushNotificationSvc;
+  private pnSvc: ProducerSvc;
 
-  constructor(@inject(types.FcmNotificationSvc) pnSvc: PushNotificationSvc) {
+  constructor(@inject(types.AndroidPnProducer) pnSvc: ProducerSvc) {
     this.pnSvc = pnSvc;
   }
 
   async execute(request: SendPushNotificationRequest): Promise<SendPushNotificationResponse> {
     try {
       const pushNotification = PushNotificationEntity.create({ ...request });
-      await this.pnSvc.pushNotification(pushNotification);
+      await this.pnSvc.publish(pushNotification);
       return {
         status: true,
         message: `Push Notification sent to ${request.token}`,

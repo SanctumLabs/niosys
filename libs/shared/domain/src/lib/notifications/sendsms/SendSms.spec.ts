@@ -2,16 +2,16 @@ import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendSms from './SendSms';
-import SmsSvc from '../SmsSvc';
 import SendSmsRequest from './SendSms.request';
 import { SendSmsResponse } from './SendSms.response';
+import { ProducerSvc } from '@core';
 
 describe('SendSms', () => {
-  let mockSmsSvc: MockProxy<SmsSvc>;
+  let mockSmsSvc: MockProxy<ProducerSvc>;
   let sendSms: SendSms;
 
   beforeAll(() => {
-    mockSmsSvc = mock<SmsSvc>();
+    mockSmsSvc = mock<ProducerSvc>();
     sendSms = new SendSms(mockSmsSvc);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
@@ -31,11 +31,11 @@ describe('SendSms', () => {
 
     const expectedError = `Failed to send sms`;
     const error = new Error(expectedError);
-    mockSmsSvc.sendSms.mockRejectedValue(error);
+    mockSmsSvc.publish.mockRejectedValue(error);
 
     await expect(sendSms.execute(smsRequest)).rejects.toThrowError();
 
-    mockSmsSvc.sendSms.calledWith(smsRequest);
+    mockSmsSvc.publish.calledWith(smsRequest);
   });
 
   it('should not throw exception when there is a success sending sms & return response', async () => {
@@ -48,7 +48,7 @@ describe('SendSms', () => {
       recipients,
     });
 
-    mockSmsSvc.sendSms.mockResolvedValue();
+    mockSmsSvc.publish.mockResolvedValue({});
 
     const expectedResponse: SendSmsResponse = {
       status: true,
@@ -57,6 +57,6 @@ describe('SendSms', () => {
 
     await expect(sendSms.execute(smsRequest)).resolves.toEqual(expectedResponse);
 
-    mockSmsSvc.sendSms.calledWith(smsRequest);
+    mockSmsSvc.publish.calledWith(smsRequest);
   });
 });

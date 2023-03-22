@@ -1,7 +1,6 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import NotificationSvc from '../NotificationSvc';
 import { SendNotificationError } from './exceptions';
 import { Notification } from '../../entities';
 import {
@@ -12,21 +11,35 @@ import {
 import GetUserPrefs from '../../users/preferences/getUserPrefs';
 import UseCase from '../../UseCase';
 import UserRepository from '../../users/UserRepository';
+import { SendNotificationResponse } from './SendNotification.response';
+import { SendNotificationRequest } from './SendNotification.request';
+import SendEmail from '../sendemail';
+import SendSms from '../sendsms';
+import { SendIosPushNotification, SendAndroidPushNotification } from '../sendpushnotification';
 
 @injectable()
 export default class SendNotification
   implements UseCase<SendNotificationRequest, Promise<SendNotificationResponse>>
 {
-  private notificationSvc: NotificationSvc;
+  private sendEmail: SendEmail;
+  private sendSms: SendSms;
+  private sendIosPn: SendIosPushNotification;
+  private sendAndroidPn: SendAndroidPushNotification;
   private userRepo: UserRepository;
   private getUserPrefs: GetUserPrefs;
 
   constructor(
-    @inject(types.NotificationSvc) notificationSvc: NotificationSvc,
+    @inject(types.SendEmail) sendEmail: SendEmail,
+    @inject(types.SendSms) sendSms: SendSms,
+    @inject(types.SendAndroidPn) sendAndroidPn: SendAndroidPushNotification,
+    @inject(types.SendIosPn) sendIosPn: SendIosPushNotification,
     @inject(types.UserRepository) userRepo: UserRepository,
     @inject(types.GetUserPrefs) getUserPrefs: GetUserPrefs,
   ) {
-    this.notificationSvc = notificationSvc;
+    this.sendEmail = sendEmail;
+    this.sendSms = sendSms;
+    this.sendAndroidPn = sendAndroidPn;
+    this.sendIosPn = sendIosPn;
     this.userRepo = userRepo;
     this.getUserPrefs = getUserPrefs;
   }

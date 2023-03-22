@@ -6,18 +6,18 @@ import { EmailSubject, EmailMessage, EmailAttachment, EmailParticipant } from '.
 import { SendEmailException } from './exceptions';
 import { UniqueEntityId } from '@entities';
 import UseCase from '../../UseCase';
-import { QueueSvc } from '@core';
+import { ProducerSvc } from '@core';
 import { GetUserById } from '../../users';
 import SendEmailRequest from './SendEmail.request';
 import SendEmailResponse from './SendEmailResponse';
 
 @injectable()
 export default class SendEmail implements UseCase<SendEmailRequest, Promise<SendEmailResponse>> {
-  private emailQueueSvc: QueueSvc;
+  private emailQueueSvc: ProducerSvc;
   private getUserById: GetUserById;
 
   constructor(
-    @inject(types.EmailQueue) emailQueueSvc: QueueSvc,
+    @inject(types.EmailProducer) emailQueueSvc: ProducerSvc,
     @inject(types.GetUserById) getUserById: GetUserById,
   ) {
     this.emailQueueSvc = emailQueueSvc;
@@ -104,7 +104,7 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
     };
 
     try {
-      await this.emailQueueSvc.send(emailNotification);
+      await this.emailQueueSvc.publish(emailNotification);
       return {
         status: true,
         message: `Successfully sent out email to ${email}`,

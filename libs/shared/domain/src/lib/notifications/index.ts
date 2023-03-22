@@ -2,11 +2,7 @@ import SendEmail, { SendEmailRequest } from './sendemail';
 import { SendNotification } from './sendnotification';
 import SendSms from './sendsms';
 import NotificationRepository from './NotificationRepository';
-import SendPushNotification from './sendpushnotification/SendPushNotification';
-import PushNotificationSvc from './PushNotificationSvc';
-import EmailSvc from './EmailSvc';
-import SmsSvc from './SmsSvc';
-import NotificationSvc from './NotificationSvc';
+import { SendAndroidPushNotification, SendIosPushNotification } from './sendpushnotification';
 
 export {
   SendEmail,
@@ -14,9 +10,6 @@ export {
   SendNotification,
   SendSms,
   NotificationRepository,
-  SendPushNotification,
-  PushNotificationSvc,
-  EmailSvc,
-  SmsSvc,
-  NotificationSvc,
+  SendAndroidPushNotification,
+  SendIosPushNotification,
 };

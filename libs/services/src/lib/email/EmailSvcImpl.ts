@@ -29,7 +29,7 @@ export default class EmailService implements EmailSvc {
 
     const emailSender = { email: emailSenderAddress, name: senderName };
 
-    const payload: EmailRequestDto = {
+    const payload = {
       from: emailSender,
       to: [
         {
@@ -43,7 +43,7 @@ export default class EmailService implements EmailSvc {
     };
 
     try {
-      const response = await this.restClient.post<EmailResponseDto>(url, payload, {
+      const response = await this.restClient.post(url, payload, {
         auth: {
           username: user,
           password,

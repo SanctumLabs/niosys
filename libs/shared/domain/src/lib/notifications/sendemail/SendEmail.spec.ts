@@ -4,12 +4,12 @@ import { createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendEmail from './SendEmail';
-import { QueueSvc } from '@core';
+import { ProducerSvc } from '@core';
 import { GetUserById } from '../../users';
 import SendEmailRequest from './SendEmail.request';
 
 describe('SendEmail', () => {
-  const mockEmailQueueSvc: MockProxy<QueueSvc> = mock<QueueSvc>();
+  const mockEmailQueueSvc: MockProxy<ProducerSvc> = mock<ProducerSvc>();
   const mockGetUserById: MockProxy<GetUserById> = mock<GetUserById>();
   const sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
 
@@ -51,7 +51,7 @@ describe('SendEmail', () => {
     const email = primaryEmail.value;
 
     const error = new Error('Failed to send out email');
-    mockEmailQueueSvc.send.mockRejectedValue(error);
+    mockEmailQueueSvc.publish.mockRejectedValue(error);
 
     await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
 
@@ -68,7 +68,7 @@ describe('SendEmail', () => {
       publishedAt: new Date(),
     };
 
-    mockEmailQueueSvc.send.calledWith(expectedEmailNotification);
+    mockEmailQueueSvc.publish.calledWith(expectedEmailNotification);
   });
 
   it('should return success response when there is success sending out email', async () => {
@@ -100,7 +100,7 @@ describe('SendEmail', () => {
 
     const email = primaryEmail.value;
 
-    mockEmailQueueSvc.send.mockResolvedValue(null);
+    mockEmailQueueSvc.publish.mockResolvedValue(null);
 
     const response = {
       status: true,
@@ -122,6 +122,6 @@ describe('SendEmail', () => {
       publishedAt: new Date(),
     };
 
-    mockEmailQueueSvc.send.calledWith(expectedEmailNotification);
+    mockEmailQueueSvc.publish.calledWith(expectedEmailNotification);
   });
 });
