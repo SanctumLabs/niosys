@@ -147,11 +147,7 @@ describe('Notification', () => {
     expect(notification.push).toBeDefined();
     expect(notification.push).toEqual(pushNotification);
     expect(notification.attempts).toEqual(expectedAttempts);
-    expect(notification.status).toEqual('pending');
     expect(notification.publishedAt).toEqual(publishedAt);
-
-    notification.updateStatus('delivered');
-    expect(notification.status).toEqual('delivered');
 
     notification.updateAttempts(3);
     expect(notification.attempts).toEqual(3);

@@ -7,7 +7,7 @@ import UseCase from '../../../UseCase';
 import { UserPreferences } from '../../../entities';
 
 @injectable()
-export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPreferences> {
+export default class GetUserPrefs implements UseCase<string, UserPreferences> {
   private readonly userPrefsRepo: UserPreferencesRepo;
   private readonly getUserById: GetUserById;
 
@@ -19,7 +19,7 @@ export default class GetUserPrefs implements UseCase<GetUserPrefsCommand, UserPr
     this.getUserById = getUserById;
   }
 
-  async execute(request: GetUserPrefsCommand): Promise<UserPreferences> {
+  async execute(request: string): Promise<UserPreferences> {
     try {
       const user = await this.getUserById.execute(request);
       const userPrefs = await this.userPrefsRepo.findById(user.id.toString());

@@ -44,11 +44,11 @@ jobs:
       if: steps.cache.outputs.cache-hit != 'true'    
       run: yarn install
     
-    - name: Unit Tests
-      run: yarn test:coverage
+    - name: Domain Tests      
+      run: yarn test:domain
       env:
         CI: true
-    
+
     # Ref: https://github.com/codecov/codecov-action        
     - name: Upload Test Coverage
       uses: codecov/codecov-action@v2

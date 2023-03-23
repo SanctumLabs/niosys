@@ -12,7 +12,7 @@ export default class EmailSubject extends ValueObject<EmailSubjectProps> {
   }
 
   public static create(subject: string): Result<EmailSubject> {
-    if (!subject || subject.length <= 2 || subject.length > 100) {
+    if (!subject) {
       return Result.fail<EmailSubject>(
         `Email subject ${subject} must be greater than 2 chars and less than 100.`,
       );

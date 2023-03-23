@@ -1,19 +1,19 @@
 import { faker } from '@faker-js/faker';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
-import PushNotificationSvc from './PushNotificationSvc';
-import SendAndroidNotification from './SendPushNotification';
+import SendAndroidNotification from './SendIosPn';
 import {
-  SendPushNotificationCommand,
+  SendPushNotificationRequest,
   SendPushNotificationResponse,
 } from './SendPushNotification.types';
+import { ProducerSvc } from '@core';
 
-describe('SendPushNotification', () => {
-  let mockPnSvc: MockProxy<PushNotificationSvc>;
+describe('SendIosPushNotification', () => {
+  let mockPnSvc: MockProxy<ProducerSvc>;
   let sendAndroidNotification: SendAndroidNotification;
 
   beforeAll(() => {
-    mockPnSvc = mock<PushNotificationSvc>();
+    mockPnSvc = mock<ProducerSvc>();
     sendAndroidNotification = new SendAndroidNotification(mockPnSvc);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
@@ -22,7 +22,7 @@ describe('SendPushNotification', () => {
   });
 
   afterEach(() => {
-    mockPnSvc.pushNotification.mockReset();
+    mockPnSvc.publish.mockReset();
   });
 
   describe('should throw error for invalid ', () => {
@@ -30,7 +30,7 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = faker.lorem.words();
       const title = '';
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -46,7 +46,7 @@ describe('SendPushNotification', () => {
       const token = faker.datatype.uuid();
       const message = '';
       const title = faker.lorem.word();
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -62,7 +62,7 @@ describe('SendPushNotification', () => {
       const token = '';
       const message = faker.lorem.words();
       const title = faker.lorem.word();
-      const notificationCommand: SendPushNotificationCommand = {
+      const notificationCommand: SendPushNotificationRequest = {
         title,
         message,
         token,
@@ -79,7 +79,7 @@ describe('SendPushNotification', () => {
     const token = faker.datatype.uuid();
     const message = faker.lorem.words();
     const title = faker.lorem.word();
-    const notificationCommand: SendPushNotificationCommand = {
+    const notificationCommand: SendPushNotificationRequest = {
       title,
       message,
       token,
@@ -87,26 +87,26 @@ describe('SendPushNotification', () => {
 
     const expectedError = `Failed to send push notification to ${token}`;
     const error = new Error(expectedError);
-    mockPnSvc.pushNotification.mockRejectedValue(error);
+    mockPnSvc.publish.mockRejectedValue(error);
 
     await expect(sendAndroidNotification.execute(notificationCommand)).rejects.toThrow(
       expectedError,
     );
 
-    expect(mockPnSvc.pushNotification).toBeCalledTimes(1);
+    expect(mockPnSvc.publish).toBeCalledTimes(1);
   });
 
   it('should return success response if pnClient successfully sends push notification', async () => {
     const token = faker.datatype.uuid();
     const message = faker.lorem.words();
     const title = faker.lorem.word();
-    const notificationCommand: SendPushNotificationCommand = {
+    const notificationCommand: SendPushNotificationRequest = {
       title,
       message,
       token,
     };
 
-    mockPnSvc.pushNotification.mockResolvedValue();
+    mockPnSvc.publish.mockResolvedValue({});
 
     const expectedResponse: SendPushNotificationResponse = {
       status: true,
@@ -117,6 +117,6 @@ describe('SendPushNotification', () => {
       expectedResponse,
     );
 
-    expect(mockPnSvc.pushNotification).toBeCalledTimes(1);
+    expect(mockPnSvc.publish).toBeCalledTimes(1);
   });
 });

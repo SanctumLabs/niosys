@@ -6,6 +6,7 @@ import { UserPreferences } from '../../../entities';
 import UserPreferencesRepo from '../../UserPreferencesRepo';
 import UserRepository from '../../UserRepository';
 import UpdateUserPrefs from './UpdateUserPrefs';
+import UpdateUserPrefsRequest from './UpdateUserPrefs.request';
 
 describe('UpdateUserPrefs', () => {
   let updateUserPrefs: UpdateUserPrefs;
@@ -26,7 +27,7 @@ describe('UpdateUserPrefs', () => {
     const userId = faker.datatype.uuid();
     const email = faker.internet.email();
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -37,7 +38,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -72,7 +73,7 @@ describe('UpdateUserPrefs', () => {
     const userId = faker.datatype.uuid();
     const email = faker.internet.email();
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -83,7 +84,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -122,7 +123,7 @@ describe('UpdateUserPrefs', () => {
     const email = faker.internet.email();
     const mockUser = createMockUser({ id: userId });
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -133,7 +134,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -172,7 +173,7 @@ describe('UpdateUserPrefs', () => {
     const phoneNumber = faker.phone.number('+48 91 ### ## ##');
     const mockUser = createMockUser({ id: userId, emails: [email] });
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -190,7 +191,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -236,7 +237,7 @@ describe('UpdateUserPrefs', () => {
     const deviceToken = faker.datatype.uuid();
     const mockUser = createMockUser({ id: userId, emails: [email], phoneNumbers: [phoneNumber] });
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -261,7 +262,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -323,7 +324,7 @@ describe('UpdateUserPrefs', () => {
       ],
     });
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -348,7 +349,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [
@@ -406,7 +407,7 @@ describe('UpdateUserPrefs', () => {
       ],
     });
 
-    const request: UpdateUserPrefsCommand = {
+    const request = new UpdateUserPrefsRequest({
       userId,
       preferences: {
         email: [
@@ -431,7 +432,7 @@ describe('UpdateUserPrefs', () => {
           },
         ],
       },
-    };
+    });
 
     const userPrefs = UserPreferences.create({
       emailPreferences: [

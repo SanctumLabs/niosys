@@ -2,7 +2,7 @@ declare type NotificationRequestDto = {
   userId: string;
   notificationType: string;
   channels: {
-    email: EmailRequestDto;
+    email: EmailApiRequestDto;
     sms: SmsApiRequestDto;
     push: PushApiRequestDto;
   };

@@ -1,6 +1,7 @@
 import { injectable } from 'inversify';
 import config from '@envConfig';
 import QueueSvcImpl from '../QueueSvcImpl';
+import { EmailNotificationMessage } from '../../@types/MessageTypes';
 
 const {
   broker: {

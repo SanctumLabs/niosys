@@ -11,20 +11,21 @@ import {
   UpdateUserPrefs,
   GetUserPrefs,
   SendNotification,
-  SendPushNotification,
+  SendAndroidPushNotification,
+  SendIosPushNotification,
   NotificationRepository,
-  PushNotificationSvc,
-  EmailSvc,
-  SmsSvc,
-  NotificationSvc,
 } from '@domain';
 import {
+  EmailProducerSvcImpl,
+  SmsProducerSvc,
+  IosPnProducer,
+  AndroidPnProducer,
   EmailService,
   SmsService,
   EmailQueueSvcImpl,
   SmsQueueSvcImpl,
-  PnQueueSvcImpl,
-  NotificationServiceImpl,
+  AndroidPnQueueSvc,
+  IosPnQueueSvcImpl,
   FcmNotificationSvcImpl,
   ApnNotificationSvcImpl,
 } from '@services';
@@ -40,7 +41,7 @@ import {
 import RabbitMqClient from '@rabbitMqClient';
 import CacheClient from '@cacheClient';
 import KvDbClient from '@kvDbClient';
-import { QueueSvc } from '@core';
+import { QueueSvc, EmailSvc, PushNotificationSvc, SmsSvc, ProducerSvc } from '@core';
 import { ApnPushNotificationClient, FCMPushNotificationClient } from '@pnClient';
 import DocDbClient from '@docDbClient';
 import { KafkaConsumerClient, KafkaProducerClient } from '@kafka';
@@ -60,7 +61,6 @@ container.bind<EmailSvc>(modules.EmailSvc).to(EmailService);
 container.bind<SendSms>(modules.SendSms).to(SendSms);
 container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
 container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
-container.bind<NotificationSvc>(modules.NotificationSvc).to(NotificationServiceImpl);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
 container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
 container.bind<DocDbClient>(modules.DocDbClient).to(DocDbClient);
@@ -76,10 +76,16 @@ container.bind<GetDeviceById>(modules.GetDeviceById).to(GetDeviceById);
 container.bind<UpdateUserPrefs>(modules.UpdateUserPrefs).to(UpdateUserPrefs);
 container.bind<GetUserPrefs>(modules.GetUserPrefs).to(GetUserPrefs);
 container.bind<RabbitMqClient>(modules.RabbitMqClient).to(RabbitMqClient);
+container.bind<ProducerSvc>(modules.AndroidPnProducer).to(AndroidPnProducer);
+container.bind<ProducerSvc>(modules.IosPnProducer).to(IosPnProducer);
+container.bind<ProducerSvc>(modules.EmailProducer).to(EmailProducerSvcImpl);
+container.bind<ProducerSvc>(modules.SmsProducer).to(SmsProducerSvc);
 container.bind<QueueSvc>(modules.EmailQueue).to(EmailQueueSvcImpl);
 container.bind<QueueSvc>(modules.SmsQueue).to(SmsQueueSvcImpl);
-container.bind<QueueSvc>(modules.PnQueue).to(PnQueueSvcImpl);
-container.bind<SendPushNotification>(modules.SendPushNotification).to(SendPushNotification);
+container.bind<QueueSvc>(modules.AndroidPnQueue).to(AndroidPnQueueSvc);
+container.bind<QueueSvc>(modules.IosPnQueue).to(IosPnQueueSvcImpl);
+container.bind<SendAndroidPushNotification>(modules.SendAndroidPn).to(SendAndroidPushNotification);
+container.bind<SendIosPushNotification>(modules.SendIosPn).to(SendIosPushNotification);
 container
   .bind<FCMPushNotificationClient>(modules.FCMPushNotificationClient)
   .to(FCMPushNotificationClient);
@@ -89,7 +95,7 @@ container
 container.bind<PushNotificationSvc>(modules.ApnNotificationSvc).to(ApnNotificationSvcImpl);
 container.bind<PushNotificationSvc>(modules.FCMPushNotificationClient).to(FcmNotificationSvcImpl);
 container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
-container.bind<KafkaProducerClient>(modules.kafkaProducerClient).to(KafkaProducerClient);
-container.bind<KafkaConsumerClient>(modules.kafkaConsumerClient).to(KafkaConsumerClient);
+container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient);
+container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient);
 
 export default container;

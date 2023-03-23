@@ -5,9 +5,10 @@ import UserRepository from '../../UserRepository';
 import { UserPreferences } from '../../../entities';
 import UseCase from '../../../UseCase';
 import { UserPreferencesProps } from '../../../entities/user/UserPreferences';
+import UpdateUserPrefsRequest from './UpdateUserPrefs.request';
 
 @injectable()
-export default class UpdateUserPrefs implements UseCase<UpdateUserPrefsCommand, UserPreferences> {
+export default class UpdateUserPrefs implements UseCase<UpdateUserPrefsRequest, UserPreferences> {
   private readonly userPrefsRepo: UserPreferencesRepo;
   private readonly userRepo: UserRepository;
 
@@ -19,7 +20,7 @@ export default class UpdateUserPrefs implements UseCase<UpdateUserPrefsCommand, 
     this.userRepo = userRepo;
   }
 
-  async execute(request: UpdateUserPrefsCommand): Promise<UserPreferences> {
+  async execute(request: UpdateUserPrefsRequest): Promise<UserPreferences> {
     const {
       userId,
       preferences: { email: emailPrefs, sms: smsPrefs, push: pushPref },

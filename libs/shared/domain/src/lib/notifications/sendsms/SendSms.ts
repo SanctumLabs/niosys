@@ -3,21 +3,21 @@ import { Result } from '@utils';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
 import { SmsMessage, SmsParticipant } from '../../entities';
-import SmsSvc from './SmsSvc';
 import SendSmsException from './exceptions';
 import UseCase from '../../UseCase';
+import SendSmsRequest from './SendSms.request';
+import { SendSmsResponse } from './SendSms.response';
+import { ProducerSvc } from '@core';
 
 @injectable()
-export default class SendSms
-  implements UseCase<SendSmsCommandRequest, Promise<SendSmsCommandResponse>>
-{
-  private smsSvc: SmsSvc;
+export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsResponse>> {
+  private smsSvc: ProducerSvc;
 
-  constructor(@inject(types.SmsSvc) smsSvc: SmsSvc) {
+  constructor(@inject(types.SmsProducer) smsSvc: ProducerSvc) {
     this.smsSvc = smsSvc;
   }
 
-  async execute(request: SendSmsCommandRequest): Promise<SendSmsCommandResponse> {
+  async execute(request: SendSmsRequest): Promise<SendSmsResponse> {
     const { sender, message, recipients } = request;
 
     const senderOrError = SmsParticipant.create(sender);
@@ -37,7 +37,7 @@ export default class SendSms
     }
 
     try {
-      await this.smsSvc.sendSms(request);
+      await this.smsSvc.publish(request);
       return {
         status: true,
         message: `Successfully sent sms to ${recipients}`,

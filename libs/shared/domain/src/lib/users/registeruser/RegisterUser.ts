@@ -7,6 +7,7 @@ import logger from '@logger';
 import UserRepository from '../UserRepository';
 import UserException from '../exceptions';
 import UseCase from '../../UseCase';
+import RegisterUserRequest from './RegisterUserRequest';
 
 @injectable()
 export default class RegisterUser implements UseCase<RegisterUserRequest, Promise<User>> {

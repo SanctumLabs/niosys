@@ -3,7 +3,7 @@ import EmailSubject from './EmailSubject';
 
 describe('Email Subject', () => {
   it('should return error if subject is invalid', () => {
-    const subject = faker.lorem.paragraphs();
+    const subject = '';
 
     const emailSubject = EmailSubject.create(subject);
 

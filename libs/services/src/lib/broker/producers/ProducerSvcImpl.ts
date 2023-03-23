@@ -9,7 +9,7 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
   private topicName: string;
   private partition: number;
 
-  @inject(types.kafkaProducerClient)
+  @inject(types.KafkaProducerClient)
   private kafkaProducerClient!: KafkaProducerClient;
 
   public constructor(@unmanaged() topicName: string, @unmanaged() partition: number) {

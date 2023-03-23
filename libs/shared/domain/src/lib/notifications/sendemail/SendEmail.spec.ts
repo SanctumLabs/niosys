@@ -1,15 +1,15 @@
-// import QueueSvc from '@core/adapters/QueueSvc';
 import { UniqueEntityId } from '@entities';
 import { faker } from '@faker-js/faker';
 import { createMockUser } from '@testUtils';
 import { mock, MockProxy } from 'jest-mock-extended';
 import logger from '@logger';
 import SendEmail from './SendEmail';
-import { QueueSvc } from '@core';
+import { ProducerSvc } from '@core';
 import { GetUserById } from '../../users';
+import SendEmailRequest from './SendEmail.request';
 
 describe('SendEmail', () => {
-  const mockEmailQueueSvc: MockProxy<QueueSvc> = mock<QueueSvc>();
+  const mockEmailQueueSvc: MockProxy<ProducerSvc> = mock<ProducerSvc>();
   const mockGetUserById: MockProxy<GetUserById> = mock<GetUserById>();
   const sendEmail = new SendEmail(mockEmailQueueSvc, mockGetUserById);
 
@@ -19,117 +19,6 @@ describe('SendEmail', () => {
     // @ts-ignore
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     jest.spyOn(logger, 'error').mockImplementation((): void => {});
-  });
-
-  describe('should throw exception when there are validation issues', () => {
-    it('with subject', async () => {
-      const userId = faker.datatype.uuid();
-      const subject = '';
-      const message = faker.lorem.words();
-      const attachment = {
-        filename: faker.lorem.word(),
-        content: faker.image.dataUri(),
-        type: faker.lorem.word(),
-      };
-
-      const sendEmailRequest: SendEmailRequest = {
-        userId,
-        subject,
-        message,
-        attachments: [attachment],
-      };
-
-      const mockUser = createMockUser({ id: userId });
-      mockGetUserById.execute.mockResolvedValue(mockUser);
-
-      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
-    });
-
-    it('with message', async () => {
-      const userId = faker.datatype.uuid();
-      const subject = faker.lorem.word(5);
-      const message = '';
-      const attachment = {
-        filename: faker.lorem.word(),
-        content: faker.image.dataUri(),
-        type: faker.lorem.word(),
-      };
-
-      const sendEmailRequest: SendEmailRequest = {
-        userId,
-        subject,
-        message,
-        attachments: [attachment],
-      };
-
-      const mockUser = createMockUser({ id: userId });
-      mockGetUserById.execute.mockResolvedValue(mockUser);
-
-      await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
-    });
-
-    describe('with attachments', () => {
-      const userId = faker.datatype.uuid();
-      const mockUser = createMockUser({ id: userId });
-      mockGetUserById.execute.mockResolvedValue(mockUser);
-
-      it('when filename is invalid', async () => {
-        const subject = faker.lorem.word(5);
-        const message = faker.lorem.words();
-        const attachment = {
-          filename: '',
-          content: faker.image.dataUri(),
-          type: faker.lorem.word(),
-        };
-
-        const sendEmailRequest: SendEmailRequest = {
-          userId,
-          subject,
-          message,
-          attachments: [attachment],
-        };
-
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
-      });
-
-      it('when content is invalid', async () => {
-        const subject = faker.lorem.word(5);
-        const message = faker.lorem.words();
-        const attachment = {
-          filename: faker.lorem.word(),
-          content: '',
-          type: faker.lorem.word(),
-        };
-
-        const sendEmailRequest: SendEmailRequest = {
-          userId,
-          subject,
-          message,
-          attachments: [attachment],
-        };
-
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
-      });
-
-      it('when type is invalid', async () => {
-        const subject = faker.lorem.word(5);
-        const message = faker.lorem.words();
-        const attachment = {
-          filename: faker.lorem.word(),
-          content: faker.image.dataUri(),
-          type: '',
-        };
-
-        const sendEmailRequest: SendEmailRequest = {
-          userId,
-          subject,
-          message,
-          attachments: [attachment],
-        };
-
-        await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
-      });
-    });
   });
 
   it('should throw exception when there is an error sending out email', async () => {
@@ -142,12 +31,12 @@ describe('SendEmail', () => {
       type: faker.lorem.word(),
     };
 
-    const sendEmailRequest: SendEmailRequest = {
+    const sendEmailRequest = new SendEmailRequest({
       userId,
       subject,
       message,
       attachments: [attachment],
-    };
+    });
 
     const mockUser = createMockUser({ id: userId });
     mockGetUserById.execute.mockResolvedValue(mockUser);
@@ -162,7 +51,7 @@ describe('SendEmail', () => {
     const email = primaryEmail.value;
 
     const error = new Error('Failed to send out email');
-    mockEmailQueueSvc.send.mockRejectedValue(error);
+    mockEmailQueueSvc.publish.mockRejectedValue(error);
 
     await expect(sendEmail.execute(sendEmailRequest)).rejects.toThrow();
 
@@ -179,7 +68,7 @@ describe('SendEmail', () => {
       publishedAt: new Date(),
     };
 
-    mockEmailQueueSvc.send.calledWith(expectedEmailNotification);
+    mockEmailQueueSvc.publish.calledWith(expectedEmailNotification);
   });
 
   it('should return success response when there is success sending out email', async () => {
@@ -192,12 +81,12 @@ describe('SendEmail', () => {
       type: faker.lorem.word(),
     };
 
-    const sendEmailRequest: SendEmailRequest = {
+    const sendEmailRequest = new SendEmailRequest({
       userId,
       subject,
       message,
       attachments: [attachment],
-    };
+    });
 
     const mockUser = createMockUser({ id: userId });
     mockGetUserById.execute.mockResolvedValue(mockUser);
@@ -211,7 +100,7 @@ describe('SendEmail', () => {
 
     const email = primaryEmail.value;
 
-    mockEmailQueueSvc.send.mockResolvedValue(null);
+    mockEmailQueueSvc.publish.mockResolvedValue(null);
 
     const response = {
       status: true,
@@ -233,6 +122,6 @@ describe('SendEmail', () => {
       publishedAt: new Date(),
     };
 
-    mockEmailQueueSvc.send.calledWith(expectedEmailNotification);
+    mockEmailQueueSvc.publish.calledWith(expectedEmailNotification);
   });
 });

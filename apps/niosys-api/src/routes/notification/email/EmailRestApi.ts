@@ -6,7 +6,7 @@ import logger from '@logger';
 import { emailRequestSchema } from './schema';
 import { schemaValidator } from '../../../utils/validator';
 import BaseRestApi from '../../BaseRestApi';
-import { SendEmail } from '@domain';
+import { SendEmail, SendEmailRequest } from '@domain';
 
 @controller(`/email`)
 export default class EmailRestApi extends BaseRestApi {
@@ -29,12 +29,13 @@ export default class EmailRestApi extends BaseRestApi {
     const { userId, subject, message, attachments } = payload;
 
     try {
-      const sendEmailResult = await this.sendEmailSvc.execute({
+      const request = new SendEmailRequest({
         userId,
         subject,
         message,
         attachments,
       });
+      const sendEmailResult = await this.sendEmailSvc.execute(request);
 
       if (!sendEmailResult.status) {
         return res.status(400).json('Failed to send email');

@@ -1,16 +1,20 @@
 import EmailService from './email/EmailSvcImpl';
 import SmsService from './sms/SmsSvcImpl';
-import { PnQueueSvcImpl, EmailQueueSvcImpl, SmsQueueSvcImpl } from './queues';
+import { AndroidPnQueueSvc, IosPnQueueSvcImpl, EmailQueueSvcImpl, SmsQueueSvcImpl } from './queues';
 import { FcmNotificationSvcImpl, ApnNotificationSvcImpl } from './push';
-import NotificationServiceImpl from './notification';
+import { EmailProducerSvcImpl, SmsProducerSvc, AndroidPnProducer, IosPnProducer } from './broker';
 
 export {
   EmailService,
   SmsService,
-  PnQueueSvcImpl,
+  AndroidPnQueueSvc,
+  IosPnQueueSvcImpl,
   EmailQueueSvcImpl,
   SmsQueueSvcImpl,
-  NotificationServiceImpl,
   FcmNotificationSvcImpl,
   ApnNotificationSvcImpl,
+  EmailProducerSvcImpl,
+  SmsProducerSvc,
+  AndroidPnProducer,
+  IosPnProducer,
 };

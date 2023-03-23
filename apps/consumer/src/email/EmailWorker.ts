@@ -43,7 +43,7 @@ export default class EmailWorker extends WorkerImpl {
     const { email: emailAddress } = user;
 
     try {
-      const request: EmailRequestParam = {
+      const request = {
         from,
         email: emailAddress,
         subject,

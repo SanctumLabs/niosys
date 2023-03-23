@@ -1,5 +1,5 @@
-import PnQueueSvcImpl from './push';
+import { AndroidPnQueueSvc, IosPnQueueSvcImpl } from './push';
 import EmailQueueSvcImpl from './email';
 import SmsQueueSvcImpl from './sms';
 
-export { PnQueueSvcImpl, EmailQueueSvcImpl, SmsQueueSvcImpl };
+export { AndroidPnQueueSvc, IosPnQueueSvcImpl, EmailQueueSvcImpl, SmsQueueSvcImpl };
