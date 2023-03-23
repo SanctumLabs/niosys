@@ -28,7 +28,6 @@ type NotificationProps = {
     push?: PushNotification;
   };
   attempts?: number;
-  status?: 'pending' | 'delivered' | 'failed' | 'received';
   createdOn?: Date;
   publishedAt: Date;
 };
@@ -62,7 +61,6 @@ export default class Notification extends AggregateRoot<NotificationProps> {
       {
         ...props,
         attempts: 0,
-        status: 'pending',
         createdOn: props.createdOn ? props.createdOn : new Date(),
       },
       id,
@@ -95,14 +93,6 @@ export default class Notification extends AggregateRoot<NotificationProps> {
 
   get attempts(): number {
     return this.entity.attempts || 0;
-  }
-
-  get status(): 'pending' | 'delivered' | 'failed' | 'received' {
-    return this.entity.status || 'pending';
-  }
-
-  updateStatus(v: 'pending' | 'delivered' | 'failed' | 'received'): void {
-    this.entity.status = v;
   }
 
   updateAttempts(newAttempts: number): void {

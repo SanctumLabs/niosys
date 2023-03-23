@@ -1,6 +1,5 @@
 import types from '@di/modules';
 import { inject, injectable } from 'inversify';
-import { Result } from '@utils';
 import logger from '@logger';
 import { EmailSubject, EmailMessage, EmailAttachment, EmailParticipant } from '../../entities';
 import { SendEmailException } from './exceptions';
@@ -88,7 +87,7 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
             });
           }
         })
-      : [Result.ok()];
+      : [];
 
     const notificationId = new UniqueEntityId();
 

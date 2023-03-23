@@ -1,4 +1,4 @@
-declare type EmailNotificationMessage = {
+export type EmailNotificationMessage = {
   id: string;
   from?: {
     email: string;
@@ -13,7 +13,7 @@ declare type EmailNotificationMessage = {
   publishedAt: Date;
 };
 
-type PnMessage = {
+export type PnMessage = {
   id: string;
   user: {
     id: string;
@@ -28,7 +28,7 @@ type PnMessage = {
   publishedAt: Date;
 };
 
-type SmsMessage = {
+export type SmsMessage = {
   id: string;
   user: {
     id: string;

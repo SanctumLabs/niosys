@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { PushNotificationSvc, PushNotificationEntity } from '@domain';
+import { PushNotificationEntity } from '@domain';
 import FCMPushNotificationClient from '@fcmPnClient';
 
 @injectable()
-export default class FcmNotificationSvcImpl implements PushNotificationSvc {
+export default class FcmNotificationSvcImpl {
   private pnClient: FCMPushNotificationClient;
 
   constructor(@inject(types.FCMPushNotificationClient) pnClient: FCMPushNotificationClient) {

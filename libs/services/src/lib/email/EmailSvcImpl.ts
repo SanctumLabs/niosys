@@ -1,9 +1,10 @@
 import { inject, injectable } from 'inversify';
-import { EmailSvc } from '@domain';
 import { RestClient } from '@restClient';
 import types from '@di/modules';
 import logger from '@logger';
 import env from '@envConfig';
+import { EmailSvc } from '@core';
+import { EmailRequestParam } from './EmailSvc.dto';
 
 const {
   email: { from: defaultEmail },

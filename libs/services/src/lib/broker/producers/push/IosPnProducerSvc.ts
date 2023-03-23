@@ -1,6 +1,7 @@
 import { injectable } from 'inversify';
 import config from '@envConfig';
 import ProducerSvcImpl from '../ProducerSvcImpl';
+import { PnMessage } from '../../../@types/MessageTypes';
 
 const {
   broker: {

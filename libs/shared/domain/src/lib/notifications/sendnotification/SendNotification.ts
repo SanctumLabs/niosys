@@ -2,20 +2,16 @@ import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
 import { SendNotificationError } from './exceptions';
-import { Notification } from '../../entities';
-import {
-  createEmailFromEmailPref,
-  createPushNotificationFromPref,
-  createSmsFromSmsPref,
-} from './utils';
+// import { Notification } from '../../entities';
 import GetUserPrefs from '../../users/preferences/getUserPrefs';
 import UseCase from '../../UseCase';
 import UserRepository from '../../users/UserRepository';
 import { SendNotificationResponse } from './SendNotification.response';
 import { SendNotificationRequest } from './SendNotification.request';
-import SendEmail from '../sendemail';
+import SendEmail, { SendEmailRequest } from '../sendemail';
 import SendSms from '../sendsms';
 import { SendIosPushNotification, SendAndroidPushNotification } from '../sendpushnotification';
+import SendSmsRequest from '../sendsms/SendSms.request';
 
 @injectable()
 export default class SendNotification
@@ -47,109 +43,91 @@ export default class SendNotification
   async execute(request: SendNotificationRequest): Promise<SendNotificationResponse> {
     const { userId, notificationType, channels } = request;
 
+    const user = await this.userRepo.findById(userId);
+
+    if (!user) {
+      throw new SendNotificationError({
+        name: 'USER_NOT_FOUND_ERROR',
+        message: `User with id ${userId} not found`,
+        cause: new Error(`User with id ${userId} not found`),
+      });
+    }
+
     try {
-      const user = await this.userRepo.findById(userId);
-
-      if (!user) {
-        throw new SendNotificationError({
-          name: 'USER_NOT_FOUND_ERROR',
-          message: `User with id ${userId} not found`,
-          cause: new Error(`User with id ${userId} not found`),
-        });
-      }
-
       const userPrefs = await this.getUserPrefs.execute(userId);
 
       const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
 
       const { email: emailChannel, sms: smsChannel, push: pushChannel } = channels;
 
-      const notifications: Notification[] = [];
+      emailPreferences.forEach((emailPref) => {
+        const { enabled } = emailPref;
+        const { subject, message, attachments } = emailChannel;
+        if (enabled && emailPref.notificationType === notificationType) {
+          const emailRequest = new SendEmailRequest({
+            userId,
+            subject,
+            message,
+            attachments: attachments
+              ? attachments.map(({ filename, content, type }) => ({
+                  filename,
+                  content,
+                  type,
+                }))
+              : [],
+          });
 
-      emailPreferences
-        .map((emailPref) => createEmailFromEmailPref(emailPref, emailChannel, notificationType))
-        .filter((email) => email != null || email != undefined)
-        .forEach((emailNotification) => {
-          const notificationRequest = {
-            user,
-            channels: {
-              email: {
-                email: emailNotification,
-                status: 'pending',
-              },
-            },
-            publishedAt: new Date(),
-          };
-
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          const notification = Notification.create(notificationRequest);
-          notifications.push(notification);
-        });
+          this.sendEmail.execute(emailRequest);
+        }
+      });
 
       if (smsPreferences && smsChannel) {
-        smsPreferences
-          .map((smsPref) => createSmsFromSmsPref(smsPref, smsChannel, notificationType))
-          .filter((sms) => sms != null || sms != undefined)
-          .forEach((smsNotification) => {
-            const notificationRequest = {
-              user,
-              channels: {
-                sms: {
-                  sms: smsNotification,
-                  status: 'pending',
-                },
-              },
-              publishedAt: new Date(),
-            };
+        smsPreferences.forEach((smsPref) => {
+          const { phoneNumber, enabled, notificationType: prefNotificationType } = smsPref;
+          const { message } = smsChannel;
 
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
-            const notification = Notification.create(notificationRequest);
-            notifications.push(notification);
-          });
+          if (enabled && prefNotificationType === notificationType) {
+            const smsRequest = new SendSmsRequest({
+              sender: '',
+              recipients: [phoneNumber],
+              message,
+            });
+
+            this.sendSms.execute(smsRequest);
+          }
+        });
       }
 
       if (pushPreferences && pushChannel) {
-        pushPreferences
-          .map((pushPref) =>
-            createPushNotificationFromPref(pushPref, pushChannel, notificationType),
-          )
-          .filter((notification) => notification != null || notification != undefined)
-          .forEach((pn) => {
-            const notificationRequest = {
-              user,
-              channels: {
-                push: {
-                  push: pn,
-                  status: 'pending',
-                },
-              },
-              publishedAt: new Date(),
-            };
+        pushPreferences.forEach((pushPref) => {
+          const { deviceToken, enabled, notificationType: prefNotificationType } = pushPref;
+          const { title, message } = pushChannel;
 
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
-            const notification = Notification.create(notificationRequest);
-            notifications.push(notification);
-          });
+          if (enabled && prefNotificationType === notificationType) {
+            this.sendAndroidPn.execute({
+              token: deviceToken,
+              title,
+              message,
+            });
+
+            this.sendIosPn.execute({
+              token: deviceToken,
+              title,
+              message,
+            });
+          }
+        });
       }
 
-      const notificationRequests = notifications.map((notification) => {
-        this.notificationSvc.sendNotification(notification);
-      });
-
-      return await Promise.allSettled(notificationRequests).then(() => {
-        return {
-          status: true,
-          message: `Successfully sent out notification to ${userId}`,
-        };
-      });
+      return {
+        status: true,
+        message: 'Successfully sent out notification',
+      };
     } catch (error) {
       logger.error(`Failed to send out notification to userId ${userId}`, error);
       throw new SendNotificationError({
         name: 'SEND_NOTIFICATION_ERROR',
-        message: `Failed to send out notification to userId ${userId}, ${error}`,
+        message: `Failed to send out notification to userId ${userId}`,
         cause: error as Error,
       });
     }

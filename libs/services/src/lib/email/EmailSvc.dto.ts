@@ -4,7 +4,7 @@ type EmailAttachmentParam = {
   type: string;
 };
 
-type EmailRequestParam = {
+export type EmailRequestParam = {
   from?: {
     email: string;
     name?: string;
@@ -27,7 +27,7 @@ type EmailAttachmentDto = {
   type: string;
 };
 
-type EmailRequestDto = {
+export type EmailRequestDto = {
   from: EmailParticipantDto;
   to: EmailParticipantDto[];
   attachments?: EmailAttachmentDto[];
@@ -35,7 +35,7 @@ type EmailRequestDto = {
   message: string;
 };
 
-type EmailResponseDto = {
+export type EmailResponseDto = {
   status: number;
   message: string;
 };

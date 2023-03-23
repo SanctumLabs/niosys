@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { PushNotificationSvc, PushNotificationEntity } from '@domain';
+import { PushNotificationEntity } from '@domain';
 import ApnPushNotificationClient from '@apnClient';
 
 @injectable()
-export default class ApnNotificationSvcImpl implements PushNotificationSvc {
+export default class ApnNotificationSvcImpl {
   private pnClient: ApnPushNotificationClient;
 
   constructor(@inject(types.ApnPushNotificationClient) pnClient: ApnPushNotificationClient) {
