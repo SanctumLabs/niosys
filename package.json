@@ -14,6 +14,7 @@
     "clean": "rm -rf build",
     "graph": "npx nx graph",
     "test:domain": "npx nx test domain",
+    "test:database": "npx nx test database",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test": "jest --runInBand",
