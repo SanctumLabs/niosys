@@ -20,6 +20,37 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     this.userRepo = this.dbClient.repository(UserModel);
   }
 
+  async create(device: UserDevice): Promise<UserDevice> {
+    try {
+      const { id, userId, token, type, lastLoggedInAt } = device;
+
+      const userEntity = await this.userRepo.findOne({
+        where: {
+          uid: userId,
+        },
+        relations: {
+          devices: true,
+        },
+      });
+
+      if (userEntity) {
+        const deviceEntity = new DeviceModel();
+        deviceEntity.deviceId = id;
+        deviceEntity.token = token;
+        deviceEntity.type = type;
+        deviceEntity.lastLoggedInAt = lastLoggedInAt;
+        deviceEntity.user = userEntity;
+
+        await this.repo.save(deviceEntity);
+        return device
+      }
+      return device;
+    } catch (error) {
+      logger.error(`Failed to create user device ${device}`, error);
+      throw new Error(`Failed to create user device ${device}`);
+    }
+  }
+
   async findById(id: string): Promise<UserDevice | null> {
     try {
       const device = await this.repo.findOne({
@@ -47,37 +78,6 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
 
   findByToken(token: string): Promise<UserDevice> {
     throw new Error('Method not implemented.');
-  }
-
-  async create(device: UserDevice): Promise<UserDevice> {
-    try {
-      const { id, userId, token, type, lastLoggedInAt } = device;
-
-      const userEntity = await this.userRepo.findOne({
-        where: {
-          uid: userId,
-        },
-        relations: {
-          devices: true,
-        },
-      });
-
-      if (userEntity) {
-        const deviceEntity = new DeviceModel();
-        deviceEntity.deviceId = id;
-        deviceEntity.token = token;
-        deviceEntity.type = type;
-        deviceEntity.lastLoggedInAt = lastLoggedInAt;
-        deviceEntity.user = userEntity;
-
-        const savedDevice = await this.repo.save(deviceEntity);
-        return DeviceMapper.toDomain(savedDevice);
-      }
-      return device;
-    } catch (error) {
-      logger.error(`Failed to create user device ${device}`, error);
-      throw new Error(`Failed to create user device ${device}`);
-    }
   }
 
   updateInfo(user: UserDevice): Promise<UserDevice> {
