@@ -1,4 +1,4 @@
-import { FindOneOptions, FindOptionsWhere, ObjectID, Repository, UpdateResult } from 'typeorm';
+import { DeleteResult, FindOneOptions, FindOptionsWhere, ObjectID, Repository, UpdateResult } from 'typeorm';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import { DeviceModel } from './Device.model';
@@ -46,4 +46,20 @@ export default class DeviceDatabaseRepository {
   ): Promise<UpdateResult> {
     return await this.deviceRepo.update(criteria, partialEntity);
   }
+
+  async delete(
+    criteria:
+      | string
+      | number
+      | FindOptionsWhere<DeviceModel>
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+  ): Promise<DeleteResult> {
+    return await this.deviceRepo.delete(criteria)
+  }
+
 }

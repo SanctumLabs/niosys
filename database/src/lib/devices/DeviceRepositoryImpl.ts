@@ -101,37 +101,59 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
   }
 
   async updateInfo(userDevice: UserDevice): Promise<UserDevice> {
-    const { id, lastLoggedInAt, token } = userDevice
+    const { id, lastLoggedInAt, token } = userDevice;
 
     const device = await this.deviceRepo.findOneBy({
       deviceId: id,
     });
 
     if (!device) {
-      throw new Error(`Device ${id} does not exist`)
+      throw new Error(`Device ${id} does not exist`);
     }
 
     try {
-      device.lastLoggedInAt = lastLoggedInAt
-      device.token = token
+      device.lastLoggedInAt = lastLoggedInAt;
+      device.token = token;
 
-      const updateResult = await this.deviceRepo.update({
-        deviceId: id
-      }, device);
+      const updateResult = await this.deviceRepo.update(
+        {
+          deviceId: id,
+        },
+        device,
+      );
 
       if (updateResult.affected === 0) {
-        logger.warn(`No Device has been updated`, updateResult)
+        logger.warn(`No Device has been updated`, updateResult);
       }
 
-      return userDevice
+      return userDevice;
     } catch (error) {
-      logger.error(`Failed to update device ${id} info`, error)
+      logger.error(`Failed to update device ${id} info`, error);
       throw new Error(`Failed to update user device ${id}`);
     }
   }
 
-  remove(device: UserDevice): Promise<void> {
-    throw new Error('Method not implemented.');
+  async remove(userDevice: UserDevice): Promise<void> {
+    const { id } = userDevice;
+
+    const device = await this.deviceRepo.findOneBy({
+      deviceId: id,
+    });
+
+    if (!device) {
+      throw new Error(`Device ${id} does not exist`);
+    }
+
+    try {
+      const deleteResult = await this.deviceRepo.delete({ deviceId: id });
+
+      if (deleteResult.affected === 0) {
+        logger.warn(`No Device has been deleted`, deleteResult);
+      }
+    } catch (error) {
+      logger.error(`Failed to remove device ${id} info`, error);
+      throw new Error(`Failed to remove user device ${id}`);
+    }
   }
 
   async exists(userDevice: UserDevice): Promise<boolean> {
