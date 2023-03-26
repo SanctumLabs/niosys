@@ -55,8 +55,6 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
           user: true,
         },
       });
-      
-      console.log(`Device ${JSON.stringify(device)}`)
 
       if (device) {
         return mapDeviceModelToUserDevice(device);
@@ -68,8 +66,15 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     }
   }
 
-  findAllByType(type: string): Promise<UserDevice[]> {
-    throw new Error('Method not implemented.');
+  async findAllByType(type: string): Promise<UserDevice[]> {
+    try {
+      const devices = await this.deviceRepo.findBy({ type });
+
+      return devices.map((device) => mapDeviceModelToUserDevice(device))
+    } catch (error) {
+      logger.error(`Failed to get devices by type ${type}`, error);
+      throw new Error(`Failed to retrieve devices by type ${type}`);
+    }
   }
 
   findByToken(token: string): Promise<UserDevice> {

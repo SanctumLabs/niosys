@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
 import { UserDevice, UserRepository } from '@domain';
 import { createMockDevice, createMockUser } from '@testUtils';
+import logger from '@logger';
 import { UserModel } from '../users/User.model';
 import DeviceRepositoryImpl from "./DeviceRepositoryImpl";
 import { DeviceModel } from './Device.model';
@@ -12,6 +13,13 @@ describe('DeviceRepository', () => {
     const mockUserRepo = mock<UserRepository>();
     const mockDatabaseRepo = mock<DeviceDatabaseRepository>();
     const deviceRepository = new DeviceRepositoryImpl(mockUserRepo, mockDatabaseRepo);
+
+    beforeEach(() => {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        jest.spyOn(logger, 'error').mockImplementation((): void => {});        
+    })
 
     afterEach(() => {
         jest.resetAllMocks()
@@ -27,6 +35,9 @@ describe('DeviceRepository', () => {
             const mockDevice = createMockDevice({ token, userId })
             
             await expect(deviceRepository.create(mockDevice)).rejects.toThrowError()
+            
+            expect(mockDatabaseRepo.save).toBeCalledTimes(0)
+            mockUserRepo.findById.calledWith(userId)
         })
     
         it('should successfully', async () => {
@@ -45,6 +56,9 @@ describe('DeviceRepository', () => {
             mockDatabaseRepo.save.mockResolvedValue(mockDeviceEntity)
             
             await expect(deviceRepository.create(mockDevice)).resolves.toEqual(mockDevice)
+
+            mockUserRepo.findById.calledWith(userId)
+            mockDatabaseRepo.save.calledWith(mockDeviceEntity)            
         })
     })
 
@@ -56,12 +70,30 @@ describe('DeviceRepository', () => {
             mockDatabaseRepo.findOne.mockRejectedValue(new Error('Failed to retrieve device'))
 
             await expect(deviceRepository.findById(id)).rejects.toThrowError()
+
+            mockDatabaseRepo.findOne.calledWith({
+                where: {
+                  deviceId: id,
+                },
+                relations: {
+                  user: true,
+                },
+            })            
         })
 
         it('should return null if device does not exist', async () => {
             mockDatabaseRepo.findOne.mockResolvedValue(null)
 
             await expect(deviceRepository.findById(id)).resolves.toEqual(null);
+
+            mockDatabaseRepo.findOne.calledWith({
+                where: {
+                  deviceId: id,
+                },
+                relations: {
+                  user: true,
+                },
+            })            
         })
 
         it('should return device if device exists', async () => {
@@ -81,6 +113,59 @@ describe('DeviceRepository', () => {
             mockDatabaseRepo.findOne.mockResolvedValue(mockDeviceEntity)
 
             await expect(deviceRepository.findById(id)).resolves.toEqual(mockDevice);
+
+            mockDatabaseRepo.findOne.calledWith({
+                where: {
+                  deviceId: id,
+                },
+                relations: {
+                  user: true,
+                },
+            })
         })
     })
+
+
+    describe('find devices by type', () => {
+        const id = faker.datatype.uuid();
+        const type = faker.word.noun();
+        const userId = faker.datatype.uuid();
+
+        it('should throw error if there is a failure to retrieve devices', async () => {
+            mockDatabaseRepo.findBy.mockRejectedValue(new Error('Failed to retrieve devices by type'))
+
+            await expect(deviceRepository.findAllByType(type)).rejects.toThrowError()
+
+            mockDatabaseRepo.findBy.calledWith({ type })
+        })
+
+        it('should return empty list [] if devices do not exist', async () => {
+            mockDatabaseRepo.findBy.mockResolvedValue([])
+
+            await expect(deviceRepository.findAllByType(type)).resolves.toEqual([]);
+
+            mockDatabaseRepo.findBy.calledWith({ type })
+        })
+
+        it('should return devices by type', async () => {
+            const mockDevice = createMockDevice({ id, userId, type })
+            const mockUserEntity = createMockUserDatabaseEntity({ uid: userId, devices: [{...mockDevice }] })
+
+            const mockDeviceEntity = createMockDeviceDatabaseEntity({ 
+                token: mockDevice.token,
+                deviceId: id,
+                type: type,
+                lastLoggedInAt: mockDevice.lastLoggedInAt,
+                createdOn:mockDevice.createdOn,
+                updatedOn:mockDevice.updatedOn, 
+                user: mockUserEntity
+             })
+
+            mockDatabaseRepo.findBy.mockResolvedValue([mockDeviceEntity])
+
+            await expect(deviceRepository.findAllByType(type)).resolves.toEqual([mockDevice]);
+
+            mockDatabaseRepo.findBy.calledWith({ type })
+        })
+    })    
 })

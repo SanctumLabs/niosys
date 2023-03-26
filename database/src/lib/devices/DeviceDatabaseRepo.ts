@@ -25,4 +25,8 @@ export default class DeviceDatabaseRepository {
   async findOneBy(options: FindOptionsWhere<DeviceModel>): Promise<DeviceModel | null> {
     return await this.deviceRepo.findOneBy(options);    
   }
+
+  async findBy(options: FindOptionsWhere<DeviceModel>): Promise<DeviceModel[]> {
+    return await this.deviceRepo.findBy(options)
+  }  
 }
