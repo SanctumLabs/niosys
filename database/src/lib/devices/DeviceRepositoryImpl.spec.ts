@@ -241,4 +241,65 @@ describe('DeviceRepository', () => {
       });
     });
   });
+
+  describe('update device info', () => {
+    const id = faker.datatype.uuid();
+    const token = faker.datatype.uuid();
+    const userId = faker.datatype.uuid();
+    const mockDevice = createMockDevice({ id, userId, token });
+    const mockUserEntity = createMockUserDatabaseEntity({
+        uid: userId,
+        devices: [{ ...mockDevice }],
+      });
+
+    const mockDeviceEntity = createMockDeviceDatabaseEntity({
+        token: token,
+        deviceId: id,
+        type: mockDevice.type,
+        lastLoggedInAt: mockDevice.lastLoggedInAt,
+        createdOn: mockDevice.createdOn,
+        updatedOn: mockDevice.updatedOn,
+        user: mockUserEntity,
+    });
+
+    it('should throw error if there is a failure to retrieve device', async () => {
+      mockDatabaseRepo.findOneBy.mockRejectedValue(new Error('Failed to retrieve device'));
+
+      await expect(deviceRepository.updateInfo(mockDevice)).rejects.toThrowError();
+
+      expect(mockDatabaseRepo.update).toBeCalledTimes(0)
+
+      mockDatabaseRepo.findOneBy.calledWith({ deviceId: id });
+    });
+
+    it('should throw error if device does not exist', async () => {
+      mockDatabaseRepo.findOneBy.mockResolvedValue(null);
+
+      await expect(deviceRepository.updateInfo(mockDevice)).rejects.toThrowError();
+
+      expect(mockDatabaseRepo.update).toBeCalledTimes(0)
+
+      mockDatabaseRepo.findOneBy.calledWith({ deviceId: id });
+    });
+
+    it('should throw error if device exists, but there is a failure to update device info', async () => {
+        mockDatabaseRepo.findOneBy.mockResolvedValue(mockDeviceEntity);
+        mockDatabaseRepo.update.mockRejectedValue(new Error('Failed to update device'))
+
+        await expect(deviceRepository.updateInfo(mockDevice)).rejects.toThrowError();
+
+        mockDatabaseRepo.update.calledWith({ deviceId: id }, mockDeviceEntity)
+        mockDatabaseRepo.findOneBy.calledWith({ deviceId: id });
+    });
+  
+    it('should successfully update device', async () => {
+      mockDatabaseRepo.findOneBy.mockResolvedValue(mockDeviceEntity);
+      mockDatabaseRepo.update.mockResolvedValue({ affected: 1, raw: {}, generatedMaps: [] })
+
+      await expect(deviceRepository.updateInfo(mockDevice)).resolves.toEqual(mockDevice);
+
+      mockDatabaseRepo.findOneBy.calledWith({ deviceId: id });
+      mockDatabaseRepo.update.calledWith({ deviceId: id }, mockDeviceEntity)
+    });
+  });
 });

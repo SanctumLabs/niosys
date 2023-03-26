@@ -100,11 +100,37 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     }
   }
 
-  updateInfo(user: UserDevice): Promise<UserDevice> {
-    throw new Error('Method not implemented.');
+  async updateInfo(userDevice: UserDevice): Promise<UserDevice> {
+    const { id, lastLoggedInAt, token } = userDevice
+
+    const device = await this.deviceRepo.findOneBy({
+      deviceId: id,
+    });
+
+    if (!device) {
+      throw new Error(`Device ${id} does not exist`)
+    }
+
+    try {
+      device.lastLoggedInAt = lastLoggedInAt
+      device.token = token
+
+      const updateResult = await this.deviceRepo.update({
+        deviceId: id
+      }, device);
+
+      if (updateResult.affected === 0) {
+        logger.warn(`No Device has been updated`, updateResult)
+      }
+
+      return userDevice
+    } catch (error) {
+      logger.error(`Failed to update device ${id} info`, error)
+      throw new Error(`Failed to update user device ${id}`);
+    }
   }
 
-  remove(user: UserDevice): Promise<void> {
+  remove(device: UserDevice): Promise<void> {
     throw new Error('Method not implemented.');
   }
 
@@ -122,15 +148,15 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     }
   }
 
-  delete(t: UserDevice): Promise<any> {
-    throw new Error('Method not implemented.');
+  async delete(t: UserDevice): Promise<any> {
+    return await this.remove(t);
   }
 
-  save(t: UserDevice): Promise<UserDevice | null> {
-    return this.create(t);
+  async save(t: UserDevice): Promise<UserDevice | null> {
+    return await this.create(t);
   }
 
-  update(t: UserDevice): Promise<UserDevice> {
-    throw new Error('Method not implemented.');
+  async update(t: UserDevice): Promise<UserDevice> {
+    return await this.updateInfo(t);
   }
 }

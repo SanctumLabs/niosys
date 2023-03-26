@@ -1,8 +1,9 @@
-import { FindOneOptions, FindOptionsWhere, Repository } from 'typeorm';
+import { FindOneOptions, FindOptionsWhere, ObjectID, Repository, UpdateResult } from 'typeorm';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import { DeviceModel } from './Device.model';
 import DatabaseClient from '@dbClient';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 @injectable()
 export default class DeviceDatabaseRepository {
@@ -15,18 +16,34 @@ export default class DeviceDatabaseRepository {
   }
 
   async save(device: DeviceModel): Promise<DeviceModel> {
-    return await this.deviceRepo.save(device)
+    return await this.deviceRepo.save(device);
   }
 
   async findOne(options: FindOneOptions<DeviceModel>): Promise<DeviceModel | null> {
-    return await this.deviceRepo.findOne(options);    
+    return await this.deviceRepo.findOne(options);
   }
 
   async findOneBy(options: FindOptionsWhere<DeviceModel>): Promise<DeviceModel | null> {
-    return await this.deviceRepo.findOneBy(options);    
+    return await this.deviceRepo.findOneBy(options);
   }
 
   async findBy(options: FindOptionsWhere<DeviceModel>): Promise<DeviceModel[]> {
-    return await this.deviceRepo.findBy(options)
-  }  
+    return await this.deviceRepo.findBy(options);
+  }
+
+  async update(
+    criteria:
+      | string
+      | number
+      | FindOptionsWhere<DeviceModel>
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[],
+    partialEntity: QueryDeepPartialEntity<DeviceModel>,
+  ): Promise<UpdateResult> {
+    return await this.deviceRepo.update(criteria, partialEntity);
+  }
 }
