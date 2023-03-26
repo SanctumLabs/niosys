@@ -2,9 +2,8 @@ import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
 import { DeviceModel } from './Device.model';
-import DeviceMapper, { mapDeviceModelToUserDevice } from './Mapper';
+import { mapDeviceModelToUserDevice } from './Mapper';
 import { UserDevice, DeviceRepository, UserRepository } from '@domain';
-import { UserModel } from '../users/User.model';
 import { mapToUserModel } from '../users/Mapper';
 import DeviceDatabaseRepository from './DeviceDatabaseRepo';
 
@@ -13,9 +12,12 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
   private deviceRepo: DeviceDatabaseRepository;
   private userRepo: UserRepository;
 
-  constructor(@inject(types.UserRepository) userRepo: UserRepository, @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DeviceDatabaseRepository) {
+  constructor(
+    @inject(types.UserRepository) userRepo: UserRepository,
+    @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DeviceDatabaseRepository,
+  ) {
     this.deviceRepo = deviceDatabaseRepo;
-    this.userRepo = userRepo
+    this.userRepo = userRepo;
   }
 
   async create(device: UserDevice): Promise<UserDevice> {
@@ -24,11 +26,11 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     const user = await this.userRepo.findById(userId);
 
     if (!user) {
-      throw new Error(`User ${userId} does not exist`)
+      throw new Error(`User ${userId} does not exist`);
     }
 
     try {
-      const userEntity = mapToUserModel(user)
+      const userEntity = mapToUserModel(user);
 
       const deviceEntity = new DeviceModel();
       deviceEntity.deviceId = id;
@@ -38,7 +40,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
       deviceEntity.user = userEntity;
 
       await this.deviceRepo.save(deviceEntity);
-      return device
+      return device;
     } catch (error) {
       logger.error(`Failed to create user device ${device.token}`, error);
       throw new Error(`Failed to create user device ${device.token}`);
@@ -70,15 +72,32 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     try {
       const devices = await this.deviceRepo.findBy({ type });
 
-      return devices.map((device) => mapDeviceModelToUserDevice(device))
+      return devices.map((device) => mapDeviceModelToUserDevice(device));
     } catch (error) {
       logger.error(`Failed to get devices by type ${type}`, error);
       throw new Error(`Failed to retrieve devices by type ${type}`);
     }
   }
 
-  findByToken(token: string): Promise<UserDevice> {
-    throw new Error('Method not implemented.');
+  async findByToken(token: string): Promise<UserDevice | null> {
+    try {
+      const device = await this.deviceRepo.findOne({
+        where: {
+          token,
+        },
+        relations: {
+          user: true,
+        },
+      });
+
+      if (device) {
+        return mapDeviceModelToUserDevice(device);
+      }
+      return null;
+    } catch (error) {
+      logger.error(`Failed to get device by token ${token}`, error);
+      throw new Error(`Failed to retrieve device by token ${token}`);
+    }
   }
 
   updateInfo(user: UserDevice): Promise<UserDevice> {
