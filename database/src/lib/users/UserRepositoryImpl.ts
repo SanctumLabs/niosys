@@ -1,4 +1,3 @@
-import 'reflect-metadata';
 import { inject, injectable } from 'inversify';
 import { In, Repository } from 'typeorm';
 import types from '@di/modules';
@@ -6,7 +5,7 @@ import { UserModel } from './User.model';
 import logger from '@logger';
 import UserMapper from './Mapper';
 import { DeviceModel } from '../devices/Device.model';
-import { User, UserRepository } from '@domain';
+import { DeviceRepository, User, UserRepository } from '@domain';
 import { EmailModel } from './Email.model';
 import { PhoneModel } from './Phone.model';
 import DatabaseClient from '@dbClient';
@@ -14,13 +13,13 @@ import DatabaseClient from '@dbClient';
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
   private dbClient: DatabaseClient;
-  private repo!: Repository<UserModel>;
-  private deviceRepo!: Repository<DeviceModel>;
+  private repo: Repository<UserModel>;
+  private deviceRepo: DeviceRepository;
 
-  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient) {
+  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient, @inject(types.DeviceRepository) deviceRepo: DeviceRepository) {
     this.dbClient = databaseClient;
     this.repo = this.dbClient.repository(UserModel);
-    this.deviceRepo = this.dbClient.repository(DeviceModel);
+    this.deviceRepo = deviceRepo;
   }
 
   async create(user: User): Promise<User> {
