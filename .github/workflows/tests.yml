@@ -48,6 +48,11 @@ jobs:
       run: yarn test:domain
       env:
         CI: true
+    
+    - name: Database Tests      
+      run: yarn test:database
+      env:
+        CI: true
 
     # Ref: https://github.com/codecov/codecov-action        
     - name: Upload Test Coverage

@@ -37,6 +37,7 @@ import {
   UserPreferencesRepoImpl,
   DeviceRepositoryImpl,
   NotificationRepoImpl,
+  DeviceDatabaseRepository,
 } from '@database';
 import RabbitMqClient from '@rabbitMqClient';
 import CacheClient from '@cacheClient';
@@ -68,6 +69,7 @@ container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
+container.bind<DeviceDatabaseRepository>(modules.DeviceDatabaseRepository).to(DeviceDatabaseRepository);
 container.bind<NotificationRepository>(modules.NotificationRepository).to(NotificationRepoImpl);
 container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
 container.bind<GetUserById>(modules.GetUserById).to(GetUserById);

@@ -22,7 +22,7 @@ export default class DatabaseClient {
   async connect() {
     try {
       this.datasource = await this.datasource.initialize();
-      logger.debug(`DatabaseClient connected to`);
+      logger.debug(`DatabaseClient connected to DB`);
     } catch (error) {
       logger.error(`DatabaseClient failed to connect.`, error);
       throw new Error('Failed to connect to db');
