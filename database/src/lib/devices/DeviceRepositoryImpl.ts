@@ -1,59 +1,53 @@
-import { Repository } from 'typeorm';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
 import { DeviceModel } from './Device.model';
-import DeviceMapper from './Mapper';
-import { UserDevice, DeviceRepository } from '@domain';
+import DeviceMapper, { mapDeviceModelToUserDevice } from './Mapper';
+import { UserDevice, DeviceRepository, UserRepository } from '@domain';
 import { UserModel } from '../users/User.model';
-import DatabaseClient from '@dbClient';
+import { mapToUserModel } from '../users/Mapper';
+import DeviceDatabaseRepository from './DeviceDatabaseRepo';
 
 @injectable()
 export default class DeviceRepositoryImpl implements DeviceRepository {
-  private dbClient: DatabaseClient;
-  private repo: Repository<DeviceModel>;
-  private userRepo: Repository<UserModel>;
+  private deviceRepo: DeviceDatabaseRepository;
+  private userRepo: UserRepository;
 
-  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient) {
-    this.dbClient = databaseClient;
-    this.repo = this.dbClient.repository(DeviceModel);
-    this.userRepo = this.dbClient.repository(UserModel);
+  constructor(@inject(types.UserRepository) userRepo: UserRepository, @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DeviceDatabaseRepository) {
+    this.deviceRepo = deviceDatabaseRepo;
+    this.userRepo = userRepo
   }
 
   async create(device: UserDevice): Promise<UserDevice> {
+    const { id, userId, token, type, lastLoggedInAt } = device;
+
+    const user = await this.userRepo.findById(userId);
+
+    if (!user) {
+      throw new Error(`User ${userId} does not exist`)
+    }
+
     try {
-      const { id, userId, token, type, lastLoggedInAt } = device;
+      const userEntity = mapToUserModel(user)
 
-      const userEntity = await this.userRepo.findOne({
-        where: {
-          uid: userId,
-        },
-        relations: {
-          devices: true,
-        },
-      });
+      const deviceEntity = new DeviceModel();
+      deviceEntity.deviceId = id;
+      deviceEntity.token = token;
+      deviceEntity.type = type;
+      deviceEntity.lastLoggedInAt = lastLoggedInAt;
+      deviceEntity.user = userEntity;
 
-      if (userEntity) {
-        const deviceEntity = new DeviceModel();
-        deviceEntity.deviceId = id;
-        deviceEntity.token = token;
-        deviceEntity.type = type;
-        deviceEntity.lastLoggedInAt = lastLoggedInAt;
-        deviceEntity.user = userEntity;
-
-        await this.repo.save(deviceEntity);
-        return device
-      }
-      return device;
+      await this.deviceRepo.save(deviceEntity);
+      return device
     } catch (error) {
-      logger.error(`Failed to create user device ${device}`, error);
-      throw new Error(`Failed to create user device ${device}`);
+      logger.error(`Failed to create user device ${device.token}`, error);
+      throw new Error(`Failed to create user device ${device.token}`);
     }
   }
 
   async findById(id: string): Promise<UserDevice | null> {
     try {
-      const device = await this.repo.findOne({
+      const device = await this.deviceRepo.findOne({
         where: {
           deviceId: id,
         },
@@ -61,9 +55,11 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
           user: true,
         },
       });
+      
+      console.log(`Device ${JSON.stringify(device)}`)
 
       if (device) {
-        return DeviceMapper.toDomain(device);
+        return mapDeviceModelToUserDevice(device);
       }
       return null;
     } catch (error) {
@@ -90,7 +86,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
 
   async exists(userDevice: UserDevice): Promise<boolean> {
     try {
-      const device = await this.repo.findOneBy({
+      const device = await this.deviceRepo.findOneBy({
         token: userDevice.token,
       });
       return device !== null;
