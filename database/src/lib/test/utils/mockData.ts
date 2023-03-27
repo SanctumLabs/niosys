@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
-import { DeviceModel } from '../../devices/Device.model';
-import { UserModel } from '../../users/User.model';
+import DeviceModel from '../../devices/Device.model';
+import UserModel from '../../users/User.model';
 
 export const createMockUserDatabaseEntity = ({
   createdOn = new Date(),

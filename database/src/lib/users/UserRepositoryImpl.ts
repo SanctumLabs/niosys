@@ -1,77 +1,35 @@
 import { inject, injectable } from 'inversify';
-import { In, Repository } from 'typeorm';
+import { In } from 'typeorm';
 import types from '@di/modules';
-import { UserModel } from './User.model';
+import UserModel from './User.model';
 import logger from '@logger';
-import UserMapper from './Mapper';
-import { DeviceModel } from '../devices/Device.model';
-import { DeviceRepository, User, UserRepository } from '@domain';
-import { EmailModel } from './Email.model';
-import { PhoneModel } from './Phone.model';
-import DatabaseClient from '@dbClient';
+import { mapFromUserModelToUser, mapFromUserToUserModel } from './Mapper';
+import { User, UserRepository } from '@domain';
+import DatabaseRepository from '../DatabaseRepository';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
-  private dbClient: DatabaseClient;
-  private repo: Repository<UserModel>;
-  private deviceRepo: DeviceRepository;
+  private userRepo: DatabaseRepository<UserModel>;
 
-  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient, @inject(types.DeviceRepository) deviceRepo: DeviceRepository) {
-    this.dbClient = databaseClient;
-    this.repo = this.dbClient.repository(UserModel);
-    this.deviceRepo = deviceRepo;
+  constructor(@inject(types.UserDatabaseRepository) userRepo:  DatabaseRepository<UserModel>) {
+    this.userRepo = userRepo
   }
 
   async create(user: User): Promise<User> {
     try {
-      const { id, firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
+      const userEntity = mapFromUserToUserModel(user)
 
-      const userEntity = new UserModel();
-      userEntity.uid = id.toValue();
-      userEntity.firstName = firstName.value;
-      userEntity.middleName = middleName ? middleName.value : undefined;
-      userEntity.lastName = lastName.value;
-
-      userEntity.emails = emails.map(({ value, isPrimary }) => {
-        const emailEntity = new EmailModel();
-        emailEntity.address = value;
-        emailEntity.isPrimary = isPrimary;
-        emailEntity.user = userEntity;
-        return emailEntity;
-      });
-
-      const phoneEntities = phoneNumbers
-        ? phoneNumbers?.map(({ isPrimary, value }) => {
-            const phoneEntity = new PhoneModel();
-            phoneEntity.isPrimary = isPrimary;
-            phoneEntity.number = value;
-            phoneEntity.user = userEntity;
-            return phoneEntity;
-          })
-        : [];
-      userEntity.phones = phoneEntities;
-
-      userEntity.devices = devices.map(({ id, token, type }) => {
-        const deviceEntity = new DeviceModel();
-        deviceEntity.deviceId = id;
-        deviceEntity.token = token;
-        deviceEntity.type = type;
-        deviceEntity.user = userEntity;
-        deviceEntity.lastLoggedInAt = new Date();
-        return deviceEntity;
-      });
-
-      const savedUser = await this.repo.save(userEntity);
-      return UserMapper.toDomain(savedUser);
+      await this.userRepo.save(userEntity);
+      return user
     } catch (error) {
-      logger.error(`Failed to create user ${user}`, error);
-      throw new Error(`Failed to create user ${user}`);
+      logger.error(`Failed to create user ${user.id}`, error);
+      throw new Error(`Failed to create user ${user.id}`);
     }
   }
 
   async findById(id: string): Promise<User | null> {
     try {
-      const user = await this.repo.findOne({
+      const user = await this.userRepo.findOne({
         where: {
           uid: id,
         },
@@ -82,7 +40,7 @@ export default class UserRepositoryImpl implements UserRepository {
         },
       });
       if (user) {
-        return UserMapper.toDomain(user);
+        return mapFromUserModelToUser(user);
       }
       return null;
     } catch (error) {
@@ -93,12 +51,12 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async findByEmail(email: string): Promise<User | null> {
     try {
-      const user = await this.repo.findOneBy({
+      const user = await this.userRepo.findOneBy({
         emails: In([email]),
       });
 
       if (user) {
-        return UserMapper.toDomain(user);
+        return mapFromUserModelToUser(user);
       }
       return null;
     } catch (error) {
@@ -109,7 +67,7 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async exists(user: User): Promise<boolean> {
     try {
-      const existingUser = await this.repo.findOneBy({
+      const existingUser = await this.userRepo.findOneBy({
         uid: user.uid,
       });
       return existingUser !== null;
@@ -121,7 +79,7 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async delete(user: User): Promise<void> {
     try {
-      await this.repo.delete({ uid: user.uid });
+      await this.userRepo.delete({ uid: user.uid });
     } catch (error) {
       logger.error(`Failed to delete user ${JSON.stringify(user)}. Error: ${error}`);
       throw new Error(`Failed to delete user ${user.uid}`);
@@ -134,7 +92,7 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async update(user: User): Promise<User> {
     try {
-      const existingUser = await this.repo.findOne({
+      const existingUser = await this.userRepo.findOne({
         where: {
           uid: user.uid,
         },
@@ -149,7 +107,7 @@ export default class UserRepositoryImpl implements UserRepository {
         throw new Error(`Failed to update user ${user.id}. User Not found`);
       }
 
-      await this.repo.update(
+      await this.userRepo.update(
         { uid: user.uid },
         {
           ...existingUser,

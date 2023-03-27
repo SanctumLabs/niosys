@@ -3,7 +3,7 @@
  */
 import { NotificationChannel } from '@domain';
 import { Column, Entity } from 'typeorm';
-import { BaseEntity } from '../BaseEntity';
+import BaseEntity from '../BaseEntity';
 
 @Entity({
   name: 'user_preferences',

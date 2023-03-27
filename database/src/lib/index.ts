@@ -1,5 +1,15 @@
-import { UserPreferencesRepoImpl, UserRepositoryImpl } from "./users";
-import NotificationRepoImpl from "./notifications";
-import DeviceRepositoryImpl, { DeviceDatabaseRepository } from "./devices";
+import { UserPreferencesRepoImpl, UserRepositoryImpl, UserModel } from './users';
+import NotificationRepoImpl from './notifications';
+import DeviceRepositoryImpl, { DeviceDatabaseRepository, DeviceModel } from './devices';
+import DatabaseRepository from './DatabaseRepository';
 
-export { NotificationRepoImpl, UserPreferencesRepoImpl, UserRepositoryImpl, DeviceRepositoryImpl, DeviceDatabaseRepository }
+export {
+  NotificationRepoImpl,
+  DatabaseRepository,
+  UserPreferencesRepoImpl,
+  UserRepositoryImpl,
+  DeviceRepositoryImpl,
+  DeviceDatabaseRepository,
+  UserModel,
+  DeviceModel,
+};

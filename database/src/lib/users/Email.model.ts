@@ -1,11 +1,11 @@
-import { UserModel } from './User.model';
+import UserModel from './User.model';
 import { Column, Entity, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../BaseEntity';
+import BaseEntity from '../BaseEntity';
 
 @Entity({
   name: 'emails',
 })
-export class EmailModel extends BaseEntity {
+export default class EmailModel extends BaseEntity {
   @Column({ name: 'address', type: 'varchar', unique: true })
   address!: string;
 

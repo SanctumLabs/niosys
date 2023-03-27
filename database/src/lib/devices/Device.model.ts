@@ -1,11 +1,11 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../BaseEntity';
-import { UserModel } from '../users/User.model';
+import BaseEntity from '../BaseEntity';
+import UserModel from '../users/User.model';
 
 @Entity({
   name: 'devices',
 })
-export class DeviceModel extends BaseEntity {
+export default class DeviceModel extends BaseEntity {
   @Column({ name: 'device_id', type: 'varchar', unique: true })
   deviceId!: string;
 

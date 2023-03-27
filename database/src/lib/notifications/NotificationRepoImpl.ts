@@ -23,7 +23,7 @@ export default class NotificationRepoImpl implements NotificationRepository {
   }
 
   async create(notification: Notification): Promise<Notification | null> {
-    const { id, user, email, sms, push, attempts, status, createdOn, publishedAt } = notification;
+    const { id, user, email, sms, push, attempts, createdOn, publishedAt } = notification;
 
     try {
       const exists = await this.exists(notification);
@@ -35,17 +35,17 @@ export default class NotificationRepoImpl implements NotificationRepository {
 
       const idValue = id.toString();
 
-      await this.repo.insertOne({
-        id: idValue,
-        user,
-        email,
-        sms,
-        push,
-        attempts,
-        status,
-        createdOn: createdOn || new Date(),
-        publishedAt,
-      });
+      // await this.repo.insertOne({
+      //   id: idValue,
+      //   user,
+      //   email,
+      //   sms,
+      //   push,
+      //   attempts,
+      //   status,
+      //   createdOn: createdOn || new Date(),
+      //   publishedAt,
+      // });
 
       return notification;
     } catch (error) {
@@ -74,15 +74,16 @@ export default class NotificationRepoImpl implements NotificationRepository {
 
   async findAllByUser(userId: string): Promise<Notification[]> {
     try {
-      const cursor = await this.repo.find({
-        user: {
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          id: userId,
-        },
-      });
-      const notificationModels = await cursor.toArray();
-      return notificationModels.map(this.mapper.map);
+      // const cursor = await this.repo.find({
+      //   user: {
+      //     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      //     // @ts-ignore
+      //     id: userId,
+      //   },
+      // });
+      // const notificationModels = await cursor.toArray();
+      // return notificationModels.map(this.mapper.map);
+      throw new Error('Not yet implemented');
     } catch (error) {
       const err = `Failed to find notifications for user ${userId}`;
       logger.error(err, error);
@@ -125,30 +126,30 @@ export default class NotificationRepoImpl implements NotificationRepository {
   }
 
   async update(notification: Notification): Promise<Notification> {
-    const { id, user, email, sms, push, attempts, status, createdOn, publishedAt } = notification;
+    const { id, user, email, sms, push, attempts, createdOn, publishedAt } = notification;
     try {
-      const existingNotification = await this.findById(id);
+      const existingNotification = await this.findById(id.toValue());
 
       if (existingNotification) {
-        const updatedNotificationResult = await this.repo.updateOne(
-          {
-            id,
-          },
-          {
-            $set: {
-              user,
-              email,
-              sms,
-              push,
-              attempts,
-              status,
-              createdOn: createdOn || new Date(),
-              publishedAt,
-            },
-          },
-          { upsert: false },
-        );
-        logger.debug(`UpdateResult ${JSON.stringify(updatedNotificationResult)}`);
+        // const updatedNotificationResult = await this.repo.updateOne(
+        //   {
+        //     id,
+        //   },
+        //   {
+        //     $set: {
+        //       user,
+        //       email,
+        //       sms,
+        //       push,
+        //       attempts,
+        //       status,
+        //       createdOn: createdOn || new Date(),
+        //       publishedAt,
+        //     },
+        //   },
+        //   { upsert: false },
+        // );
+        // logger.debug(`UpdateResult ${JSON.stringify(updatedNotificationResult)}`);
         return notification;
       }
 

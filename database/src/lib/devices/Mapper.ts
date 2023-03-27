@@ -2,7 +2,7 @@ import { Mapper } from '@core';
 import { UserDevice } from '@domain';
 import { UniqueEntityId } from '@entities';
 import logger from '@logger';
-import { DeviceModel } from './Device.model';
+import DeviceModel from './Device.model';
 
 export const mapDeviceModelToUserDevice = (model: DeviceModel): UserDevice => {
   const { deviceId, token, type, user, lastLoggedInAt, createdOn, updatedOn } = model;

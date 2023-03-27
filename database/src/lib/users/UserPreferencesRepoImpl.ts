@@ -22,8 +22,11 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
       },
     });
 
+    // @ts-ignore
     const emailPreferences: EmailPreferences[] = [];
+    // @ts-ignore
     const smsPreferences: SmsPreference[] = [];
+    // @ts-ignore
     const pushPreferences: PushPreference[] = [];
 
     userPrefs.forEach((userPref) => {

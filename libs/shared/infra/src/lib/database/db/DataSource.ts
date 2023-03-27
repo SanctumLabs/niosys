@@ -1,7 +1,6 @@
 import { DataSource } from 'typeorm';
 import env from '@envConfig';
-import { UserModel } from 'database/src/lib/users/User.model';
-import { DeviceModel } from 'database/src/lib/devices/Device.model';
+import { UserModel, DeviceModel } from '@database';
 
 const {
   db: { type, host, port, user, password, name, logging },

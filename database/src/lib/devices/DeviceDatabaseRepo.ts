@@ -1,7 +1,7 @@
 import { DeleteResult, FindOneOptions, FindOptionsWhere, ObjectID, Repository, UpdateResult } from 'typeorm';
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import { DeviceModel } from './Device.model';
+import DeviceModel from './Device.model';
 import DatabaseClient from '@dbClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
@@ -61,5 +61,4 @@ export default class DeviceDatabaseRepository {
   ): Promise<DeleteResult> {
     return await this.deviceRepo.delete(criteria)
   }
-
 }

@@ -11,6 +11,7 @@ export default {
   DocDbClient: Symbol.for('DocDbClient'),
   KvDbClient: Symbol.for('KvDbClient'),
   UserRepository: Symbol.for('UserRepository'),
+  UserDatabaseRepository: Symbol.for('UserDatabaseRepository'),
   UserPreferencesRepository: Symbol.for('UserPreferencesRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),
   DeviceDatabaseRepository: Symbol.for('DeviceDatabaseRepository'),

@@ -1,0 +1,64 @@
+import { inject, injectable } from 'inversify';
+import { DeleteResult, FindOneOptions, FindOptionsWhere, ObjectID, Repository, UpdateResult, ObjectLiteral, EntityTarget } from 'typeorm';
+import types from '@di/modules';
+import DatabaseClient from '@dbClient';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
+@injectable()
+export default class DatabaseRepository<Entity extends ObjectLiteral> {
+  private repo: Repository<Entity>;
+  
+  @inject(types.DatabaseClient)
+  private dbClient!: DatabaseClient;
+
+  constructor(entity: EntityTarget<Entity>) {
+    this.repo = this.dbClient.repository(entity);
+  }
+  
+  async save(entity: Entity): Promise<Entity> {
+    return await this.repo.save(entity);
+  }
+
+  async findOne(options: FindOneOptions<Entity>): Promise<Entity | null> {
+    return await this.repo.findOne(options);
+  }
+
+  async findOneBy(options: FindOptionsWhere<Entity>): Promise<Entity | null> {
+    return await this.repo.findOneBy(options);
+  }
+
+  async findBy(options: FindOptionsWhere<Entity>): Promise<Entity[]> {
+    return await this.repo.findBy(options);
+  }
+
+  async update(
+    criteria:
+      | string
+      | number
+      | FindOptionsWhere<Entity>
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[],
+    partialEntity: QueryDeepPartialEntity<Entity>,
+  ): Promise<UpdateResult> {
+    return await this.repo.update(criteria, partialEntity);
+  }
+
+  async delete(
+    criteria:
+      | string
+      | number
+      | FindOptionsWhere<Entity>
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+  ): Promise<DeleteResult> {
+    return await this.repo.delete(criteria)
+  }  
+}
