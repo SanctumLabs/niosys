@@ -2320,7 +2320,7 @@
     tree-kill "1.2.2"
     tslib "^2.3.0"
 
-"@nrwl/linter@15.8.6", "@nrwl/linter@^15.8.6":
+"@nrwl/linter@15.8.6":
   version "15.8.6"
   resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.8.6.tgz#f816df4c53b4df95289908b64c8fbe895ae2727b"
   integrity sha512-6x+EO6GbhLY/UvgRXE2daftB80VrVCQDfZeKnA/SX+HxFEzRjrxBbH+Gaa7iyHVYgBZbVjDHVRuOviEABYbh0w==
@@ -2331,7 +2331,7 @@
     tmp "~0.2.1"
     tslib "^2.3.0"
 
-"@nrwl/linter@15.8.9":
+"@nrwl/linter@15.8.9", "@nrwl/linter@^15.8.6":
   version "15.8.9"
   resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.8.9.tgz#c9f9f2a9eb690174744cbe7fcae4936471e135cc"
   integrity sha512-cPzUGEUCravAfF5dnmU0nBlTSnY3Zk8jdGiF2EzqPKBLdJ0cIKoQs8iCmXx0VCFoCM9vxs+LbbUflaZP718E1w==
