@@ -8,10 +8,7 @@ describe('EmailParticipant', () => {
       name: faker.name.fullName(),
     };
 
-    const emailParticipant = EmailParticipant.create(props);
-    expect(emailParticipant.isFailure).toBeTruthy();
-    expect(emailParticipant.isSuccess).toBeFalsy();
-    expect(emailParticipant.errorValue()).toBeDefined();
+    expect(EmailParticipant.create(props)).toThrowError();
   });
 
   it('should return success for valid name with 1 character if provided', () => {
@@ -20,10 +17,7 @@ describe('EmailParticipant', () => {
       name: 'J',
     };
 
-    const emailParticipant = EmailParticipant.create(props);
-    expect(emailParticipant.isFailure).toBeFalsy();
-    expect(emailParticipant.isSuccess).toBeTruthy();
-    expect(emailParticipant.errorValue()).toBeUndefined();
+    expect(EmailParticipant.create(props)).not.toThrowError();
   });
 
   it('should return value for valid props', () => {
@@ -33,18 +27,10 @@ describe('EmailParticipant', () => {
     };
 
     const emailParticipant = EmailParticipant.create(props);
-    expect(emailParticipant.isFailure).toBeFalsy();
-    expect(emailParticipant.isSuccess).toBeTruthy();
-    expect(emailParticipant.errorValue()).toBeUndefined();
-
-    const emailParticipantValue = emailParticipant.getValue();
-    expect(emailParticipantValue).toBeDefined();
-
-    if (!emailParticipantValue) {
-      throw Error('Should not throw Error for Email Participant as values are valid');
-    }
-
-    const { email, name } = emailParticipantValue;
+    expect(emailParticipant).toBeDefined();
+    expect(emailParticipant.email).toBeDefined();
+    expect(emailParticipant.name).toBeDefined();
+    const { email, name } = emailParticipant;
 
     expect(email).toEqual(props.email);
     expect(name).toEqual(props.name);

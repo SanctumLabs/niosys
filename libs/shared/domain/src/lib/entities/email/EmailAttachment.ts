@@ -1,4 +1,3 @@
-import { Result } from '@utils';
 import { ValueObject } from '@entities';
 
 type EmailAttachmentProps = {
@@ -12,20 +11,20 @@ export default class EmailAttachment extends ValueObject<EmailAttachmentProps> {
     super(props);
   }
 
-  public static create({ filename, content, type }: EmailAttachmentProps): Result<EmailAttachment> {
+  public static create({ filename, content, type }: EmailAttachmentProps): EmailAttachment {
     if (filename.length === 0) {
-      return Result.fail<EmailAttachment>(`Email Attachment file name ${filename} is not valid`);
+      throw new Error(`Email Attachment file name ${filename} is not valid`);
     }
 
     if (content.length === 0) {
-      return Result.fail<EmailAttachment>(`Email Attachment content ${content} is not valid`);
+      throw new Error(`Email Attachment content ${content} is not valid`);
     }
 
     if (type.length === 0) {
-      return Result.fail<EmailAttachment>(`Email Attachment type ${type} is not valid`);
+      throw new Error(`Email Attachment type ${type} is not valid`);
     }
 
-    return Result.ok<EmailAttachment>(new EmailAttachment({ filename, content, type }));
+    return new EmailAttachment({ filename, content, type });
   }
 
   get filename(): string {

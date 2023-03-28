@@ -1,4 +1,3 @@
-import { Result } from '@utils';
 import { Entity, UniqueEntityId } from '@entities';
 import EmailParticipant from './EmailParticipant';
 import EmailMessage from './EmailMessage';
@@ -17,9 +16,9 @@ export default class Email extends Entity<EmailProps> {
     super(props, id);
   }
 
-  public static create(props: EmailProps): Result<Email> {
+  public static create(props: EmailProps): Email {
     const { recipient, subject, message, attachments } = props;
-    return Result.ok<Email>(new Email({ recipient, subject, message, attachments }));
+    return new Email({ recipient, subject, message, attachments });
   }
 
   get id(): string {

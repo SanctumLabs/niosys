@@ -1,6 +1,5 @@
-import { Result } from '@utils';
 import { ValueObject, Name } from '@entities';
-import UserEmail from '../user/UserEmail';
+import { isEmailValid } from '@utils';
 
 type EmailParticipantProps = {
   email: string;
@@ -8,26 +7,24 @@ type EmailParticipantProps = {
 };
 
 export default class EmailParticipant extends ValueObject<EmailParticipantProps> {
-  private constructor(props: EmailParticipantProps) {
+  constructor(props: EmailParticipantProps) {
     super(props);
   }
 
-  public static create({ email, name }: EmailParticipantProps): Result<EmailParticipant> {
-    const userEmailOrError = UserEmail.create(email);
-
-    if (userEmailOrError.isFailure) {
-      return Result.fail<EmailParticipant>(`Email address ${email} is not valid`);
+  public static create({ email, name }: EmailParticipantProps): EmailParticipant {
+    if (!isEmailValid(email)) {
+      throw new Error(`Email address ${email} is not valid`);
     }
 
     if (name) {
       try {
         const validName = Name.create(name || '');
-        return Result.ok<EmailParticipant>(new EmailParticipant({ email, name: validName.value }));
+        return new EmailParticipant({ email, name: validName.value });
       } catch (error) {
-        return Result.fail<EmailParticipant>(`Name ${name} is not valid. ${error}`);
+        throw new Error(`Name ${name} is not valid. ${error}`);
       }
     }
-    return Result.ok<EmailParticipant>(new EmailParticipant({ email }));
+    return new EmailParticipant({ email });
   }
 
   get email(): string {
