@@ -55,7 +55,7 @@ export const createMockUserDatabaseEntity = ({
   userModel.middleName = middleName ? middleName : undefined;
   userModel.lastName = lastName;
 
-  const deviceEntities = devices.map((device) => createMockDeviceDatabaseEntity({ ...device }))
+  const deviceEntities = devices.map((device) => createMockDeviceDatabaseEntity({ ...device, user: userModel }))
   userModel.devices = deviceEntities
 
   return userModel;

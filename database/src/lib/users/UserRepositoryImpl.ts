@@ -39,13 +39,15 @@ export default class UserRepositoryImpl implements UserRepository {
           phones: true,
         },
       });
+
       if (user) {
         return mapFromUserModelToUser(user);
       }
+
       return null;
     } catch (error) {
       logger.error(`Failed to get user by id ${id}`, error);
-      throw new Error(`Failed to find user by id ${id}`);
+      throw new Error(`Failed to find user by id ${id}.`);
     }
   }
 
@@ -58,6 +60,7 @@ export default class UserRepositoryImpl implements UserRepository {
       if (user) {
         return mapFromUserModelToUser(user);
       }
+
       return null;
     } catch (error) {
       logger.error(`Failed to get user by email ${email}`, error);

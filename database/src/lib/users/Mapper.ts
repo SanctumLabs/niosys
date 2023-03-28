@@ -2,7 +2,7 @@ import { User, UserEmail, UserPhone } from '@domain';
 import { Name, UniqueEntityId } from '@entities';
 import logger from '@logger';
 import UserModel from './User.model';
-import DeviceMapper from '../devices/Mapper';
+import { mapDeviceModelToUserDevice } from '../devices/Mapper';
 import EmailModel from './Email.model';
 import PhoneModel from './Phone.model';
 import DeviceModel from '../devices/Device.model';
@@ -61,7 +61,7 @@ export const mapFromUserModelToUser = (entity: UserModel): User => {
     devices: deviceEntities,
   } = entity;
 
-  const devices = deviceEntities.map((device) => DeviceMapper.toDomain(device));
+  const devices = deviceEntities.map((device) => mapDeviceModelToUserDevice(device));
 
   const userOrError = User.create(
     {
@@ -82,8 +82,10 @@ export const mapFromUserModelToUser = (entity: UserModel): User => {
   userOrError.isFailure
     ? logger.error(`Failed to map user entity to domain`, userOrError.error)
     : '';
+
   if (userOrError.isSuccess) {
     return userOrError.getValue()!;
   }
+
   throw new Error('Failed to map user entity to user');
 }
