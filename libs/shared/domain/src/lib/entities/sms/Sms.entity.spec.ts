@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import { number } from '@hapi/joi';
 import Sms from './Sms.entity';
 import SmsMessage from './SmsMessage';
 import SmsParticipant from './SmsParticipant';
@@ -8,21 +9,11 @@ describe('Sms', () => {
     const phoneNumber = faker.phone.number('+48 91 ### ## ##');
     const message = '';
 
-    const smsMessage = SmsMessage.create(message);
-
-    expect(smsMessage.errorValue()).toBeDefined();
-    expect(smsMessage.isFailure).toEqual(true);
-    expect(smsMessage.isSuccess).toEqual(false);
+    expect(SmsMessage.create(message)).toThrowError();
 
     const smsParticipant = SmsParticipant.create(phoneNumber);
 
-    expect(smsParticipant.errorValue()).toBeUndefined();
-    expect(smsParticipant.isFailure).toEqual(false);
-    expect(smsParticipant.isSuccess).toEqual(true);
-
-    expect(() => {
-      smsMessage.getValue();
-    }).toThrow();
+    expect(smsParticipant.number).toEqual(phoneNumber);
   });
 
   it('should not be possible to create an sms with invalid phone value', () => {
@@ -31,51 +22,34 @@ describe('Sms', () => {
 
     const smsMessage = SmsMessage.create(message);
 
-    expect(smsMessage.errorValue()).toBeUndefined();
-    expect(smsMessage.isFailure).toEqual(false);
-    expect(smsMessage.isSuccess).toEqual(true);
+    expect(smsMessage.value).toEqual(message);
 
-    const smsParticipant = SmsParticipant.create(phoneNumber);
-
-    expect(smsParticipant.errorValue()).toBeDefined();
-    expect(smsParticipant.isFailure).toEqual(true);
-    expect(smsParticipant.isSuccess).toEqual(false);
-
-    expect(() => {
-      smsParticipant.getValue();
-    }).toThrow();
+    expect(SmsParticipant.create(phoneNumber)).toThrowError();
   });
 
   it('should create a valid sms entity', () => {
-    const phoneNumber = faker.phone.number('+48 91 ### ## ##');
+    const recipientPhoneNumber = faker.phone.number('+48 91 ### ## ##');
+    const senderPhoneNumber = faker.phone.number('+48 91 ### ## ##');
     const message = faker.lorem.words();
 
     const smsMessage = SmsMessage.create(message);
+    const sender = SmsParticipant.create(senderPhoneNumber);
+    const recipient = SmsParticipant.create(recipientPhoneNumber);
 
-    expect(smsMessage.errorValue()).toBeUndefined();
-    expect(smsMessage.isFailure).toEqual(false);
-    expect(smsMessage.isSuccess).toEqual(true);
+    expect(smsMessage.value).toEqual(message);
+    expect(sender.number).toEqual(senderPhoneNumber);
+    expect(recipient.number).toEqual(recipientPhoneNumber);
 
-    const smsParticipant = SmsParticipant.create(phoneNumber);
+    const props = {
+      message: smsMessage,
+      sender: sender,
+      recipient: recipient,
+    };
 
-    expect(smsParticipant.errorValue()).toBeUndefined();
-    expect(smsParticipant.isFailure).toEqual(false);
-    expect(smsParticipant.isSuccess).toEqual(true);
+    const sms = Sms.create(props);
 
-    const smsParticipantValue = smsParticipant.getValue();
-    const smsMessageValue = smsMessage.getValue();
-
-    if (smsParticipantValue && smsMessageValue) {
-      const props = {
-        message: smsMessageValue,
-        phone: smsParticipantValue,
-      };
-
-      const sms = Sms.create(props);
-
-      expect(sms.errorValue()).toBeUndefined();
-      expect(sms.isFailure).toEqual(false);
-      expect(sms.isSuccess).toEqual(true);
-    }
+    expect(sms.message).toEqual(message);
+    expect(sms.recipient).toEqual(number);
+    expect(sms.sender).toEqual(number);
   });
 });

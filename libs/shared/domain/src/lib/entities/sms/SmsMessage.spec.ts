@@ -4,12 +4,7 @@ import SmsMessage from './SmsMessage';
 describe('SmsMessage', () => {
   it('should return error for invalid message', () => {
     const message = '';
-
-    const smsMessage = SmsMessage.create(message);
-
-    expect(smsMessage.errorValue()).toBeDefined();
-    expect(smsMessage.isFailure).toEqual(true);
-    expect(smsMessage.isSuccess).toEqual(false);
+    expect(SmsMessage.create(message)).toThrowError();
   });
 
   it('should return success for valid message', () => {
@@ -17,8 +12,6 @@ describe('SmsMessage', () => {
 
     const smsMessage = SmsMessage.create(message);
 
-    expect(smsMessage.errorValue()).toBeUndefined();
-    expect(smsMessage.isFailure).toEqual(false);
-    expect(smsMessage.isSuccess).toEqual(true);
+    expect(smsMessage.value).toEqual(message);
   });
 });
