@@ -61,19 +61,19 @@ export default class User extends AggregateRoot<UserProps> {
 
   get fullName(): string {
     const { firstName, middleName, lastName } = this.entity.name;
-    return `${firstName} ${middleName} ${lastName}`;
+    return `${firstName.value} ${middleName?.value} ${lastName.value}`;
   }
 
-  get firstName(): Name {
-    return this.entity.name.firstName;
+  get firstName(): string {
+    return this.entity.name.firstName.value;
   }
 
-  get middleName(): Name | undefined {
-    return this.entity.name.middleName;
+  get middleName(): string | undefined {
+    return this.entity.name.middleName?.value;
   }
 
-  get lastName(): Name {
-    return this.entity.name.lastName;
+  get lastName(): string {
+    return this.entity.name.lastName.value;
   }
 
   get emails(): UserEmail[] {

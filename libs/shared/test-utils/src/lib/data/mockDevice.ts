@@ -19,7 +19,7 @@ export const createMockDevice = ({
   createdOn?: Date;
   updatedOn?: Date;
 }): UserDevice => {
-  const deviceOrError = UserDevice.create(
+  const device = UserDevice.create(
     {
       token,
       type,
@@ -30,12 +30,6 @@ export const createMockDevice = ({
     },
     new UniqueEntityId(id),
   );
-
-  const device = deviceOrError.getValue();
-
-  if (!device) {
-    throw new Error('Failed to create mock user device');
-  }
 
   return device;
 };

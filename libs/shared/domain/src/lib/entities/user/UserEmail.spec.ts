@@ -5,7 +5,7 @@ describe('UserEmail', () => {
   it('should raise error when email is invalid', () => {
     const value = 'invalid';
 
-    expect(UserEmail.create(value)).toThrowError();
+    expect(() => UserEmail.create(value)).toThrowError();
   });
 
   it('should not raise error when value is valid', () => {

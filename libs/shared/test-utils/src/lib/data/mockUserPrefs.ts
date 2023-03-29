@@ -51,7 +51,7 @@ export const createMockUserPrefs = ({
 }): UserPreferences => {
   const userId = new UniqueEntityId(id);
 
-  const userPrefsOrError = UserPreferences.create(
+  const userPrefs = UserPreferences.create(
     {
       userId: id,
       emailPreferences: emailPrefs,
@@ -60,11 +60,6 @@ export const createMockUserPrefs = ({
     },
     userId,
   );
-
-  const userPrefs = userPrefsOrError.getValue();
-  if (!userPrefs) {
-    throw new Error(`Failed to create mock user preferences ${userPrefs}`);
-  }
 
   return userPrefs;
 };

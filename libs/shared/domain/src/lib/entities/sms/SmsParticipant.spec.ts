@@ -4,7 +4,7 @@ import SmsParticipant from './SmsParticipant';
 describe('SmsParticipant', () => {
   it('should return error for invalid phone number', () => {
     const phoneNumber = '';
-    expect(SmsParticipant.create(phoneNumber)).toThrowError();
+    expect(() => SmsParticipant.create(phoneNumber)).toThrowError();
   });
 
   it('should return success for valid phone number', () => {

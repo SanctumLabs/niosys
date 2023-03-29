@@ -4,7 +4,7 @@ import SmsMessage from './SmsMessage';
 
 type SmsProps = {
   sender: SmsParticipant;
-  recipient: SmsParticipant;
+  recipients: SmsParticipant[];
   message: SmsMessage;
 };
 
@@ -14,16 +14,16 @@ export default class Sms extends Entity<SmsProps> {
   }
 
   public static create(props: SmsProps): Sms {
-    const { sender, recipient, message } = props;
-    return new Sms({ sender, recipient, message });
+    const { sender, recipients, message } = props;
+    return new Sms({ sender, recipients, message });
   }
 
   get sender(): string {
     return this.entity.sender.number;
   }
 
-  get recipient(): string {
-    return this.entity.recipient.number;
+  get recipients(): string[] {
+    return this.entity.recipients.map((recipient) => recipient.number);
   }
 
   get message(): string {

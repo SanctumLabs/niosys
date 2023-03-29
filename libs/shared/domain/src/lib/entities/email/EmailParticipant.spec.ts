@@ -8,7 +8,7 @@ describe('EmailParticipant', () => {
       name: faker.name.fullName(),
     };
 
-    expect(EmailParticipant.create(props)).toThrowError();
+    expect(() => EmailParticipant.create(props)).toThrowError();
   });
 
   it('should return success for valid name with 1 character if provided', () => {
@@ -17,7 +17,7 @@ describe('EmailParticipant', () => {
       name: 'J',
     };
 
-    expect(EmailParticipant.create(props)).not.toThrowError();
+    expect(() => EmailParticipant.create(props)).not.toThrowError();
   });
 
   it('should return value for valid props', () => {

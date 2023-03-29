@@ -9,7 +9,7 @@ describe('EmailAttachment', () => {
       type: faker.datatype.string(),
     };
 
-    expect(EmailAttachment.create(props)).toThrowError();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return error for invalid content', () => {
@@ -19,7 +19,7 @@ describe('EmailAttachment', () => {
       type: faker.datatype.string(),
     };
 
-    expect(EmailAttachment.create(props)).toThrowError();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return error for invalid type', () => {
@@ -29,7 +29,7 @@ describe('EmailAttachment', () => {
       type: '',
     };
 
-    expect(EmailAttachment.create(props)).toThrowError();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return value for valid props', () => {
@@ -41,7 +41,7 @@ describe('EmailAttachment', () => {
 
     const attachment = EmailAttachment.create(props);
     expect(attachment.filename).toEqual(props.filename);
-    expect(attachment.content).toEqual(props.filename);
+    expect(attachment.content).toEqual(props.content);
     expect(attachment.type).toEqual(props.type);
   });
 });

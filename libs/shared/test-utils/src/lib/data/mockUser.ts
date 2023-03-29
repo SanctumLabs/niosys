@@ -44,43 +44,27 @@ export const createMockUser = ({
   }
 
   const emailValues = emails.map((email) => {
-    const emailValue = UserEmail.create(email).getValue();
-    if (!emailValue) {
-      throw new Error(`Failed to create Mock User email ${emailValue}`);
-    }
-    return emailValue;
+    return UserEmail.create(email);
   });
 
-  const primaryEmailValue = UserEmail.create(primaryEmail, true).getValue();
-  if (!primaryEmailValue) {
-    throw new Error(`Failed to create Mock User primary email ${primaryEmailValue}`);
-  }
+  const primaryEmailValue = UserEmail.create(primaryEmail, true);
 
   emailValues.push(primaryEmailValue);
 
   const phoneNumberValues = phoneNumbers.map((phoneNumber) => {
-    const phoneNumberValue = UserPhone.create(phoneNumber).getValue();
-    if (!phoneNumberValue) {
-      throw new Error(`Failed to create Mock User phone number ${phoneNumberValue}`);
-    }
-    return phoneNumberValue;
+    return UserPhone.create(phoneNumber);
   });
 
   const deviceValues = devices.map(({ type, token }) => {
-    const value = UserDevice.create({
+    return UserDevice.create({
       type,
       token,
       lastLoggedInAt: new Date(),
       userId: userId.toValue(),
-    }).getValue();
-
-    if (!value) {
-      throw new Error('Failed to create mock user device');
-    }
-    return value;
+    });
   });
 
-  const userOrError = User.create(
+  return User.create(
     {
       name: {
         firstName: firstNameValue,
@@ -93,11 +77,4 @@ export const createMockUser = ({
     },
     userId,
   );
-
-  const user = userOrError.getValue();
-  if (!user) {
-    throw new Error(`Failed to create mock user ${user}`);
-  }
-
-  return user;
 };

@@ -17,28 +17,10 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
 
   async execute(param: RegisterDeviceRequest): Promise<UserDevice> {
     const { token, type, lastLoggedInAt, userId } = param;
-
-    const deviceOrError = UserDevice.create({ token, type, lastLoggedInAt, userId });
-
-    if (deviceOrError.isFailure) {
-      const defaultErrorMessage = 'encountered error in registering device';
-      const err = deviceOrError.errorValue();
-      logger.error(defaultErrorMessage, err);
-      throw new DeviceException({
-        cause: err,
-        message: defaultErrorMessage,
-        name: 'VALIDATION_EXCEPTION',
-      });
-    }
-
     try {
-      const deviceValue = deviceOrError.getValue();
+      const device = UserDevice.create({ token, type, lastLoggedInAt, userId });
 
-      if (!deviceValue) {
-        throw new Error(`Could not get device Value`);
-      }
-
-      const deviceExists = await this.deviceRepo.exists(deviceValue);
+      const deviceExists = await this.deviceRepo.exists(device);
 
       if (deviceExists) {
         throw new DeviceException({
@@ -48,7 +30,7 @@ export default class RegisterDevice implements UseCase<RegisterDeviceRequest, Pr
         });
       }
 
-      const createdDevice = await this.deviceRepo.create(deviceValue);
+      const createdDevice = await this.deviceRepo.create(device);
       return createdDevice;
     } catch (error) {
       logger.error(`Encountered errors in device registration`, error);

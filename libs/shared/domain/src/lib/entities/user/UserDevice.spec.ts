@@ -10,7 +10,7 @@ describe('UserDevice', () => {
       userId: 'user-id',
     };
 
-    expect(UserDevice.create(props)).toThrowError();
+    expect(() => UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid type', () => {
@@ -21,7 +21,7 @@ describe('UserDevice', () => {
       userId: 'user-id',
     };
 
-    expect(UserDevice.create(props)).toThrowError();
+    expect(() => UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid user id', () => {
@@ -32,7 +32,7 @@ describe('UserDevice', () => {
       userId: '',
     };
 
-    expect(UserDevice.create(props)).toThrowError();
+    expect(() => UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid lastLoggedInAt', () => {
@@ -43,7 +43,7 @@ describe('UserDevice', () => {
       userId: faker.datatype.uuid(),
     };
 
-    expect(UserDevice.create(props)).toThrowError();
+    expect(() => UserDevice.create(props)).toThrowError();
   });
 
   it('should return value with valid props', () => {

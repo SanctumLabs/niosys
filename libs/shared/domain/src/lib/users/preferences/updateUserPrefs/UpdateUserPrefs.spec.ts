@@ -40,24 +40,6 @@ describe('UpdateUserPrefs', () => {
       },
     });
 
-    const userPrefs = UserPreferences.create({
-      emailPreferences: [
-        {
-          email,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      smsPreferences: [],
-      pushPreferences: [],
-      userId,
-    });
-
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
-
     mockUserRepo.findById.mockResolvedValue(null);
 
     const expectedError = new Error(
@@ -85,24 +67,6 @@ describe('UpdateUserPrefs', () => {
         ],
       },
     });
-
-    const userPrefs = UserPreferences.create({
-      emailPreferences: [
-        {
-          email,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      smsPreferences: [],
-      pushPreferences: [],
-      userId,
-    });
-
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
 
     const userErr = new Error('Failed to get user');
     mockUserRepo.findById.mockRejectedValue(userErr);
@@ -135,24 +99,6 @@ describe('UpdateUserPrefs', () => {
         ],
       },
     });
-
-    const userPrefs = UserPreferences.create({
-      emailPreferences: [
-        {
-          email,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      smsPreferences: [],
-      pushPreferences: [],
-      userId,
-    });
-
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
 
     mockUserRepo.findById.mockResolvedValue(mockUser);
 
@@ -192,30 +138,6 @@ describe('UpdateUserPrefs', () => {
         ],
       },
     });
-
-    const userPrefs = UserPreferences.create({
-      emailPreferences: [
-        {
-          email,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      smsPreferences: [
-        {
-          phoneNumber,
-          notificationType: 'Alert',
-          enabled: false,
-        },
-      ],
-      pushPreferences: [],
-      userId,
-    });
-
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
 
     mockUserRepo.findById.mockResolvedValue(mockUser);
 
@@ -263,36 +185,6 @@ describe('UpdateUserPrefs', () => {
         ],
       },
     });
-
-    const userPrefs = UserPreferences.create({
-      emailPreferences: [
-        {
-          email,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      smsPreferences: [
-        {
-          phoneNumber,
-          notificationType: 'Alert',
-          enabled: false,
-        },
-      ],
-      pushPreferences: [
-        {
-          deviceToken,
-          notificationType: 'Alert',
-          enabled: true,
-        },
-      ],
-      userId,
-    });
-
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
 
     mockUserRepo.findById.mockResolvedValue(mockUser);
 
@@ -376,18 +268,13 @@ describe('UpdateUserPrefs', () => {
       userId,
     });
 
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
-
     mockUserRepo.findById.mockResolvedValue(mockUser);
     mockUserPrefsRepo.findById.mockResolvedValue(null);
 
     await updateUserPrefs.execute(request);
 
     mockUserPrefsRepo.findById.calledWith(userId);
-    mockUserPrefsRepo.create.calledWith(userPrefsValue);
+    mockUserPrefsRepo.create.calledWith(userPrefs);
   });
 
   it('should perform an update operation if user preferences already exist', async () => {
@@ -461,16 +348,11 @@ describe('UpdateUserPrefs', () => {
 
     mockUserRepo.findById.mockResolvedValue(mockUser);
 
-    const userPrefsValue = userPrefs.getValue();
-    if (!userPrefsValue) {
-      throw Error('Error Should not be thrown for valid user prefs');
-    }
-
-    mockUserPrefsRepo.findById.mockResolvedValue(userPrefsValue);
+    mockUserPrefsRepo.findById.mockResolvedValue(userPrefs);
 
     await updateUserPrefs.execute(request);
 
     mockUserPrefsRepo.findById.calledWith(userId);
-    mockUserPrefsRepo.update.calledWith(userPrefsValue);
+    mockUserPrefsRepo.update.calledWith(userPrefs);
   });
 });

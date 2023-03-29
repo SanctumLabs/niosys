@@ -5,7 +5,7 @@ describe('Email Subject', () => {
   it('should return error if subject is invalid', () => {
     const subject = '';
 
-    expect(EmailSubject.create(subject)).toThrowError();
+    expect(() => EmailSubject.create(subject)).toThrowError();
   });
 
   it('should return value if subject is valid', () => {

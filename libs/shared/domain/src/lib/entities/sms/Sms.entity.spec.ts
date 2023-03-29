@@ -1,5 +1,4 @@
 import { faker } from '@faker-js/faker';
-import { number } from '@hapi/joi';
 import Sms from './Sms.entity';
 import SmsMessage from './SmsMessage';
 import SmsParticipant from './SmsParticipant';
@@ -9,7 +8,7 @@ describe('Sms', () => {
     const phoneNumber = faker.phone.number('+48 91 ### ## ##');
     const message = '';
 
-    expect(SmsMessage.create(message)).toThrowError();
+    expect(() => SmsMessage.create(message)).toThrowError();
 
     const smsParticipant = SmsParticipant.create(phoneNumber);
 
@@ -24,7 +23,9 @@ describe('Sms', () => {
 
     expect(smsMessage.value).toEqual(message);
 
-    expect(SmsParticipant.create(phoneNumber)).toThrowError();
+    expect(() => {
+      SmsParticipant.create(phoneNumber);
+    }).toThrowError();
   });
 
   it('should create a valid sms entity', () => {
@@ -43,13 +44,13 @@ describe('Sms', () => {
     const props = {
       message: smsMessage,
       sender: sender,
-      recipient: recipient,
+      recipients: [recipient],
     };
 
     const sms = Sms.create(props);
 
     expect(sms.message).toEqual(message);
-    expect(sms.recipient).toEqual(number);
-    expect(sms.sender).toEqual(number);
+    expect(sms.recipients).toEqual([recipientPhoneNumber]);
+    expect(sms.sender).toEqual(senderPhoneNumber);
   });
 });
