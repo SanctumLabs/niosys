@@ -1,4 +1,4 @@
-import { Result, Guard } from '@utils';
+import { Guard } from '@utils';
 import { Entity, UniqueEntityId } from '@entities';
 
 type DeviceProps = {
@@ -15,7 +15,7 @@ export default class UserDevice extends Entity<DeviceProps> {
     super(props, id);
   }
 
-  public static create(props: DeviceProps, id?: UniqueEntityId): Result<UserDevice> {
+  public static create(props: DeviceProps, id?: UniqueEntityId): UserDevice {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.token, argumentName: 'token' },
       { argument: props.type, argumentName: 'type' },
@@ -24,36 +24,32 @@ export default class UserDevice extends Entity<DeviceProps> {
     ]);
 
     if (!entityResult.succeeded) {
-      return Result.fail<UserDevice>(entityResult.message);
+      throw new Error(`Failed to create UserDevice ${entityResult.message}`);
     }
 
     if (!props.token) {
-      return Result.fail<UserDevice>(`device token ${props.token} must be defined`);
+      throw new Error(`device token ${props.token} must be defined`);
     }
 
     if (!props.type) {
-      return Result.fail<UserDevice>(`device type ${props.type} must be defined`);
+      throw new Error(`device type ${props.type} must be defined`);
     }
 
     if (!props.userId) {
-      return Result.fail<UserDevice>(`userId ${props.userId} must be defined`);
+      throw new Error(`userId ${props.userId} must be defined`);
     }
 
     if (props.lastLoggedInAt > new Date()) {
-      return Result.fail<UserDevice>(
-        `lastLoggedInAt ${props.lastLoggedInAt} can not be set in the future`,
-      );
+      throw new Error(`lastLoggedInAt ${props.lastLoggedInAt} can not be set in the future`);
     }
 
-    return Result.ok<UserDevice>(
-      new UserDevice(
-        {
-          ...props,
-          createdOn: props.createdOn ? props.createdOn : new Date(),
-          updatedOn: props.updatedOn ? props.updatedOn : new Date(),
-        },
-        id,
-      ),
+    return new UserDevice(
+      {
+        ...props,
+        createdOn: props.createdOn ? props.createdOn : new Date(),
+        updatedOn: props.updatedOn ? props.updatedOn : new Date(),
+      },
+      id,
     );
   }
 

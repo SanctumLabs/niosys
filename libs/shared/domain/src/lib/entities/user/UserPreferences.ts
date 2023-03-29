@@ -1,6 +1,6 @@
 import every from 'lodash/every';
 import { Entity, UniqueEntityId } from '@entities';
-import { Guard, Result, isEmailValid, isPhoneValid } from '@utils';
+import { Guard, isEmailValid, isPhoneValid } from '@utils';
 
 type Preferences = {
   notificationType: string;
@@ -33,7 +33,7 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     super(props, id);
   }
 
-  public static create(props: UserPreferencesProps, id?: UniqueEntityId): Result<UserPreferences> {
+  public static create(props: UserPreferencesProps, id?: UniqueEntityId): UserPreferences {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.userId, argumentName: 'userId' },
       { argument: props.emailPreferences, argumentName: 'emailPreferences' },
@@ -42,7 +42,7 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     ]);
 
     if (!entityResult.succeeded) {
-      return Result.fail<UserPreferences>(entityResult.message);
+      throw new Error(`Failed to create user preferences: ${entityResult.message}`);
     }
 
     const { emailPreferences, smsPreferences, pushPreferences } = props;
@@ -83,7 +83,7 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
       id,
     );
 
-    return Result.ok<UserPreferences>(userPreferences);
+    return userPreferences;
   }
 
   get id(): string {

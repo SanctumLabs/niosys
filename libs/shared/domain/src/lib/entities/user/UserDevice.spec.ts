@@ -10,9 +10,7 @@ describe('UserDevice', () => {
       userId: 'user-id',
     };
 
-    const result = UserDevice.create(props);
-
-    expect(result.isFailure).toBeTruthy();
+    expect(UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid type', () => {
@@ -23,9 +21,7 @@ describe('UserDevice', () => {
       userId: 'user-id',
     };
 
-    const result = UserDevice.create(props);
-
-    expect(result.isFailure).toBeTruthy();
+    expect(UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid user id', () => {
@@ -36,9 +32,7 @@ describe('UserDevice', () => {
       userId: '',
     };
 
-    const result = UserDevice.create(props);
-
-    expect(result.isFailure).toBeTruthy();
+    expect(UserDevice.create(props)).toThrowError();
   });
 
   it('should return error for invalid lastLoggedInAt', () => {
@@ -49,9 +43,7 @@ describe('UserDevice', () => {
       userId: faker.datatype.uuid(),
     };
 
-    const result = UserDevice.create(props);
-
-    expect(result.isFailure).toBeTruthy();
+    expect(UserDevice.create(props)).toThrowError();
   });
 
   it('should return value with valid props', () => {
@@ -69,17 +61,9 @@ describe('UserDevice', () => {
 
     const device = UserDevice.create(props);
 
-    expect(device.isFailure).toBeFalsy();
-    expect(device.isSuccess).toBeTruthy();
-
-    const actualToken = device.getValue()?.token;
-    const actualType = device.getValue()?.type;
-    const actualLastLoggedIn = device.getValue()?.lastLoggedInAt;
-    const actualUserId = device.getValue()?.userId;
-
-    expect(actualToken).toEqual(token);
-    expect(actualType).toEqual(type);
-    expect(actualLastLoggedIn).toEqual(lastLoggedInAt);
-    expect(actualUserId).toEqual(userId);
+    expect(device.token).toEqual(token);
+    expect(device.type).toEqual(type);
+    expect(device.lastLoggedInAt).toEqual(lastLoggedInAt);
+    expect(device.userId).toEqual(userId);
   });
 });
