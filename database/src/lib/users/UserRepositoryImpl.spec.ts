@@ -47,7 +47,8 @@ describe('UserRepository', () => {
     const uid = faker.datatype.uuid();
     const email = faker.internet.email();
     const mockUser = createMockUser({ id: uid, emails: [email] });
-    const mockUserEntity = createMockUserDatabaseEntity({ ...mockUser });
+    const emails = mockUser.emails.map((e) => e.value)
+    const mockUserEntity = createMockUserDatabaseEntity({ ...mockUser, emails });
 
     describe('by Id', () => {
       it('should throw error if there is a failure retrieving user record', async () => {

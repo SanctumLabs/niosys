@@ -114,9 +114,9 @@ export default class UserRepositoryImpl implements UserRepository {
         { uid: user.uid },
         {
           ...existingUser,
-          firstName: user.firstName.value,
-          middleName: user.middleName?.value,
-          lastName: user.lastName.value,
+          firstName: user.firstName,
+          middleName: user.middleName,
+          lastName: user.lastName,
           // TODO: perform updates on emails, phone numbers and devices where applicable
         },
       );
