@@ -46,9 +46,42 @@ describe('UserRepository', () => {
   describe('find user', () => {
     const uid = faker.datatype.uuid();
     const email = faker.internet.email();
-    const mockUser = createMockUser({ id: uid, emails: [email] });
-    const emails = mockUser.emails.map((e) => e.value)
-    const mockUserEntity = createMockUserDatabaseEntity({ ...mockUser, emails });
+    const phoneNumber = faker.phone.number('+48 91 ### ## ##')
+    const mockEmails = [email, faker.internet.email()];
+    const mockUser = createMockUser({ id: uid, emails: mockEmails, primaryEmail: email });
+    const { firstName, middleName, lastName, phoneNumbers, createdOn, updatedOn, devices, emails: userEmails } =
+      mockUser;
+
+    const phones = phoneNumbers?.map(({ value, isPrimary }) => ({
+      number: value,
+      isPrimary,
+    }));
+
+    const emails = userEmails.map(({ value, isPrimary }) => ({
+      isPrimary,
+      address: value,
+    }))
+
+    const userDevices = devices.map(({ id, token, type, lastLoggedInAt, createdOn, updatedOn }) => ({
+      deviceId: id,
+      token,
+      type,
+      createdOn,
+      updatedOn,
+      lastLoggedInAt
+    }));
+
+    const mockUserEntity = createMockUserDatabaseEntity({
+      uid,
+      emails,
+      firstName,
+      middleName,
+      lastName,
+      phones,
+      createdOn,
+      updatedOn,
+      devices: userDevices
+    });
 
     describe('by Id', () => {
       it('should throw error if there is a failure retrieving user record', async () => {
@@ -146,5 +179,211 @@ describe('UserRepository', () => {
         });
       });
     });
+
+    describe('by phone', () => {
+      it('should throw error when there is a failure', async () => {
+        mockDatabaseRepo.findOneBy.mockRejectedValue(new Error('Failed to find record'));
+
+        await expect(userRepository.findByPhone(phoneNumber)).rejects.toThrowError();
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          phones: In([phoneNumber]),
+        });
+      });
+
+      it('should return null if record does not exist', async () => {
+        mockDatabaseRepo.findOneBy.mockResolvedValue(null);
+
+        await expect(userRepository.findByPhone(phoneNumber)).resolves.toEqual(null);
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          phones: In([phoneNumber]),
+        });
+      });
+
+      it('should return user if record exists', async () => {
+        mockDatabaseRepo.findOneBy.mockResolvedValue(mockUserEntity);
+
+        await expect(userRepository.findByPhone(phoneNumber)).resolves.toEqual(mockUser);
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          phones: In([phoneNumber]),
+        });
+      });
+    })
+
+    describe('if exists', () => {
+      it('should throw error when there is a failure', async () => {
+        mockDatabaseRepo.findOneBy.mockRejectedValue(new Error('Failed to find record'));
+
+        await expect(userRepository.exists(mockUser)).rejects.toThrowError();
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          uid
+        });
+      });
+
+      it('should return null if record does not exist', async () => {
+        mockDatabaseRepo.findOneBy.mockResolvedValue(null);
+
+        await expect(userRepository.exists(mockUser)).resolves.toEqual(false);
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          uid
+        });
+      });
+
+      it('should return user if record exists', async () => {
+        mockDatabaseRepo.findOneBy.mockResolvedValue(mockUserEntity);
+
+        await expect(userRepository.exists(mockUser)).resolves.toEqual(true);
+
+        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+
+        mockDatabaseRepo.findOneBy.calledWith({
+          uid
+        });
+      });
+    })
   });
+
+  describe('update user', () => {
+    const uid = faker.datatype.uuid();
+    const email = faker.internet.email();
+    const phoneNumber = faker.phone.number('+48 91 ### ## ##')
+    const mockEmails = [email, faker.internet.email()];
+    const mockUser = createMockUser({ id: uid, emails: mockEmails, primaryEmail: email });
+    const { firstName, middleName, lastName, phoneNumbers, createdOn, updatedOn, devices, emails: userEmails } =
+      mockUser;
+
+    const phones = phoneNumbers?.map(({ value, isPrimary }) => ({
+      number: value,
+      isPrimary,
+    }));
+
+    const emails = userEmails.map(({ value, isPrimary }) => ({
+      isPrimary,
+      address: value,
+    }))
+
+    const userDevices = devices.map(({ id, token, type, lastLoggedInAt, createdOn, updatedOn }) => ({
+      deviceId: id,
+      token,
+      type,
+      createdOn,
+      updatedOn,
+      lastLoggedInAt
+    }));
+
+    const mockUserEntity = createMockUserDatabaseEntity({
+      uid,
+      emails,
+      firstName,
+      middleName,
+      lastName,
+      phones,
+      createdOn,
+      updatedOn,
+      devices: userDevices
+    });
+
+    it('should throw error when there is a failure fetching user', async () => {
+      mockDatabaseRepo.findOne.mockRejectedValue(new Error('Failed to find record'));
+
+      await expect(userRepository.update(mockUser)).rejects.toThrowError();
+
+      expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
+
+      mockDatabaseRepo.findOne.calledWith({
+        where: {
+          uid,
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        },
+      })
+    });
+
+    it('should throw error if user does not exist', async () => {
+      mockDatabaseRepo.findOne.mockResolvedValue(null);
+
+      await expect(userRepository.update(mockUser)).rejects.toThrowError();
+
+      expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
+
+      mockDatabaseRepo.findOne.calledWith({
+        where: {
+          uid,
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        },
+      })
+    });
+
+    it('should throw error if there is a failure updating user', async () => {
+      mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
+
+      await expect(userRepository.update(mockUser)).rejects.toThrowError();
+
+      expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
+      expect(mockDatabaseRepo.update).toBeCalledTimes(1);
+
+      mockDatabaseRepo.findOne.calledWith({
+        where: {
+          uid,
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        },
+      });
+    });
+
+    it('should perform successful update on user', async () => {
+      mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
+
+      await expect(userRepository.update(mockUser)).resolves.toEqual(mockUser);
+
+      expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
+      expect(mockDatabaseRepo.update).toBeCalledTimes(1);
+
+      mockDatabaseRepo.findOne.calledWith({
+        where: {
+          uid,
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        },
+      });
+
+      mockDatabaseRepo.update.calledWith(
+        { uid },
+        {
+          ...mockUserEntity,
+          firstName: mockUser.firstName,
+          middleName: mockUser.middleName,
+          lastName: mockUser.lastName, 
+        }
+      );
+    });    
+  })
+
 });

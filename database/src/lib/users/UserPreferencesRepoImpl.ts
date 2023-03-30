@@ -75,11 +75,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
       pushPreferences,
     });
 
-    const userPrefValue = userPreferences.getValue();
-    if (userPrefValue) {
-      return userPrefValue;
-    }
-    throw Error('Failed to get user preference');
+    return userPreferences;
   }
 
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {

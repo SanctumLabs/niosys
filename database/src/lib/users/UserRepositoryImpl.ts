@@ -6,6 +6,7 @@ import logger from '@logger';
 import { mapFromUserModelToUser, mapFromUserToUserModel } from './Mapper';
 import { User, UserRepository } from '@domain';
 import DatabaseRepository from '../DatabaseRepository';
+import PhoneModel from './Phone.model';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
@@ -68,6 +69,23 @@ export default class UserRepositoryImpl implements UserRepository {
     }
   }
 
+  async findByPhone(phone: string): Promise<User | null> {
+    try {
+      const user = await this.userRepo.findOneBy({
+        phones: In([phone]),
+      });
+
+      if (user) {
+        return mapFromUserModelToUser(user);
+      }
+
+      return null;
+    } catch (error) {
+      logger.error(`Failed to get user by phone ${phone}`, error);
+      throw new Error(`Failed to find user by phone ${phone}`);
+    }
+  }
+
   async exists(user: User): Promise<boolean> {
     try {
       const existingUser = await this.userRepo.findOneBy({
@@ -109,21 +127,36 @@ export default class UserRepositoryImpl implements UserRepository {
       if (!existingUser) {
         throw new Error(`Failed to update user ${user.id}. User Not found`);
       }
+      const { firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
+
+      existingUser.firstName = firstName
+      existingUser.middleName = middleName
+      existingUser.lastName = lastName
+      existingUser.phones = phoneNumbers ? phoneNumbers.map(({ value, isPrimary }) => {
+        const phoneModel = new PhoneModel()
+        phoneModel.number = value;
+        phoneModel.isPrimary = isPrimary
+        return phoneModel;
+      }) : existingUser.phones
 
       await this.userRepo.update(
         { uid: user.uid },
         {
           ...existingUser,
-          firstName: user.firstName,
-          middleName: user.middleName,
-          lastName: user.lastName,
-          // TODO: perform updates on emails, phone numbers and devices where applicable
+          emails: emails.map(({ value, isPrimary }) => ({
+            address: value,
+            isPrimary
+          })),
+          devices: devices.map(({ token, type }) => ({
+            token,
+            type,
+          })),
         },
       );
 
       return user;
     } catch (error) {
-      logger.error(`Failed to update user ${JSON.stringify(user)}. Error: ${error}`);
+      logger.error(`Failed to update user ${user.uid}. Error: ${error}`);
       throw new Error(`Failed to update user ${user.uid}`);
     }
   }
