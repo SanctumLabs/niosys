@@ -1,14 +1,48 @@
 import { injectable } from 'inversify';
 import { DataSource, EntityManager, EntityTarget, ObjectLiteral, Repository } from 'typeorm';
 import logger from '@logger';
-import PrimaryDataSource from './DataSource';
+import { UserModel, DeviceModel } from '@database';
+import env from '@envConfig';
+
+const {
+  db: { type, host, port, user, password, name, logging },
+} = env;
+
+type DatabaseClientConfig = {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+  logging: boolean;
+};
 
 @injectable()
 export default class DatabaseClient {
   private datasource: DataSource;
 
-  constructor() {
-    this.datasource = PrimaryDataSource;
+  constructor(
+    config: DatabaseClientConfig = {
+      host,
+      port: port as number,
+      database: name,
+      user,
+      password,
+      logging: logging as boolean,
+    },
+    datasource?: DataSource,
+  ) {
+    this.datasource =
+      datasource ||
+      new DataSource({
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        type: type || 'postgres',
+        ...config,
+        entities: [UserModel, DeviceModel],
+        migrations: [],
+        subscribers: [],
+      });
   }
 
   repository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
