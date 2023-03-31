@@ -337,6 +337,7 @@ describe('UserRepository', () => {
 
     it('should throw error if there is a failure updating user', async () => {
       mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
+      mockDatabaseRepo.update.mockRejectedValue(new Error('Failed to update user'));
 
       await expect(userRepository.update(mockUser)).rejects.toThrowError();
 
@@ -357,6 +358,9 @@ describe('UserRepository', () => {
 
     it('should perform successful update on user', async () => {
       mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
+      mockDatabaseRepo.update.mockResolvedValue(
+        { affected: 1, raw: {}, generatedMaps: [] }
+      );
 
       await expect(userRepository.update(mockUser)).resolves.toEqual(mockUser);
 
@@ -384,6 +388,31 @@ describe('UserRepository', () => {
         }
       );
     });    
+  })
+
+  describe('delete/remove user', () => {
+    const uid = faker.datatype.uuid();
+    const email = faker.internet.email();
+    const mockEmails = [email, faker.internet.email()];
+    const mockUser = createMockUser({ id: uid, emails: mockEmails, primaryEmail: email });
+
+    it('should throw error when there is a failure removing/deleting user', async () => {
+      mockDatabaseRepo.delete.mockRejectedValue(new Error('Failed to delete record'))
+
+      await expect(userRepository.delete(mockUser)).rejects.toThrowError()
+      expect(mockDatabaseRepo.delete).toBeCalledTimes(1)
+
+      mockDatabaseRepo.delete.calledWith({ uid })
+    })
+
+    it('should not throw error when there is a success in removing/deleting user', async () => {
+      mockDatabaseRepo.delete.mockResolvedValue({affected: 1, raw: {}})
+
+      await expect(userRepository.delete(mockUser)).resolves.toEqual(undefined)
+      expect(mockDatabaseRepo.delete).toBeCalledTimes(1)
+
+      mockDatabaseRepo.delete.calledWith({ uid })
+    })
   })
 
 });
