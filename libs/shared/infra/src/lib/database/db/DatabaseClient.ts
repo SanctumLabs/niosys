@@ -30,19 +30,23 @@ export default class DatabaseClient {
       password,
       logging: logging as boolean,
     },
-    datasource?: DataSource,
   ) {
-    this.datasource =
-      datasource ||
-      new DataSource({
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        type: type || 'postgres',
-        ...config,
-        entities: [UserModel, DeviceModel],
-        migrations: [],
-        subscribers: [],
-      });
+    const { host, port, database, user, password, logging } = config;
+
+    this.datasource = new DataSource({
+      host,
+      port,
+      database,
+      user,
+      password,
+      logging,
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      type: type || 'postgres',
+      entities: [UserModel, DeviceModel],
+      migrations: [],
+      subscribers: [],
+    });
   }
 
   repository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
@@ -56,20 +60,25 @@ export default class DatabaseClient {
   async connect() {
     try {
       this.datasource = await this.datasource.initialize();
-      logger.debug(`DatabaseClient connected to DB`);
+      logger.debug(`DatabaseClient> connected to DB`);
     } catch (error) {
-      logger.error(`DatabaseClient failed to connect.`, error);
+      logger.error(`DatabaseClient> failed to connect.`, error);
       throw new Error('Failed to connect to db');
     }
   }
 
   async disconnect() {
-    logger.debug('DatabaseClient Failed to connect, disconnecting');
-    try {
-      await this.datasource.destroy();
-    } catch (error) {
-      logger.error(`Failed to close connection to database ${error}`);
-      throw new Error('Failed to disconnect from db');
+    if (this.isConnected()) {
+      try {
+        await this.datasource.destroy();
+      } catch (error) {
+        logger.error(`DatabaseClient> Failed to close connection to database ${error}`);
+        throw new Error('Failed to disconnect from db');
+      }
+    } else {
+      logger.warn(
+        `DatabaseClient> Attempt to disconnect from database, but connection not yet established`,
+      );
     }
   }
 
