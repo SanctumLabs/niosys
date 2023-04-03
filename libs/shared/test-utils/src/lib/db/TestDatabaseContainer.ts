@@ -4,6 +4,7 @@ import {
   StoppedTestContainer,
 } from 'testcontainers';
 import {
+  TEST_DATABASE_CONTAINER_NAME,
   TEST_DATABASE_NAME,
   TEST_DATABASE_PASSWORD,
   TEST_DATABASE_PORT,
@@ -13,16 +14,15 @@ import {
 
 export const startDatabaseContainer = async (): Promise<StartedPostgreSqlContainer> => {
   const databaseContainer = await new PostgreSqlContainer(TEST_DATABASE_VERSION)
+    .withName(TEST_DATABASE_CONTAINER_NAME)
     .withDatabase(TEST_DATABASE_NAME)
     .withUsername(TEST_DATABASE_USER)
     .withExposedPorts(TEST_DATABASE_PORT)
     .withPassword(TEST_DATABASE_PASSWORD)
-    // .withEnvironment({ POSTGRES_USER: TEST_DATABASE_USER })
-    // .withEnvironment({ POSTGRES_PASSWORD: TEST_DATABASE_PASSWORD })
-    // .withEnvironment({ POSTGRES_DB: TEST_DATABASE_NAME })
+    .withEnvironment({ DATABASE_NAME: TEST_DATABASE_NAME })
+    .withEnvironment({ DATABASE_USER: TEST_DATABASE_USER })
+    .withEnvironment({ DATABASE_PASSWORD: TEST_DATABASE_PASSWORD })
     .start();
-
-  console.log(`DATABASECONTAINER: ${JSON.stringify(databaseContainer)}`);
 
   return databaseContainer;
 };
