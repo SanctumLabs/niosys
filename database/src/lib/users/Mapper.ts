@@ -60,7 +60,7 @@ export const mapFromUserModelToUser = (entity: UserModel): User => {
     devices: deviceEntities,
   } = entity;
 
-  const devices = deviceEntities.map((device) => mapDeviceModelToUserDevice(device));
+  const devices = deviceEntities.map((device) => mapDeviceModelToUserDevice(device, uid));
 
   return User.create(
     {

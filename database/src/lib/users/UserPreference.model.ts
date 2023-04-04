@@ -2,8 +2,9 @@
  * UserPreference Model that maps directly to underlying storage's implementation of a record
  */
 import { NotificationChannel } from '@domain';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToOne } from 'typeorm';
 import BaseEntity from '../BaseEntity';
+import UserModel from './User.model';
 
 @Entity({
   name: 'user_preferences',
@@ -25,6 +26,7 @@ export default class UserPreferenceModel extends BaseEntity {
   @Column({
     name: 'channel',
     type: 'enum',
+    enum: NotificationChannel
   })
   channel!: NotificationChannel;
 
@@ -60,4 +62,7 @@ export default class UserPreferenceModel extends BaseEntity {
     nullable: true,
   })
   device: string | undefined;
+
+  @OneToOne(() => UserModel, (user) => user.preferences)
+  user!: UserPreferenceModel
 }

@@ -7,15 +7,7 @@ export default class NotificationMapper implements Mapper<NotificationModel, Not
   map(entity: NotificationModel): Notification {
     const { id, user, email, sms, push, attempts, status, createdOn, publishedAt } = entity;
 
-    const userEmailResult = UserEmail.create(user.email);
-    if (userEmailResult.errorValue()) {
-      throw new Error(`Invalid email ${email} provided`);
-    }
-
-    const userEmail = userEmailResult.getValue();
-    if (!userEmail) {
-      throw new Error(`Failed to get user email value`);
-    }
+    const userEmail = UserEmail.create(user.email);
 
     // const userDeviceResults = user.deviceTokens?.map((device) => {
     //   UserDevice.create({

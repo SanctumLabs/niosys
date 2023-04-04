@@ -9,12 +9,14 @@ import Mapper from './Mapper';
 @injectable()
 export default class NotificationRepoImpl implements NotificationRepository {
   private dbClient: DocDbClient;
-  private repo: NotificationCollection<NotificationModel>;
+  // private repo: NotificationCollection<NotificationModel>;
+  private repo: {};
   private mapper: Mapper;
 
   constructor(@inject(types.DocDbClient) dbClient: DocDbClient) {
     this.dbClient = dbClient;
-    this.repo = this.dbClient.repository<NotificationModel>('notification_log');
+    // this.repo = this.dbClient.repository<NotificationModel>('notification_log');
+    this.repo = {};
     this.mapper = new Mapper();
   }
 
@@ -57,13 +59,13 @@ export default class NotificationRepoImpl implements NotificationRepository {
 
   async findById(id: string): Promise<Notification | null> {
     try {
-      const notification = await this.repo.findOne({
-        id,
-      });
+      // const notification = await this.repo.findOne({
+      //   id,
+      // });
 
-      if (notification) {
-        return this.mapper.map(notification);
-      }
+      // if (notification) {
+      //   return this.mapper.map(notification);
+      // }
       throw new Error(`Notification ${id} not found`);
     } catch (error) {
       const err = `Failed to find notification by id ${id}`;
@@ -101,10 +103,11 @@ export default class NotificationRepoImpl implements NotificationRepository {
 
   async exists(notification: Notification): Promise<boolean> {
     try {
-      const existingNotification = await this.repo.findOne({
-        id: notification.id,
-      });
-      return existingNotification !== null;
+      // const existingNotification = await this.repo.findOne({
+      //   id: notification.id,
+      // });
+      // return existingNotification !== null;
+      return true
     } catch (error) {
       const err = `Failed to check existence of notification ${JSON.stringify(notification)}`;
       logger.error(err, error);
@@ -115,9 +118,9 @@ export default class NotificationRepoImpl implements NotificationRepository {
   async delete(notification: Notification): Promise<void> {
     const { id } = notification;
     try {
-      const result = await this.repo.deleteOne({ id });
+      // const result = await this.repo.deleteOne({ id });
 
-      logger.debug(`DeleteResult ${JSON.stringify(result)}`);
+      // logger.debug(`DeleteResult ${JSON.stringify(result)}`);
     } catch (error) {
       const err = `Failed to delete notification ${JSON.stringify(notification)}`;
       logger.error(err, error);

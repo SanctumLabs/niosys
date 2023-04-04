@@ -3,7 +3,16 @@ import { StartedPostgreSqlContainer } from 'testcontainers';
 import DatabaseRepository from '../DatabaseRepository';
 import UserModel from './User.model';
 import UserRepositoryImpl from './UserRepositoryImpl';
-import { TEST_DATABASE_NAME, TEST_DATABASE_PASSWORD, TEST_DATABASE_PORT, TEST_DATABASE_USER, TEST_TIMEOUT, startDatabaseContainer, stopDatabaseContainer } from '@testUtils';
+import {
+  TEST_DATABASE_NAME,
+  TEST_DATABASE_PASSWORD,
+  TEST_DATABASE_PORT,
+  TEST_DATABASE_USER,
+  TEST_TIMEOUT,
+  createMockUser,
+  startDatabaseContainer,
+  stopDatabaseContainer,
+} from '@testUtils';
 
 describe('UserRepository Integration Test', () => {
   let databaseContainer: StartedPostgreSqlContainer;
@@ -12,7 +21,7 @@ describe('UserRepository Integration Test', () => {
   let userRepository: UserRepositoryImpl;
 
   beforeAll(async () => {
-    databaseContainer = await startDatabaseContainer()
+    databaseContainer = await startDatabaseContainer();
 
     dbClient = new DatabaseClient({
       database: TEST_DATABASE_NAME,
@@ -21,12 +30,14 @@ describe('UserRepository Integration Test', () => {
       host: databaseContainer.getHost(),
       port: databaseContainer.getMappedPort(TEST_DATABASE_PORT),
       logging: true,
+      // set synchronize to true to set migrations
+      synchronize: true
     });
 
     databaseRepository = new DatabaseRepository<UserModel>(dbClient, UserModel);
     userRepository = new UserRepositoryImpl(databaseRepository);
 
-    await dbClient.connect()
+    await dbClient.connect();
   }, TEST_TIMEOUT);
 
   afterAll(async () => {
@@ -39,7 +50,63 @@ describe('UserRepository Integration Test', () => {
     }
   });
 
-  it('should setup database', async () => {
-
+  it('should connect successfully to database', async () => {
+    const results = await dbClient.manager().query('SELECT NOW()');
+    expect(results).toBeDefined();
   });
+
+  describe('create user', () => {
+    const mockUser = createMockUser({});
+
+    it('should be able to successfully create a new user record', async () => {
+      await expect(userRepository.create(mockUser)).resolves.toEqual(mockUser);
+
+      const actualUser = await dbClient
+        .repository(UserModel)
+        .createQueryBuilder('users')
+        .leftJoinAndSelect("users.emails", "emails")
+        .leftJoinAndSelect("users.devices", "devices")
+        .leftJoinAndSelect("users.phones", "phones")
+        .leftJoinAndSelect("users.preferences", "preferences")
+        .where('users.uid=:uid', { uid: mockUser.id.toValue() })
+        .getOne();
+
+      expect(actualUser).not.toBeNull();
+      expect(actualUser?.firstName).toEqual(mockUser.firstName);
+      expect(actualUser?.middleName).toEqual(mockUser.middleName);
+      expect(actualUser?.emails.length).toEqual(mockUser.emails.length);
+      expect(actualUser?.phones.length).toEqual(mockUser.phoneNumbers?.length);
+      expect(actualUser?.preferences).toBeNull();
+    });
+
+    it('should not be able to create a duplicate user record', async () => {
+      await expect(userRepository.create(mockUser)).rejects.toThrowError();
+    });
+  });
+
+  describe('find user', () => {
+    const mockUser = createMockUser({});
+    
+    describe('by ID', () => {
+      it('should be able to retrieve an existing user record', async () => {
+        // insert record
+        await expect(userRepository.create(mockUser)).resolves.toEqual(mockUser);
+
+        const uid = mockUser.id.toValue()
+        await expect(userRepository.findById(uid)).resolves.toEqual(mockUser);
+      });
+    })
+
+    describe('by Email', () => {
+
+    })
+
+    describe('by Phone', () => {
+
+    })
+
+    describe('check if exists', () => {
+
+    })
+  })
 });

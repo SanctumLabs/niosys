@@ -1,7 +1,7 @@
 import { injectable } from 'inversify';
 import { DataSource, EntityManager, EntityTarget, ObjectLiteral, Repository } from 'typeorm';
 import logger from '@logger';
-import { UserModel, DeviceModel } from '@database';
+import { UserModel, PhoneModel, EmailModel, UserPreferenceModel, DeviceModel } from '@database';
 import env from '@envConfig';
 
 const {
@@ -15,6 +15,7 @@ type DatabaseClientConfig = {
   user: string;
   password: string;
   logging: boolean;
+  synchronize?: boolean;
 };
 
 @injectable()
@@ -29,21 +30,23 @@ export default class DatabaseClient {
       user,
       password,
       logging: logging as boolean,
+      synchronize: false,
     },
   ) {
-    const { host, port, database, user, password, logging } = config;
+    const { host, port, database, user, password, logging, synchronize } = config;
 
     this.datasource = new DataSource({
       host,
       port,
       database,
-      user,
+      username: user,
       password,
       logging,
+      synchronize,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       type: type || 'postgres',
-      entities: [UserModel, DeviceModel],
+      entities: [UserModel, DeviceModel, PhoneModel, EmailModel, UserPreferenceModel],
       migrations: [],
       subscribers: [],
     });
@@ -58,11 +61,13 @@ export default class DatabaseClient {
   }
 
   async connect() {
+    logger.debug(`DatabaseClient> connecting to DB ${this.datasource.options.database}...`);
+
     try {
-      this.datasource = await this.datasource.initialize();
+      await this.datasource.initialize();
       logger.debug(`DatabaseClient> connected to DB`);
     } catch (error) {
-      logger.error(`DatabaseClient> failed to connect.`, error);
+      logger.error(`DatabaseClient> failed to connect to DB.`, error);
       throw new Error('Failed to connect to db');
     }
   }
