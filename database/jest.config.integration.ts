@@ -7,8 +7,7 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   testMatch: [
-    "([A-Za-z]*.)+.integration.(spec|test).[tj]s$",
-    "**/?(*.)+.integration.(spec|test).[tj]s$"
+    "<rootDir>/**/?(*.)(integration.spec|integration.test).{ts,js}",
   ],
   setupFiles: ['../scripts/tests/setup-tests.ts'],
 };

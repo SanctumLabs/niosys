@@ -148,10 +148,20 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByEmail(email)).rejects.toThrowError();
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          emails: In([email]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            emails: {
+              address: email,
+            },
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true, 
+            preferences: true
+          }
         });
       });
 
@@ -160,10 +170,20 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByEmail(email)).resolves.toEqual(null);
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          emails: In([email]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            emails: {
+              address: email,
+            },
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true, 
+            preferences: true
+          }
         });
       });
 
@@ -172,10 +192,20 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByEmail(email)).resolves.toEqual(mockUser);
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          emails: In([email]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            emails: {
+              address: email,
+            },
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true, 
+            preferences: true
+          }
         });
       });
     });

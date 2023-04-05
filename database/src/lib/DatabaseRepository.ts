@@ -8,6 +8,7 @@ import {
   UpdateResult,
   ObjectLiteral,
   EntityTarget,
+  FindManyOptions
 } from 'typeorm';
 import types from '@di/modules';
 import DatabaseClient from '@dbClient';
@@ -29,6 +30,10 @@ export default class DatabaseRepository<Entity extends ObjectLiteral> {
 
   async save(entity: Entity): Promise<Entity> {
     return await this.repo.save(entity);
+  }
+
+  async find(options: FindManyOptions<Entity>): Promise<Entity[]> {
+    return await this.repo.find(options);
   }
 
   async findOne(options: FindOneOptions<Entity>): Promise<Entity | null> {

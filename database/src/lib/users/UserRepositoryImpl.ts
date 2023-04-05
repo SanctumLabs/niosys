@@ -38,6 +38,7 @@ export default class UserRepositoryImpl implements UserRepository {
           devices: true,
           emails: true,
           phones: true,
+          preferences: true,
         },
       });
 
@@ -54,8 +55,18 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async findByEmail(email: string): Promise<User | null> {
     try {
-      const user = await this.userRepo.findOneBy({
-        emails: In([email]),
+      const user = await this.userRepo.findOne({
+        where: {
+          emails: {
+            address: email,
+          },
+        },
+        relations: {
+          devices: true, 
+          emails: true,
+          phones: true, 
+          preferences: true
+        }
       });
 
       if (user) {

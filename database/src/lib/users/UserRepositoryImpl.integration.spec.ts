@@ -13,6 +13,7 @@ import {
   startDatabaseContainer,
   stopDatabaseContainer,
 } from '@testUtils';
+import { faker } from '@faker-js/faker';
 
 describe('UserRepository Integration Test', () => {
   let databaseContainer: StartedPostgreSqlContainer;
@@ -85,20 +86,53 @@ describe('UserRepository Integration Test', () => {
   });
 
   describe('find user', () => {
-    const mockUser = createMockUser({});
     
     describe('by ID', () => {
       it('should be able to retrieve an existing user record', async () => {
         // insert record
+        const mockUser = createMockUser({});
+
         await expect(userRepository.create(mockUser)).resolves.toEqual(mockUser);
 
         const uid = mockUser.id.toValue()
-        await expect(userRepository.findById(uid)).resolves.toEqual(mockUser);
+        
+        const actualUser = await userRepository.findById(uid)
+        
+        expect(actualUser).toBeDefined()
+        expect(actualUser?.uid).toEqual(mockUser.id.toValue())
+        expect(actualUser?.firstName).toEqual(mockUser.firstName)
+        expect(actualUser?.middleName).toEqual(mockUser.middleName)
+        expect(actualUser?.lastName).toEqual(mockUser.lastName)
+        expect(actualUser?.emails).toEqual(mockUser.emails)
+        expect(actualUser?.devices.length).toEqual(mockUser.devices.length)
+      });
+
+      it('should return null if record does not exist', async () => {        
+        await expect(userRepository.findById("123456")).resolves.toEqual(null)
       });
     })
 
     describe('by Email', () => {
+      it('should be able to retrieve an existing user record', async () => {
+        const primaryEmail = faker.internet.email()
+        const mockUser = createMockUser({ primaryEmail });
 
+        await expect(userRepository.create(mockUser)).resolves.toEqual(mockUser);
+
+        const actualUser = await userRepository.findByEmail(primaryEmail)
+        
+        expect(actualUser).toBeDefined()
+        expect(actualUser?.uid).toEqual(mockUser.id.toValue())
+        expect(actualUser?.firstName).toEqual(mockUser.firstName)
+        expect(actualUser?.middleName).toEqual(mockUser.middleName)
+        expect(actualUser?.lastName).toEqual(mockUser.lastName)
+        expect(actualUser?.emails.flatMap((e) => e.value)).toContain(primaryEmail)
+        expect(actualUser?.devices.length).toEqual(mockUser.devices.length)
+      });
+
+      it('should return null if record does not exist', async () => {        
+        await expect(userRepository.findByEmail("nonexistent@example.com")).resolves.toEqual(null)
+      });
     })
 
     describe('by Phone', () => {
