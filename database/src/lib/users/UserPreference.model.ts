@@ -6,6 +6,23 @@ import { Column, Entity, OneToOne } from 'typeorm';
 import BaseEntity from '../BaseEntity';
 import UserModel from './User.model';
 
+type Preferences = {
+  notificationType: string;
+  enabled: boolean;
+};
+
+type EmailPreference = Preferences & {
+  email: string;
+};
+
+type SmsPreference = Preferences & {
+  phoneNumber: string;
+};
+
+type PushPreference = Preferences & {
+  deviceToken: string;
+};
+
 @Entity({
   name: 'user_preferences',
 })

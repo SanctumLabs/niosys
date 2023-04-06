@@ -216,10 +216,19 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByPhone(phoneNumber)).rejects.toThrowError();
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          phones: In([phoneNumber]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            phones: {
+              number: phoneNumber
+            }
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true,
+          }        
         });
       });
 
@@ -228,10 +237,19 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByPhone(phoneNumber)).resolves.toEqual(null);
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          phones: In([phoneNumber]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            phones: {
+              number: phoneNumber
+            }
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true,
+          }
         });
       });
 
@@ -240,10 +258,19 @@ describe('UserRepository', () => {
 
         await expect(userRepository.findByPhone(phoneNumber)).resolves.toEqual(mockUser);
 
-        expect(mockDatabaseRepo.findOneBy).toBeCalledTimes(1);
+        expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
 
-        mockDatabaseRepo.findOneBy.calledWith({
-          phones: In([phoneNumber]),
+        mockDatabaseRepo.findOne.calledWith({
+          where: {
+            phones: {
+              number: phoneNumber
+            }
+          },
+          relations: {
+            devices: true, 
+            emails: true,
+            phones: true,
+          }
         });
       });
     })

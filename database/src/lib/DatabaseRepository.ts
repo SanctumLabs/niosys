@@ -8,11 +8,14 @@ import {
   UpdateResult,
   ObjectLiteral,
   EntityTarget,
-  FindManyOptions
+  FindManyOptions,
+  SelectQueryBuilder,
+  QueryRunner,
 } from 'typeorm';
 import types from '@di/modules';
 import DatabaseClient from '@dbClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+import { Alias } from 'typeorm/query-builder/Alias';
 
 @injectable()
 export default class DatabaseRepository<Entity extends ObjectLiteral> {
@@ -77,5 +80,12 @@ export default class DatabaseRepository<Entity extends ObjectLiteral> {
       | ObjectID[],
   ): Promise<DeleteResult> {
     return await this.repo.delete(criteria);
+  }
+
+  queryBuilder(
+    alias?: string | undefined,
+    queryRunner?: QueryRunner | undefined,
+  ): SelectQueryBuilder<Entity> {
+    return this.repo.createQueryBuilder(alias, queryRunner);
   }
 }

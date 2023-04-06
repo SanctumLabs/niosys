@@ -5,15 +5,19 @@ import { mapDeviceModelToUserDevice } from '../devices/Mapper';
 import EmailModel from './Email.model';
 import PhoneModel from './Phone.model';
 import DeviceModel from '../devices/Device.model';
+import UserPreferenceModel from './UserPreference.model';
 
 export const mapFromUserToUserModel = (user: User): UserModel => {
-  const { id, firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
+  const { id, firstName, middleName, lastName, emails, phoneNumbers, devices, preferences } = user;
 
   const userEntity = new UserModel();
   userEntity.uid = id.toValue();
   userEntity.firstName = firstName;
   userEntity.middleName = middleName;
   userEntity.lastName = lastName;
+  
+  const userPreferences = new UserPreferenceModel();
+  // userPreferences.channel
 
   userEntity.emails = emails.map(({ value, isPrimary }) => {
     const emailEntity = new EmailModel();

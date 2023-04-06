@@ -7,12 +7,14 @@ import { mapFromUserModelToUser, mapFromUserToUserModel } from './Mapper';
 import { User, UserRepository } from '@domain';
 import DatabaseRepository from '../DatabaseRepository';
 import PhoneModel from './Phone.model';
+import EmailModel from './Email.model';
+import { DeviceModel } from '../devices';
 
 @injectable()
 export default class UserRepositoryImpl implements UserRepository {
   private userRepo: DatabaseRepository<UserModel>;
 
-  constructor(@inject(types.UserDatabaseRepository) userRepo:  DatabaseRepository<UserModel>) {
+  constructor(@inject(types.UserDatabaseRepository) userRepo: DatabaseRepository<UserModel>) {
     this.userRepo = userRepo
   }
 
@@ -38,7 +40,6 @@ export default class UserRepositoryImpl implements UserRepository {
           devices: true,
           emails: true,
           phones: true,
-          preferences: true,
         },
       });
 
@@ -62,10 +63,9 @@ export default class UserRepositoryImpl implements UserRepository {
           },
         },
         relations: {
-          devices: true, 
+          devices: true,
           emails: true,
-          phones: true, 
-          preferences: true
+          phones: true,
         }
       });
 
@@ -82,8 +82,17 @@ export default class UserRepositoryImpl implements UserRepository {
 
   async findByPhone(phone: string): Promise<User | null> {
     try {
-      const user = await this.userRepo.findOneBy({
-        phones: In([phone]),
+      const user = await this.userRepo.findOne({
+        where: {
+          phones: {
+            number: phone
+          }
+        },
+        relations: {
+          devices: true,
+          emails: true,
+          phones: true,
+        }
       });
 
       if (user) {
@@ -138,11 +147,13 @@ export default class UserRepositoryImpl implements UserRepository {
       if (!existingUser) {
         throw new Error(`Failed to update user ${user.id}. User Not found`);
       }
+
       const { firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
 
       existingUser.firstName = firstName
       existingUser.middleName = middleName
       existingUser.lastName = lastName
+
       existingUser.phones = phoneNumbers ? phoneNumbers.map(({ value, isPrimary }) => {
         const phoneModel = new PhoneModel()
         phoneModel.number = value;
@@ -150,18 +161,32 @@ export default class UserRepositoryImpl implements UserRepository {
         return phoneModel;
       }) : existingUser.phones
 
+      existingUser.emails = emails.map(({ value, isPrimary }) => {
+        const email = new EmailModel()
+        email.address = value
+        email.isPrimary = isPrimary
+        return email
+      });
+
+      const newDevices = devices.map(({ id, token, type, lastLoggedInAt }) => {
+        const device = new DeviceModel()
+        device.deviceId = id
+        device.token = token;
+        device.type = type;
+        device.lastLoggedInAt = lastLoggedInAt
+        return device;
+      })
+
+      existingUser.devices.push(...newDevices)
+
+      await this.userRepo.queryBuilder()
+        .update()
+        .execute()
+
       await this.userRepo.update(
-        { uid: user.uid },
+        { uid: user.id.toValue() },
         {
           ...existingUser,
-          emails: emails.map(({ value, isPrimary }) => ({
-            address: value,
-            isPrimary
-          })),
-          devices: devices.map(({ token, type }) => ({
-            token,
-            type,
-          })),
         },
       );
 

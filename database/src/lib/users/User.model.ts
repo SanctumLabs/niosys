@@ -44,7 +44,7 @@ export default class UserModel extends BaseEntity {
   @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true })
   phones!: PhoneModel[];
 
-  @OneToOne(() => UserPreferenceModel, (preferences) => preferences.user)
+  @OneToOne(() => UserPreferenceModel, (preferences) => preferences.user, { cascade: true })
   @JoinColumn()
   preferences!: UserPreferenceModel
 }

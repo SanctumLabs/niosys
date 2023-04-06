@@ -18,6 +18,6 @@ export default class DeviceModel extends BaseEntity {
   @Column({ name: 'last_logged_in_at', type: 'timestamp' })
   lastLoggedInAt!: Date;
 
-  @ManyToOne(() => UserModel, (user) => user.devices)
+  @ManyToOne(() => UserModel, (user) => user.devices, { onDelete: 'CASCADE' })
   user!: UserModel;
 }
