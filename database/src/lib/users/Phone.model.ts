@@ -12,6 +12,6 @@ export default class PhoneModel extends BaseEntity {
   @Column({ name: 'is_primary', type: 'boolean' })
   isPrimary!: boolean;
 
-  @ManyToOne(() => UserModel, (user) => user.phones, { onDelete: 'CASCADE' })
+  @ManyToOne(() => UserModel, (user) => user.phones, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
   user!: UserModel;
 }

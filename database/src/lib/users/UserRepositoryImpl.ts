@@ -1,5 +1,4 @@
 import { inject, injectable } from 'inversify';
-import { In } from 'typeorm';
 import types from '@di/modules';
 import UserModel from './User.model';
 import logger from '@logger';
@@ -154,19 +153,24 @@ export default class UserRepositoryImpl implements UserRepository {
       existingUser.middleName = middleName
       existingUser.lastName = lastName
 
-      existingUser.phones = phoneNumbers ? phoneNumbers.map(({ value, isPrimary }) => {
+      const userEmails = emails.map(({ value, isPrimary }) => {
+        const email = new EmailModel()
+        email.address = value
+        email.isPrimary = isPrimary
+        email.user = existingUser;
+        return email
+      });
+
+      existingUser.emails.push(...userEmails)
+
+      const phones = phoneNumbers ? phoneNumbers.map(({ value, isPrimary }) => {
         const phoneModel = new PhoneModel()
         phoneModel.number = value;
         phoneModel.isPrimary = isPrimary
         return phoneModel;
       }) : existingUser.phones
 
-      existingUser.emails = emails.map(({ value, isPrimary }) => {
-        const email = new EmailModel()
-        email.address = value
-        email.isPrimary = isPrimary
-        return email
-      });
+      existingUser.phones.push(...phones)
 
       const newDevices = devices.map(({ id, token, type, lastLoggedInAt }) => {
         const device = new DeviceModel()
@@ -179,16 +183,7 @@ export default class UserRepositoryImpl implements UserRepository {
 
       existingUser.devices.push(...newDevices)
 
-      await this.userRepo.queryBuilder()
-        .update()
-        .execute()
-
-      await this.userRepo.update(
-        { uid: user.id.toValue() },
-        {
-          ...existingUser,
-        },
-      );
+      await this.userRepo.save(existingUser)
 
       return user;
     } catch (error) {

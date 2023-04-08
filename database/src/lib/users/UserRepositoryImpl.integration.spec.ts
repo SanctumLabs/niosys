@@ -16,7 +16,7 @@ import {
 } from '@testUtils';
 import { faker } from '@faker-js/faker';
 import { User, UserEmail, UserPhone } from '@domain';
-import { Name } from '@entities';
+import { Name, UniqueEntityId } from '@entities';
 
 describe('UserRepository Integration Test', () => {
   let databaseContainer: StartedPostgreSqlContainer;
@@ -260,7 +260,7 @@ describe('UserRepository Integration Test', () => {
         devices: [newDevice],
       }
 
-      const updatedUser = User.create(updatedUserProps, mockUser.id);
+      const updatedUser = User.create(updatedUserProps, new UniqueEntityId(uid));
 
       await expect(userRepository.update(updatedUser)).resolves.toEqual(updatedUser);
 
@@ -271,10 +271,18 @@ describe('UserRepository Integration Test', () => {
         .leftJoinAndSelect('users.emails', 'emails')
         .leftJoinAndSelect('users.devices', 'devices')
         .leftJoinAndSelect('users.phones', 'phones')
-        .where('users.uid=:uid', { uid: mockUser.id.toValue() })
+        .where('users.uid=:uid', { uid })
         .getOne();
 
       expect(actualUpdatedUser).not.toBeNull();
+      expect(actualUpdatedUser?.uid).toEqual(uid)
+      expect(actualUpdatedUser?.firstName).toEqual(updatedFirstName)
+      expect(actualUpdatedUser?.middleName).toEqual(updatedMiddleName)
+      expect(actualUpdatedUser?.lastName).toEqual(updatedLastName)
+      // TODO: test that emails, phones & devices are appended
+      // expect(actualUpdatedUser?.emails.length).toEqual(2)
+      // expect(actualUpdatedUser?.phones.length).toEqual(2)
+      // expect(actualUpdatedUser?.devices.length).toEqual(2)
     });
   });
 });

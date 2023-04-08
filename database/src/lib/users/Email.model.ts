@@ -12,6 +12,6 @@ export default class EmailModel extends BaseEntity {
   @Column({ name: 'is_primary', type: 'boolean' })
   isPrimary!: boolean;
 
-  @ManyToOne(() => UserModel, (user) => user.emails, { onDelete: 'CASCADE' })
+  @ManyToOne(() => UserModel, (user) => user.emails, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
   user!: UserModel;
 }

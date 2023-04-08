@@ -35,13 +35,13 @@ export default class UserModel extends BaseEntity {
   })
   lastName!: string;
 
-  @OneToMany(() => EmailModel, (email) => email.user, { cascade: true })
+  @OneToMany(() => EmailModel, (email) => email.user, { cascade: true, onUpdate: 'CASCADE' })
   emails!: EmailModel[];
 
-  @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true })
+  @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true, onUpdate: 'CASCADE' })
   devices!: DeviceModel[];
 
-  @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true })
+  @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true, onUpdate: 'CASCADE' })
   phones!: PhoneModel[];
 
   @OneToOne(() => UserPreferenceModel, (preferences) => preferences.user, { cascade: true })

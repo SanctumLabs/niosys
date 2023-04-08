@@ -394,12 +394,12 @@ describe('UserRepository', () => {
 
     it('should throw error if there is a failure updating user', async () => {
       mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
-      mockDatabaseRepo.update.mockRejectedValue(new Error('Failed to update user'));
+      mockDatabaseRepo.save.mockRejectedValue(new Error('Failed to update user'));
 
       await expect(userRepository.update(mockUser)).rejects.toThrowError();
 
       expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
-      expect(mockDatabaseRepo.update).toBeCalledTimes(1);
+      expect(mockDatabaseRepo.save).toBeCalledTimes(1);
 
       mockDatabaseRepo.findOne.calledWith({
         where: {
@@ -415,14 +415,12 @@ describe('UserRepository', () => {
 
     it('should perform successful update on user', async () => {
       mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
-      mockDatabaseRepo.update.mockResolvedValue(
-        { affected: 1, raw: {}, generatedMaps: [] }
-      );
+      mockDatabaseRepo.save.mockResolvedValue(mockUserEntity);
 
       await expect(userRepository.update(mockUser)).resolves.toEqual(mockUser);
 
       expect(mockDatabaseRepo.findOne).toBeCalledTimes(1);
-      expect(mockDatabaseRepo.update).toBeCalledTimes(1);
+      expect(mockDatabaseRepo.save).toBeCalledTimes(1);
 
       mockDatabaseRepo.findOne.calledWith({
         where: {
@@ -435,15 +433,7 @@ describe('UserRepository', () => {
         },
       });
 
-      mockDatabaseRepo.update.calledWith(
-        { uid },
-        {
-          ...mockUserEntity,
-          firstName: mockUser.firstName,
-          middleName: mockUser.middleName,
-          lastName: mockUser.lastName, 
-        }
-      );
+      mockDatabaseRepo.save.calledWith(mockUserEntity);
     });    
   })
 
