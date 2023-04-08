@@ -3,7 +3,7 @@ import { Repository } from 'typeorm';
 import types from '@di/modules';
 import UserPreferenceModel from './UserPreference.model';
 import DatabaseClient from '@dbClient';
-import { NotificationChannel, UserPreferences, UserPreferencesRepo } from '@domain';
+import { UserPreferences, UserPreferencesRepo } from '@domain';
 
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {

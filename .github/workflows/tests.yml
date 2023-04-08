@@ -6,7 +6,7 @@ on:
       - '**'
 
 jobs:
-  test:
+  unittest:
     name: Unit Tests
 
     strategy:

@@ -1,9 +1,8 @@
-import { Column, Entity, JoinColumn, OneToMany, OneToOne } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 import BaseEntity from '../BaseEntity';
 import DeviceModel from '../devices/Device.model';
 import EmailModel from './Email.model';
 import PhoneModel from './Phone.model';
-import UserPreferenceModel from './UserPreference.model';
 
 @Entity({
   name: 'users',
@@ -43,8 +42,4 @@ export default class UserModel extends BaseEntity {
 
   @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true, onUpdate: 'CASCADE' })
   phones!: PhoneModel[];
-
-  @OneToOne(() => UserPreferenceModel, (preferences) => preferences.user, { cascade: true })
-  @JoinColumn()
-  preferences!: UserPreferenceModel
 }

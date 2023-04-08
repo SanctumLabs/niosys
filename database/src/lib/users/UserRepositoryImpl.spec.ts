@@ -159,8 +159,7 @@ describe('UserRepository', () => {
           relations: {
             devices: true, 
             emails: true,
-            phones: true, 
-            preferences: true
+            phones: true,
           }
         });
       });
@@ -181,8 +180,7 @@ describe('UserRepository', () => {
           relations: {
             devices: true, 
             emails: true,
-            phones: true, 
-            preferences: true
+            phones: true,
           }
         });
       });
@@ -203,8 +201,7 @@ describe('UserRepository', () => {
           relations: {
             devices: true, 
             emails: true,
-            phones: true, 
-            preferences: true
+            phones: true
           }
         });
       });

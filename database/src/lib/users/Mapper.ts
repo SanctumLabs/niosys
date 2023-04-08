@@ -5,7 +5,7 @@ import { mapDeviceModelToUserDevice } from '../devices/Mapper';
 import EmailModel from './Email.model';
 import PhoneModel from './Phone.model';
 import DeviceModel from '../devices/Device.model';
-import UserPreferenceModel from './UserPreference.model';
+import UserPreferenceModel from '../preferences/UserPreference.model';
 
 export const mapFromUserToUserModel = (user: User): UserModel => {
   const { id, firstName, middleName, lastName, emails, phoneNumbers, devices, preferences } = user;
