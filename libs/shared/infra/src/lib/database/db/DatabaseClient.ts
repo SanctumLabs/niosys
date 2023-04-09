@@ -1,8 +1,9 @@
 import { injectable } from 'inversify';
 import { DataSource, EntityManager, EntityTarget, ObjectLiteral, Repository } from 'typeorm';
 import logger from '@logger';
-import { UserModel, PhoneModel, EmailModel, UserPreferenceModel, DeviceModel } from '@database';
+import { UserModel, PhoneModel, EmailModel, DeviceModel } from '@database';
 import env from '@envConfig';
+import configureDataSource from '../Datasource';
 
 const {
   db: { type, host, port, user, password, name, logging },
@@ -35,7 +36,7 @@ export default class DatabaseClient {
   ) {
     const { host, port, database, user, password, logging, synchronize } = config;
 
-    this.datasource = new DataSource({
+    this.datasource = configureDataSource({
       host,
       port,
       database,
@@ -43,12 +44,12 @@ export default class DatabaseClient {
       password,
       logging,
       synchronize,
+      entities: [UserModel, DeviceModel, PhoneModel, EmailModel],
+      migrations: [],
+      subscribers: [],
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       type: type || 'postgres',
-      entities: [UserModel, DeviceModel, PhoneModel, EmailModel, UserPreferenceModel],
-      migrations: [],
-      subscribers: [],
     });
   }
 

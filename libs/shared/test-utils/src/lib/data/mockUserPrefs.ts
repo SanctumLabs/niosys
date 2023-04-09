@@ -4,6 +4,7 @@ import { UserPreferences } from '@domain';
 
 export const createMockUserPrefs = ({
   id = faker.datatype.uuid(),
+  userId = faker.datatype.uuid(),
   emailPrefs = [
     {
       notificationType: faker.word.noun(),
@@ -27,6 +28,7 @@ export const createMockUserPrefs = ({
   ],
 }: {
   id?: string;
+  userId?: string;
   emailPrefs?:
     | {
         notificationType: string;
@@ -49,16 +51,16 @@ export const createMockUserPrefs = ({
       }[]
     | undefined;
 }): UserPreferences => {
-  const userId = new UniqueEntityId(id);
+  const userPrefsId = new UniqueEntityId(id);
 
   const userPrefs = UserPreferences.create(
     {
-      userId: id,
+      userId,
       emailPreferences: emailPrefs,
       smsPreferences: smsPrefs,
       pushPreferences: pushPrefs,
     },
-    userId,
+    userPrefsId,
   );
 
   return userPrefs;

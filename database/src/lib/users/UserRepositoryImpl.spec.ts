@@ -1,12 +1,11 @@
 import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
-import { createMockDevice, createMockUser } from '@testUtils';
+import { createMockUser } from '@testUtils';
 import logger from '@logger';
 import UserRepositoryImpl from './UserRepositoryImpl';
-import { createMockDeviceDatabaseEntity, createMockUserDatabaseEntity } from '../test/utils';
+import { createMockUserDatabaseEntity } from '../test/utils';
 import DatabaseRepository from '../DatabaseRepository';
 import UserModel from './User.model';
-import { In } from 'typeorm';
 
 describe('UserRepository', () => {
   const mockDatabaseRepo = mock<DatabaseRepository<UserModel>>();
@@ -144,7 +143,7 @@ describe('UserRepository', () => {
 
     describe('by email', () => {
       it('should throw error when there is a failure', async () => {
-        mockDatabaseRepo.findOneBy.mockRejectedValue(new Error('Failed to find record'));
+        mockDatabaseRepo.findOne.mockRejectedValue(new Error('Failed to find record'));
 
         await expect(userRepository.findByEmail(email)).rejects.toThrowError();
 
@@ -186,7 +185,7 @@ describe('UserRepository', () => {
       });
 
       it('should return user if record exists', async () => {
-        mockDatabaseRepo.findOneBy.mockResolvedValue(mockUserEntity);
+        mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
 
         await expect(userRepository.findByEmail(email)).resolves.toEqual(mockUser);
 
@@ -209,7 +208,7 @@ describe('UserRepository', () => {
 
     describe('by phone', () => {
       it('should throw error when there is a failure', async () => {
-        mockDatabaseRepo.findOneBy.mockRejectedValue(new Error('Failed to find record'));
+        mockDatabaseRepo.findOne.mockRejectedValue(new Error('Failed to find record'));
 
         await expect(userRepository.findByPhone(phoneNumber)).rejects.toThrowError();
 
@@ -251,7 +250,7 @@ describe('UserRepository', () => {
       });
 
       it('should return user if record exists', async () => {
-        mockDatabaseRepo.findOneBy.mockResolvedValue(mockUserEntity);
+        mockDatabaseRepo.findOne.mockResolvedValue(mockUserEntity);
 
         await expect(userRepository.findByPhone(phoneNumber)).resolves.toEqual(mockUser);
 

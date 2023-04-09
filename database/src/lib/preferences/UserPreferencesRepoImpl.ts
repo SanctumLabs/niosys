@@ -1,22 +1,33 @@
 import { inject, injectable } from 'inversify';
-import { Repository } from 'typeorm';
 import types from '@di/modules';
-import UserPreferenceModel from './UserPreference.model';
-import DatabaseClient from '@dbClient';
 import { UserPreferences, UserPreferencesRepo } from '@domain';
+import logger from '@logger';
+import UserPreferenceModel from './UserPreference.model';
+import DatabaseRepository from '../DatabaseRepository';
+import { mapFromUserPrefsToUserPrefsModel } from './mapper';
 
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
-  private readonly dbClient: DatabaseClient;
-  private readonly repo: Repository<UserPreferenceModel>;
+  private repository: DatabaseRepository<UserPreferenceModel>;
 
-  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient) {
-    this.dbClient = databaseClient;
-    this.repo = this.dbClient.repository(UserPreferenceModel);
+  constructor(@inject(types.UserPrefsDatabaseRepository) prefsRepo: DatabaseRepository<UserPreferenceModel>) {
+    this.repository = prefsRepo;
+  }
+  
+  async create(userPrefs: UserPreferences): Promise<UserPreferences> {
+    try {
+      const preferencesModel = mapFromUserPrefsToUserPrefsModel(userPrefs)
+
+      await this.repository.save(preferencesModel);
+      return userPrefs
+    } catch (error) {
+      logger.error(`Failed to create user preferences for user ${userPrefs.userId}`, error);
+      throw new Error(`Failed to create user preferences for user ${userPrefs.userId}`);
+    }    
   }
 
   async findById(id: string): Promise<UserPreferences | null> {
-    const userPrefs = await this.repo.find({
+    const userPrefs = await this.repository.find({
       where: {
         // uid: id,
       },
@@ -30,7 +41,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
     const pushPreferences: PushPreference[] = [];
 
     userPrefs.forEach((userPref) => {
-      const { enabled, email, phoneNumber, device, notificationType } = userPref;
+      // const { enabled, email, phoneNumber, device, notificationType } = userPref;
 
       switch ("channel") {
         // case NotificationChannel.Email:
@@ -78,9 +89,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
     return userPreferences;
   }
 
-  async create(userPrefs: UserPreferences): Promise<UserPreferences> {
-    throw new Error('Method not implemented.');
-  }
+
 
   async updateInfo(userPrefs: UserPreferences): Promise<UserPreferences> {
     throw new Error('Method not implemented.');

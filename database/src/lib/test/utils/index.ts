@@ -1,3 +1,4 @@
 import { createMockDeviceDatabaseEntity, createMockUserDatabaseEntity } from "./mockData";
+import { createMockUserPrefsModel } from "./mockUserPrefs";
 
-export { createMockUserDatabaseEntity, createMockDeviceDatabaseEntity }
+export { createMockUserDatabaseEntity, createMockDeviceDatabaseEntity, createMockUserPrefsModel }

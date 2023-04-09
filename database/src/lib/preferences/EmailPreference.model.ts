@@ -6,13 +6,7 @@ import BasePreferenceDocumentEntity from './BasePreference.model';
 
 export default class EmailPreferenceModel extends BasePreferenceDocumentEntity {
   @Column({
-    name: 'uid',
-    type: 'varchar',
-  })
-  uid!: string;
-
-  @Column({
-    name: 'string',
+    name: 'email',
     type: 'varchar',
     unique: true
   })

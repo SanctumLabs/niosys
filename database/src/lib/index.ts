@@ -1,5 +1,5 @@
 import { UserRepositoryImpl, UserModel, PhoneModel, EmailModel } from './users';
-import { UserPreferencesRepoImpl, UserPreferenceModel } from './preferences';
+import { UserPreferencesRepoImpl, UserPreferenceModel, EmailPreferenceModel, PushPreferenceModel, SmsPreferenceModel } from './preferences';
 import NotificationRepoImpl from './notifications';
 import DeviceRepositoryImpl, { DeviceDatabaseRepository, DeviceModel } from './devices';
 import DatabaseRepository from './DatabaseRepository';
@@ -14,6 +14,9 @@ export {
   UserModel,
   PhoneModel, 
   EmailModel, 
-  UserPreferenceModel,  
+  UserPreferenceModel,
+  EmailPreferenceModel,
+  PushPreferenceModel,
+  SmsPreferenceModel,
   DeviceModel,
 };

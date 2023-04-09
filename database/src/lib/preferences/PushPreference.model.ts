@@ -6,12 +6,6 @@ import BasePreferenceDocumentEntity from './BasePreference.model';
 
 export default class PushPreferenceModel extends BasePreferenceDocumentEntity {
   @Column({
-    name: 'uid',
-    type: 'varchar',
-  })
-  uid!: string;
-
-  @Column({
     name: 'device_token',
     type: 'varchar',
     unique: true

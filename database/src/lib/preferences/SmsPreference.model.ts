@@ -6,12 +6,6 @@ import BasePreferenceDocumentEntity from './BasePreference.model';
 
 export default class SmsPreferenceModel extends BasePreferenceDocumentEntity {
   @Column({
-    name: 'uid',
-    type: 'varchar',
-  })
-  uid!: string;
-
-  @Column({
     name: 'phone_number',
     type: 'varchar',
     unique: true

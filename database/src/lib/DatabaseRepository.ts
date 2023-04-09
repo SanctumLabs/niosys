@@ -15,7 +15,6 @@ import {
 import types from '@di/modules';
 import DatabaseClient from '@dbClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-import { Alias } from 'typeorm/query-builder/Alias';
 
 @injectable()
 export default class DatabaseRepository<Entity extends ObjectLiteral> {

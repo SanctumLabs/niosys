@@ -13,6 +13,7 @@ export default {
   UserRepository: Symbol.for('UserRepository'),
   UserDatabaseRepository: Symbol.for('UserDatabaseRepository'),
   UserPreferencesRepository: Symbol.for('UserPreferencesRepository'),
+  UserPrefsDatabaseRepository: Symbol.for('UserPrefsDatabaseRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),
   DeviceDatabaseRepository: Symbol.for('DeviceDatabaseRepository'),
   NotificationRepository: Symbol.for('NotificationRepository'),
