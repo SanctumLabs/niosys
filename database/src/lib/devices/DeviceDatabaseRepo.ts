@@ -2,15 +2,15 @@ import { DeleteResult, FindOneOptions, FindOptionsWhere, ObjectID, Repository, U
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import DeviceModel from './Device.model';
-import DatabaseClient from '@dbClient';
+import PostgresDbClient from '@postgresDbClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 @injectable()
 export default class DeviceDatabaseRepository {
-  private dbClient: DatabaseClient;
+  private dbClient: PostgresDbClient;
   private deviceRepo: Repository<DeviceModel>;
 
-  constructor(@inject(types.DatabaseClient) databaseClient: DatabaseClient) {
+  constructor(@inject(types.PostgresDbClient) databaseClient: PostgresDbClient  ) {
     this.dbClient = databaseClient;
     this.deviceRepo = this.dbClient.repository(DeviceModel);
   }

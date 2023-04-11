@@ -19,7 +19,6 @@ import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity
 @injectable()
 export default class DatabaseRepository<Entity extends ObjectLiteral> {
   private repo: Repository<Entity>;
-
   private dbClient: DatabaseClient;
 
   constructor(

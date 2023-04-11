@@ -1,6 +1,7 @@
 import CacheClient from '../cache/CacheClient';
-import DatabaseClient from './db/DatabaseClient';
-import DocumentDbClient from './docdb/DocumentDbClient';
+import PostgresDbClient from './postgres/PostgresDbClient';
+import MongoDbClient from './mongodb/MongoDbClient';
 import KvDbClient from './kvdb/KvDbClient';
+import DatabaseClient from './DatabaseClient';
 
-export { CacheClient, DatabaseClient, DocumentDbClient, KvDbClient };
+export { DatabaseClient, CacheClient, PostgresDbClient, MongoDbClient, KvDbClient };

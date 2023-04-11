@@ -1,4 +1,4 @@
-import DatabaseClient from '@dbClient';
+import PostgresDbClient from '@postgresDbClient';
 import { StartedPostgreSqlContainer } from 'testcontainers';
 import DatabaseRepository from '../DatabaseRepository';
 import UserModel from './User.model';
@@ -20,14 +20,14 @@ import { Name, UniqueEntityId } from '@entities';
 
 describe('UserRepository Integration Test', () => {
   let databaseContainer: StartedPostgreSqlContainer;
-  let dbClient: DatabaseClient;
+  let postgresDbClient: PostgresDbClient;
   let databaseRepository: DatabaseRepository<UserModel>;
   let userRepository: UserRepositoryImpl;
 
   beforeAll(async () => {
     databaseContainer = await startDatabaseContainer();
 
-    dbClient = new DatabaseClient({
+    postgresDbClient = new PostgresDbClient({
       database: TEST_DATABASE_NAME,
       user: TEST_DATABASE_USER,
       password: TEST_DATABASE_PASSWORD,
@@ -38,15 +38,15 @@ describe('UserRepository Integration Test', () => {
       synchronize: true,
     });
 
-    databaseRepository = new DatabaseRepository<UserModel>(dbClient, UserModel);
+    databaseRepository = new DatabaseRepository<UserModel>(postgresDbClient, UserModel);
     userRepository = new UserRepositoryImpl(databaseRepository);
 
-    await dbClient.connect();
+    await postgresDbClient.connect();
   }, TEST_TIMEOUT);
 
   afterAll(async () => {
-    if (dbClient) {
-      await dbClient.disconnect();
+    if (postgresDbClient) {
+      await postgresDbClient.disconnect();
     }
 
     if (databaseContainer) {
@@ -55,7 +55,7 @@ describe('UserRepository Integration Test', () => {
   });
 
   it('should connect successfully to database', async () => {
-    const results = await dbClient.manager().query('SELECT NOW()');
+    const results = await postgresDbClient.manager().query('SELECT NOW()');
     expect(results).toBeDefined();
   });
 
@@ -65,7 +65,7 @@ describe('UserRepository Integration Test', () => {
     it('should be able to successfully create a new user record', async () => {
       await expect(userRepository.create(mockUser)).resolves.toEqual(mockUser);
 
-      const actualUser = await dbClient
+      const actualUser = await postgresDbClient
         .repository(UserModel)
         .createQueryBuilder('users')
         .leftJoinAndSelect('users.emails', 'emails')
@@ -182,7 +182,7 @@ describe('UserRepository Integration Test', () => {
 
       await expect(userRepository.delete(mockUser)).resolves.toEqual(undefined);
 
-      const actualUser = await dbClient
+      const actualUser = await postgresDbClient
         .repository(UserModel)
         .createQueryBuilder('users')
         .where('users.uid=:uid', { uid: mockUser.id.toValue() })
@@ -222,7 +222,7 @@ describe('UserRepository Integration Test', () => {
       }));
 
       // create a user
-      await dbClient
+      await postgresDbClient
         .repository(UserModel)
         .createQueryBuilder('users')
         .insert()
@@ -265,7 +265,7 @@ describe('UserRepository Integration Test', () => {
       await expect(userRepository.update(updatedUser)).resolves.toEqual(updatedUser);
 
       // check that values have been updated
-      const actualUpdatedUser = await dbClient
+      const actualUpdatedUser = await postgresDbClient
         .repository(UserModel)
         .createQueryBuilder('users')
         .leftJoinAndSelect('users.emails', 'emails')
