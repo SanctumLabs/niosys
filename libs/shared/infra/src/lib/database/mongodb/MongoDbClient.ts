@@ -1,4 +1,5 @@
 import { injectable } from 'inversify';
+import mongodb from 'mongodb';
 import envConfig from '@envConfig';
 import {
   EmailPreferenceModel,
@@ -7,7 +8,7 @@ import {
   UserPreferenceModel,
 } from '@database';
 import { ObjectLiteral, EntityTarget, MongoEntityManager, MongoRepository } from 'typeorm';
-import configureDataSource from '../Datasource';
+import { configureMongoDataSource } from '../Datasource';
 import DatabaseClient from '../DatabaseClient';
 
 const {
@@ -33,6 +34,7 @@ type MongoDbClientConfig = {
   password: string;
   logging: boolean;
   synchronize?: boolean;
+  url?: string;
 };
 
 @injectable()
@@ -49,8 +51,10 @@ export default class MongoDbClient extends DatabaseClient {
     },
   ) {
     super();
-    const { host, port, database, user, password, logging, synchronize } = config;
-    this.datasource = configureDataSource({
+    const { url, host, port, database, user, password, logging, synchronize } = config;
+
+    this.datasource = configureMongoDataSource({
+      url,
       host,
       port,
       database,
@@ -64,9 +68,8 @@ export default class MongoDbClient extends DatabaseClient {
         SmsPreferenceModel,
         PushPreferenceModel,
       ],
-      migrations: [],
-      subscribers: [],
       type: 'mongodb',
+      driver: mongodb,
     });
   }
 
