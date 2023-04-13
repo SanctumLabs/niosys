@@ -5,7 +5,7 @@ import app from './app'
 import broker from './broker';
 import pn from './pn';
 import cache from './cache'
-import docdb from './docdb';
+import mongodb from './mongodb';
 import services from './services';
 import email from './email';
 import monitoring from './monitoring';
@@ -19,7 +19,7 @@ export default {
   broker,
   pn,
   cache,
-  docdb,
+  mongodb,
   kvdb,
   services,
   email,
