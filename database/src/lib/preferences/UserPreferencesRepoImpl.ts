@@ -3,24 +3,23 @@ import types from '@di/modules';
 import { UserPreferences, UserPreferencesRepo } from '@domain';
 import logger from '@logger';
 import UserPreferenceModel from './UserPreference.model';
-import DatabaseRepository from '../DatabaseRepository';
 import { mapFromUserPrefsModelToUserPrefs, mapFromUserPrefsToUserPrefsModel } from './mapper';
+import MongoDbClient from '@mongoDbClient';
+import { Collection } from 'mongodb';
 
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
-  private repository: DatabaseRepository<UserPreferenceModel>;
+  private repository: Collection<UserPreferenceModel>;
 
-  constructor(
-    @inject(types.UserPrefsDatabaseRepository) prefsRepo: DatabaseRepository<UserPreferenceModel>,
-  ) {
-    this.repository = prefsRepo;
+  constructor(@inject(types.MongoDbClient) mongoClient: MongoDbClient, repositoryName: string = 'user_preferences') {
+    this.repository = mongoClient.repository<UserPreferenceModel>(repositoryName);
   }
 
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
       const preferencesModel = mapFromUserPrefsToUserPrefsModel(userPrefs);
 
-      await this.repository.save(preferencesModel);
+      await this.repository.insertOne(preferencesModel);
       return userPrefs;
     } catch (error) {
       logger.error(`Failed to create user preferences for user ${userPrefs.userId}`, error);
@@ -30,7 +29,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
 
   async findById(id: string): Promise<UserPreferences | null> {
     try {
-      const userPrefs = await this.repository.findOneBy({
+      const userPrefs = await this.repository.findOne({
         identifier: id,
       });
 
@@ -46,7 +45,25 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   }
 
   async updateInfo(userPrefs: UserPreferences): Promise<UserPreferences> {
-    throw new Error('Method not implemented.');
+    try {
+      const userPreference = await this.repository.findOne({
+        identifier: userPrefs.id
+      })
+
+      if (!userPreference) {
+        throw new Error(`User Preference ${userPrefs} does not exist`);
+      }
+
+      // this.repository.updateOne()
+
+      // userPreference.emailPrefs
+      // userPreference.smsPrefs
+      // userPreference.pushPrefs
+      return userPrefs;
+    } catch (error) {
+      logger.error(`Failed to update user preferences ${userPrefs}`, error)
+      throw new Error(`Failed to find update user ${userPrefs.userId} preference`);
+    }
   }
 
   async remove(userPrefs: UserPreferences): Promise<void> {

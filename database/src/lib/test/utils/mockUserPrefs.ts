@@ -1,8 +1,5 @@
 import { faker } from '@faker-js/faker';
 import { UserPreferenceModel } from '../../preferences';
-import EmailPreferenceModel from '../../preferences/EmailPreference.model';
-import PushPreferenceModel from '../../preferences/PushPreference.model';
-import SmsPreferenceModel from '../../preferences/SmsPreference.model';
 
 export const createMockUserPrefsModel = ({
     createdOn = new Date(),
@@ -68,51 +65,40 @@ export const createMockUserPrefsModel = ({
           deviceToken: string;
         }[]
       | undefined;
-  }): UserPreferenceModel => {
-    const userPrefs = new UserPreferenceModel()
+  }): UserPreferenceModel => {    
+
+    const userEmailPrefs = emailPrefs.map(({ email, enabled, notificationType, createdOn, updatedOn }) => ({
+        email,
+        enabled,
+        notificationType,
+        createdOn: createdOn || new Date(),
+        updatedOn: updatedOn || new Date(),
+    }))
     
-    userPrefs.createdOn = createdOn
-    userPrefs.updatedOn = updatedOn
-    userPrefs.uid = userId;
-    userPrefs.identifier = identifier;
+    const userPushPrefs = pushPrefs.map(({ deviceToken, enabled, notificationType, createdOn, updatedOn }) => ({
+        deviceToken,
+        enabled,
+        notificationType,
+        createdOn: createdOn || new Date(),
+        updatedOn: updatedOn || new Date(),
+    }))
 
-    const userEmailPrefs = emailPrefs.map(({ email, enabled, notificationType, createdOn, updatedOn }) => {
-        const emailPref = new EmailPreferenceModel()
-        emailPref.email = email;
-        emailPref.enabled = enabled;
-        emailPref.notificationType = notificationType;
-        emailPref.createdOn = createdOn || new Date();
-        emailPref.updatedOn = updatedOn || new Date();
+    const userSmsPrefs = smsPrefs.map(({ phoneNumber, enabled, notificationType, createdOn, updatedOn }) => ({
+      phoneNumber,
+      enabled,
+      notificationType,
+      createdOn: createdOn || new Date(),
+      updatedOn: updatedOn || new Date(),
+    }))
 
-        return emailPref
-    })
-    
-    const userPushPrefs = pushPrefs.map(({ deviceToken, enabled, notificationType, createdOn, updatedOn }) => {
-        const pushPref = new PushPreferenceModel()
-        pushPref.deviceToken = deviceToken;
-        pushPref.enabled = enabled;
-        pushPref.notificationType = notificationType;
-        pushPref.createdOn = createdOn || new Date();
-        pushPref.updatedOn = updatedOn || new Date();
-
-        return pushPref
-    })
-
-    const userSmsPrefs = smsPrefs.map(({ phoneNumber, enabled, notificationType, createdOn, updatedOn }) => {
-        const smsPref = new SmsPreferenceModel()
-        smsPref.phoneNumber = phoneNumber;
-        smsPref.enabled = enabled;
-        smsPref.notificationType = notificationType;
-        smsPref.createdOn = createdOn || new Date();
-        smsPref.updatedOn = updatedOn || new Date();
-
-        return smsPref
-    })
-
-    userPrefs.emailPrefs = userEmailPrefs;
-    userPrefs.pushPrefs = userPushPrefs;
-    userPrefs.smsPrefs = userSmsPrefs;
-
-    return userPrefs;
+    return {
+      createdOn: createdOn || new Date(),
+      updatedOn: updatedOn || new Date(),
+      uid: userId,
+      identifier,
+      emailPreferences: userEmailPrefs,
+      pushPreferences: userPushPrefs,
+      smsPreferences: userSmsPrefs,      
+    };
   };
   

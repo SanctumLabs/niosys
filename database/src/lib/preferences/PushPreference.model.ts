@@ -1,26 +1,10 @@
 /**
  * Push Preference Model represents a push preference record in the database
  */
-import { Column  } from 'typeorm';
 import BasePreferenceDocumentEntity from './BasePreference.model';
 
-export default class PushPreferenceModel extends BasePreferenceDocumentEntity {
-  @Column({
-    name: 'device_token',
-    type: 'varchar',
-    unique: true
-  })
-  deviceToken!: string;
+type PushPreferenceModel = {
+  deviceToken: string;
+} & BasePreferenceDocumentEntity
 
-  @Column({
-    name: 'enabled',
-    type: 'bool',
-  })
-  enabled!: boolean;
-
-  @Column({
-    name: 'notification_type',
-    type: 'varchar',
-  })
-  notificationType!: string;
-}
+export default PushPreferenceModel;

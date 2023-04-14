@@ -1,9 +1,8 @@
-import { CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import BaseDocumentEntity from '../BaseDocumentEntity';
 
-export default abstract class BasePreferenceDocumentEntity {
-  @CreateDateColumn({ name: 'created_on' })
-  createdOn!: Date;
+type BasePreferenceDocumentEntity = {
+  enabled: boolean;
+  notificationType: string;
+} & Omit<BaseDocumentEntity, "_id">
 
-  @UpdateDateColumn({ name: 'updated_on' })
-  updatedOn!: Date;
-}
+export default BasePreferenceDocumentEntity;

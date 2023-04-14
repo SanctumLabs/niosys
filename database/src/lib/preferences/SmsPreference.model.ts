@@ -1,26 +1,12 @@
 /**
- * Email Preference Model represents an email preference record in the database
+ * SMS Preference Model represents an SMS preference record in the database
  */
-import { Column } from 'typeorm';
 import BasePreferenceDocumentEntity from './BasePreference.model';
 
-export default class SmsPreferenceModel extends BasePreferenceDocumentEntity {
-  @Column({
-    name: 'phone_number',
-    type: 'varchar',
-    unique: true
-  })
-  phoneNumber!: string;
+type SmsPreferenceModel = {
+  phoneNumber: string;
+  enabled: boolean;
+  notificationType: string;
+} & BasePreferenceDocumentEntity
 
-  @Column({
-    name: 'enabled',
-    type: 'bool',
-  })
-  enabled!: boolean;
-
-  @Column({
-    name: 'notification_type',
-    type: 'varchar',
-  })
-  notificationType!: string;
-}
+export default SmsPreferenceModel;

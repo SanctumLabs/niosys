@@ -1,26 +1,10 @@
 /**
  * Email Preference Model represents an email preference record in the database
  */
-import { Column } from 'typeorm';
 import BasePreferenceDocumentEntity from './BasePreference.model';
 
-export default class EmailPreferenceModel extends BasePreferenceDocumentEntity {
-  @Column({
-    name: 'email',
-    type: 'varchar',
-    unique: true
-  })
-  email!: string;
+type EmailPreferenceModel = {
+  email: string;
+} & BasePreferenceDocumentEntity
 
-  @Column({
-    name: 'enabled',
-    type: 'bool',
-  })
-  enabled!: boolean;
-
-  @Column({
-    name: 'notification_type',
-    type: 'varchar',
-  })
-  notificationType!: string;
-}
+export default EmailPreferenceModel;

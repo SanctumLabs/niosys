@@ -1,18 +1,10 @@
 import { injectable } from 'inversify';
-import mongodb from 'mongodb';
+import { AuthMechanism, Collection, Document, MongoClient, MongoClientOptions, Db } from 'mongodb';
 import envConfig from '@envConfig';
-import {
-  EmailPreferenceModel,
-  PushPreferenceModel,
-  SmsPreferenceModel,
-  UserPreferenceModel,
-} from '@database';
-import { ObjectLiteral, EntityTarget, MongoEntityManager, MongoRepository } from 'typeorm';
-import { configureMongoDataSource } from '../Datasource';
-import DatabaseClient from '../DatabaseClient';
+import logger from '@logger';
 
 const {
-  docdb: {
+  mongodb: {
     host,
     port,
     name,
@@ -33,12 +25,14 @@ type MongoDbClientConfig = {
   user: string;
   password: string;
   logging: boolean;
-  synchronize?: boolean;
-  url?: string;
+  authMechanism?: AuthMechanism;
 };
 
 @injectable()
-export default class MongoDbClient extends DatabaseClient {
+export default class MongoDbClient {
+  private client: MongoClient;
+  private db: Db;
+
   constructor(
     config: MongoDbClientConfig = {
       host,
@@ -47,37 +41,42 @@ export default class MongoDbClient extends DatabaseClient {
       user: username,
       password,
       logging: logging as boolean,
-      synchronize: false,
     },
   ) {
-    super();
-    const { url, host, port, database, user, password, logging, synchronize } = config;
+    const { host, port, database, user, password } = config;
+    const uri = `mongodb+srv://${user}:${password}@${host}:${port}/${database}`;
 
-    this.datasource = configureMongoDataSource({
-      url,
-      host,
-      port,
-      database,
-      username: user,
-      password,
-      logging,
-      synchronize,
-      entities: [
-        UserPreferenceModel,
-        EmailPreferenceModel,
-        SmsPreferenceModel,
-        PushPreferenceModel,
-      ],
-      type: 'mongodb',
-      driver: mongodb,
-    });
+    // TODO :add options
+    const options: MongoClientOptions = {
+      // authMechanism,
+      // writeConcern,
+      // directConnection,
+      // readPreference,
+    };
+
+    this.client = new MongoClient(uri, options);
+    this.db = this.client.db(database);
   }
 
-  override repository<T extends ObjectLiteral>(entity: EntityTarget<T>): MongoRepository<T> {
-    return this.datasource.getMongoRepository(entity);
+  async connect(): Promise<void> {
+    try {
+      await this.client.connect();
+    } catch (error) {
+      logger.error(`Failed to connect to MongoDB`, error);
+      throw error;
+    }
   }
 
-  override manager(): MongoEntityManager {
-    return this.datasource.mongoManager;
+  async disconnect(): Promise<void> {
+    try {
+      await this.client.close();
+    } catch (error) {
+      logger.error(`Failed disconnect from MongoDB`, error);
+      throw error;
+    }
+  }
+
+  repository<T extends Document>(name: string): Collection<T> {
+    return this.db.collection<T>(name);
   }
 }
