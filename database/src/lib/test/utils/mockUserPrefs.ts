@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { UserPreferenceModel } from '../../preferences';
+import { convertArrayToMap } from '@utils';
 
 export const createMockUserPrefsModel = ({
     createdOn = new Date(),
@@ -91,14 +92,16 @@ export const createMockUserPrefsModel = ({
       updatedOn: updatedOn || new Date(),
     }))
 
+    convertArrayToMap(userSmsPrefs, 'phoneNumber')
+
     return {
       createdOn: createdOn || new Date(),
       updatedOn: updatedOn || new Date(),
       uid: userId,
       identifier,
-      emailPreferences: userEmailPrefs,
-      pushPreferences: userPushPrefs,
-      smsPreferences: userSmsPrefs,      
+      emailPreferences: convertArrayToMap(userEmailPrefs, 'email'),
+      pushPreferences: convertArrayToMap(userPushPrefs, 'deviceToken'),
+      smsPreferences: convertArrayToMap(userSmsPrefs, 'phoneNumber'),      
     };
   };
   

@@ -4,22 +4,25 @@ import { UserPreferences, UserPreferencesRepo } from '@domain';
 import logger from '@logger';
 import UserPreferenceModel from './UserPreference.model';
 import { mapFromUserPrefsModelToUserPrefs, mapFromUserPrefsToUserPrefsModel } from './mapper';
-import MongoDbClient from '@mongoDbClient';
-import { Collection } from 'mongodb';
+import DocumentRepository from '../DocumentRepository';
+import { convertArrayToMap } from '@utils';
 
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
-  private repository: Collection<UserPreferenceModel>;
+  private repository: DocumentRepository<UserPreferenceModel>;
 
-  constructor(@inject(types.MongoDbClient) mongoClient: MongoDbClient, repositoryName: string = 'user_preferences') {
-    this.repository = mongoClient.repository<UserPreferenceModel>(repositoryName);
+  constructor(
+    @inject(types.UserPrefsDatabaseRepository) repository: DocumentRepository<UserPreferenceModel>,
+    repositoryName: string = 'user_preferences',
+  ) {
+    this.repository = repository;
   }
 
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
       const preferencesModel = mapFromUserPrefsToUserPrefsModel(userPrefs);
 
-      await this.repository.insertOne(preferencesModel);
+      await this.repository.save(preferencesModel);
       return userPrefs;
     } catch (error) {
       logger.error(`Failed to create user preferences for user ${userPrefs.userId}`, error);
@@ -46,22 +49,94 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
 
   async updateInfo(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
-      const userPreference = await this.repository.findOne({
-        identifier: userPrefs.id
-      })
+      const existingUserPreference = await this.repository.findOne({
+        identifier: userPrefs.id,
+      });
 
-      if (!userPreference) {
+      if (!existingUserPreference) {
         throw new Error(`User Preference ${userPrefs} does not exist`);
       }
 
-      // this.repository.updateOne()
+      const {
+        emailPreferences: existingEmailPrefs,
+        smsPreferences: existingSmsPrefs,
+        pushPreferences: existingPushPrefs,
+      } = existingUserPreference;
 
-      // userPreference.emailPrefs
-      // userPreference.smsPrefs
-      // userPreference.pushPrefs
+      const { emailPreferences, pushPreferences, smsPreferences, createdOn, updatedOn } = userPrefs;
+
+      const updatedEmailPrefs = emailPreferences.map(({ email, notificationType, enabled }) => {
+        const existingEmailPref = existingEmailPrefs[email]
+
+        if (existingEmailPref) {
+          existingEmailPref.notificationType = notificationType,
+          existingEmailPref.enabled = enabled;
+          existingEmailPref.updatedOn = new Date();
+          return existingEmailPref
+        } else {
+          return {
+            email,
+            enabled,
+            notificationType,
+            createdOn: new Date(),
+            updatedOn: new Date()
+          }
+        }
+      })
+
+      const updatedSmsPrefs = smsPreferences?.map(({ phoneNumber, notificationType, enabled }) => {
+        const existingSmsPref = existingSmsPrefs[phoneNumber]
+
+        if (existingSmsPref) {
+          existingSmsPref.notificationType = notificationType,
+          existingSmsPref.enabled = enabled;
+          existingSmsPref.updatedOn = new Date();
+          return existingSmsPref
+        } else {
+          return {
+            phoneNumber,
+            enabled,
+            notificationType,
+            createdOn: new Date(),
+            updatedOn: new Date()
+          }
+        }
+      })
+
+      const updatedPushPrefs = pushPreferences?.map(({ deviceToken, notificationType, enabled }) => {
+        const existingPushPref = existingPushPrefs[deviceToken]
+
+        if (existingPushPref) {
+          existingPushPref.notificationType = notificationType,
+          existingPushPref.enabled = enabled;
+          existingPushPref.updatedOn = new Date();
+          return existingPushPref
+        } else {
+          return {
+            deviceToken,
+            enabled,
+            notificationType,
+            createdOn: new Date(),
+            updatedOn: new Date()
+          }
+        }
+      })
+
+      const updatedUserPrefs: UserPreferenceModel = {
+        ...existingUserPreference,
+        emailPreferences: convertArrayToMap(updatedEmailPrefs, 'email'),
+        smsPreferences: updatedSmsPrefs ? convertArrayToMap(updatedSmsPrefs, 'phoneNumber'): existingSmsPrefs,
+        pushPreferences: updatedPushPrefs ? convertArrayToMap(updatedPushPrefs, 'deviceToken') : existingPushPrefs,
+        updatedOn: new Date()
+      }
+
+      await this.repository.update({ 
+        identifier: userPrefs.id
+      }, updatedUserPrefs)
+
       return userPrefs;
     } catch (error) {
-      logger.error(`Failed to update user preferences ${userPrefs}`, error)
+      logger.error(`Failed to update user preferences ${userPrefs}`, error);
       throw new Error(`Failed to find update user ${userPrefs.userId} preference`);
     }
   }
@@ -71,18 +146,30 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   }
 
   async exists(userPrefs: UserPreferences): Promise<boolean> {
-    throw new Error('Method not implemented.');
+    try {
+      const existingUserPreference = await this.repository.findOne({
+        identifier: userPrefs.id,
+      });
+  
+      if (!existingUserPreference) {
+        return false
+      }
+      return true
+    } catch (error) {
+      logger.error(`Failed to check existence of user preferences ${userPrefs}`, error);
+      throw new Error(`Failed to check existence of user preference ${userPrefs}`);
+    }
   }
 
   async delete(userPrefs: UserPreferences): Promise<unknown> {
-    throw new Error('Method not implemented.');
+    return await this.remove(userPrefs);
   }
 
   async save(userPrefs: UserPreferences): Promise<unknown> {
-    throw new Error('Method not implemented.');
+    return await this.create(userPrefs);
   }
 
   async update(userPrefs: UserPreferences): Promise<UserPreferences> {
-    throw new Error('Method not implemented.');
+    return await this.updateInfo(userPrefs);
   }
 }

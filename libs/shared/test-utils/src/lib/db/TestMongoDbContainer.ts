@@ -1,4 +1,4 @@
-import { MongoDBContainer, StartedMongoDBContainer, StoppedTestContainer } from 'testcontainers';
+import { StoppedTestContainer, MongoDBContainer, StartedMongoDBContainer } from 'testcontainers';
 import {
   TEST_MONGO_DATABASE_CONTAINER_NAME,
   TEST_MONGO_DATABASE_NAME,
@@ -13,8 +13,8 @@ export const startMongoDatabaseContainer = async (): Promise<StartedMongoDBConta
     .withName(TEST_MONGO_DATABASE_CONTAINER_NAME)
     .withExposedPorts(TEST_MONGO_DATABASE_PORT)
     .withEnvironment({ MONGO_INITDB_DATABASE: TEST_MONGO_DATABASE_NAME })
-    .withEnvironment({ MONGO_INITDB_USER: TEST_MONGO_DATABASE_USER })
-    .withEnvironment({ MONGO_INITDB_PASSWORD: TEST_MONGO_DATABASE_PASSWORD })
+    .withEnvironment({ MONGO_INITDB_ROOT_USERNAME: TEST_MONGO_DATABASE_USER })
+    .withEnvironment({ MONGO_INITDB_ROOT_PASSWORD: TEST_MONGO_DATABASE_PASSWORD })
     .start();
 
   return mongoDbContainer;

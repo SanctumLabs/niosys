@@ -1,6 +1,7 @@
 import { UserPreferences } from '@domain';
-import UserPreferenceModel from './UserPreference.model';
 import { UniqueEntityId } from '@entities';
+import { convertArrayToMap } from '@utils';
+import UserPreferenceModel from './UserPreference.model';
 
 export const mapFromUserPrefsToUserPrefsModel = (
   userPrefs: UserPreferences,
@@ -41,9 +42,9 @@ export const mapFromUserPrefsToUserPrefsModel = (
     updatedOn: updatedOn || new Date(),
     uid: userId,
     identifier: id,
-    emailPreferences: userEmailPrefs,
-    pushPreferences: userPushPrefs,
-    smsPreferences: userSmsPrefs,
+    emailPreferences: convertArrayToMap(userEmailPrefs, 'email'),
+    pushPreferences: convertArrayToMap(userPushPrefs, 'deviceToken'),
+    smsPreferences: convertArrayToMap(userSmsPrefs, 'phoneNumber'),
   };
 };
 
@@ -60,35 +61,53 @@ export const mapFromUserPrefsModelToUserPrefs = (
     updatedOn,
   } = userPrefs;
 
-  const emailPreferences = emailPrefs.map(
-    ({ email, enabled, notificationType, createdOn, updatedOn }) => ({
-      email,
-      notificationType,
-      enabled,
-      createdOn,
-      updatedOn,
-    }),
-  );
+  const emailPreferences = [];
+  for (const email in emailPrefs) {
+    if (Object.prototype.hasOwnProperty.call(emailPrefs, email)) {
+      const emailPref = emailPrefs[email];
+      const { notificationType, enabled, createdOn, updatedOn } = emailPref;
 
-  const pushPreferences = pushPrefs.map(
-    ({ deviceToken, enabled, notificationType, createdOn, updatedOn }) => ({
-      enabled,
-      notificationType,
-      deviceToken,
-      createdOn,
-      updatedOn,
-    }),
-  );
+      emailPreferences.push({
+        email,
+        notificationType,
+        enabled,
+        createdOn,
+        updatedOn,
+      });
+    }
+  }
 
-  const smsPreferences = smsPrefs.map(
-    ({ phoneNumber, enabled, notificationType, createdOn, updatedOn }) => ({
-      phoneNumber,
-      enabled,
-      notificationType,
-      createdOn,
-      updatedOn,
-    }),
-  );
+  const pushPreferences = []
+  for (const deviceToken in pushPrefs) {
+    if (Object.prototype.hasOwnProperty.call(pushPrefs, deviceToken)) {
+      const pushPref = pushPrefs[deviceToken];
+      const { notificationType, enabled, createdOn, updatedOn } = pushPref;
+
+      pushPreferences.push({
+        deviceToken,
+        notificationType,
+        enabled,
+        createdOn,
+        updatedOn,
+      });
+    }
+  }
+
+  const smsPreferences = []
+  for (const phoneNumber in smsPrefs) {
+    if (Object.prototype.hasOwnProperty.call(smsPrefs, phoneNumber)) {
+      const smsPref = smsPrefs[phoneNumber];
+      const { notificationType, enabled, createdOn, updatedOn } = smsPref;
+
+      smsPreferences.push({
+        phoneNumber,
+        notificationType,
+        enabled,
+        createdOn,
+        updatedOn,
+      });
+    }
+  }
 
   const userPreferences = UserPreferences.create(
     {

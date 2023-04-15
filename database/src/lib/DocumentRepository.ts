@@ -1,0 +1,42 @@
+import { inject, injectable } from 'inversify';
+import types from '@di/modules';
+import MongoDbClient from '@mongoDbClient';
+import { Collection, DeleteOptions, DeleteResult, Document, Filter, FindCursor, FindOptions, InsertOneOptions, InsertOneResult, OptionalUnlessRequiredId, UpdateFilter, UpdateOptions, UpdateResult, WithId } from 'mongodb';
+
+@injectable()
+export default class DocumentRepository<Entity extends Document> {
+  private collection: Collection<Entity>;
+  private mongoDbClient: MongoDbClient;
+
+  constructor(
+    @inject(types.MongoDbClient) mongoDbClient: MongoDbClient,
+    collectionName: string,
+  ) {
+    this.mongoDbClient = mongoDbClient;
+    this.collection = this.mongoDbClient.repository<Entity>(collectionName);
+  }
+
+  async save(entity: OptionalUnlessRequiredId<Entity>, options?: InsertOneOptions | undefined): Promise<InsertOneResult> {
+    return await this.collection.insertOne(entity, options);
+  }
+
+  async find(filter: Filter<Entity>, options?: FindOptions<Entity> | undefined): Promise<FindCursor<WithId<Entity>>> {
+    return await this.collection.find(filter, options);
+  }
+
+  async findOne(filter: Filter<Entity>, options?: FindOptions): Promise<Entity | null> {
+    return await this.collection.findOne(filter, options);
+  }
+
+  async update(
+    filter: Filter<Entity>,
+    update: UpdateFilter<Entity> | Partial<Entity>,
+    options?: UpdateOptions | undefined
+  ): Promise<UpdateResult> {
+    return await this.collection.updateOne(filter, update, options);
+  }
+
+  async delete(filter?: Filter<Entity> | undefined, options?: DeleteOptions | undefined): Promise<DeleteResult> {
+    return await this.collection.deleteOne(filter, options);
+  }
+}

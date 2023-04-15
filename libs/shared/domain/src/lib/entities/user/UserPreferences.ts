@@ -2,20 +2,22 @@ import every from 'lodash/every';
 import { Entity, UniqueEntityId } from '@entities';
 import { Guard, isEmailValid, isPhoneValid } from '@utils';
 
-type Preferences = {
+type Preference = {
   notificationType: string;
   enabled: boolean;
+  createdOn?: Date;
+  updatedOn?: Date;
 };
 
-type EmailPreference = Preferences & {
+type EmailPreference = Preference & {
   email: string;
 };
 
-type SmsPreference = Preferences & {
+type SmsPreference = Preference & {
   phoneNumber: string;
 };
 
-type PushPreference = Preferences & {
+type PushPreference = Preference & {
   deviceToken: string;
 };
 
@@ -37,8 +39,6 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.userId, argumentName: 'userId' },
       { argument: props.emailPreferences, argumentName: 'emailPreferences' },
-      { argument: props.smsPreferences, argumentName: 'smsPreferences' },
-      { argument: props.pushPreferences, argumentName: 'pushPreferences' },
     ]);
 
     if (!entityResult.succeeded) {

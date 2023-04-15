@@ -10,6 +10,8 @@ export const createMockUserPrefs = ({
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       email: faker.internet.email(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
   smsPrefs = [
@@ -17,6 +19,8 @@ export const createMockUserPrefs = ({
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       phoneNumber: faker.phone.number('+48 91 ### ## ##'),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
   pushPrefs = [
@@ -24,8 +28,12 @@ export const createMockUserPrefs = ({
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       deviceToken: faker.datatype.uuid(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
+  createdOn = new Date(),
+  updatedOn = new Date(),
 }: {
   id?: string;
   userId?: string;
@@ -34,6 +42,8 @@ export const createMockUserPrefs = ({
         notificationType: string;
         enabled: boolean;
         email: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
   smsPrefs?:
@@ -41,6 +51,8 @@ export const createMockUserPrefs = ({
         notificationType: string;
         enabled: boolean;
         phoneNumber: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
   pushPrefs?:
@@ -48,8 +60,12 @@ export const createMockUserPrefs = ({
         notificationType: string;
         enabled: boolean;
         deviceToken: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
+  createdOn?: Date;
+  updatedOn?: Date;
 }): UserPreferences => {
   const userPrefsId = new UniqueEntityId(id);
 
@@ -59,6 +75,8 @@ export const createMockUserPrefs = ({
       emailPreferences: emailPrefs,
       smsPreferences: smsPrefs,
       pushPreferences: pushPrefs,
+      createdOn,
+      updatedOn,
     },
     userPrefsId,
   );

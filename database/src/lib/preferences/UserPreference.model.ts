@@ -9,9 +9,9 @@ import SmsPreferenceModel from './SmsPreference.model';
 type UserPreferenceModel = {
   uid: string;
   identifier: string;
-  emailPreferences: EmailPreferenceModel[];
-  pushPreferences: PushPreferenceModel[];
-  smsPreferences: SmsPreferenceModel[];
+  emailPreferences: { [email: string]: EmailPreferenceModel };
+  pushPreferences: { [token: string]: PushPreferenceModel };
+  smsPreferences: { [phoneNumber: string] : SmsPreferenceModel};
 } & BaseDocumentEntity;
 
 export default UserPreferenceModel;

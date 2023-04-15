@@ -33,7 +33,7 @@ describe('UserRepository Integration Test', () => {
       password: TEST_DATABASE_PASSWORD,
       host: databaseContainer.getHost(),
       port: databaseContainer.getMappedPort(TEST_DATABASE_PORT),
-      logging: true,
+      logging: false,
       // set synchronize to true to set migrations
       synchronize: true,
     });

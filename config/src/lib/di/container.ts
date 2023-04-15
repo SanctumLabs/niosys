@@ -40,6 +40,7 @@ import {
   NotificationRepoImpl,
   DeviceDatabaseRepository,
   DatabaseRepository,
+  DocumentRepository,
   UserModel,
   UserPreferenceModel
 } from '@database';
@@ -70,6 +71,8 @@ container.bind<PostgresDbClient>(modules.PostgresDbClient).to(PostgresDbClient);
 container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient);
 container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
 container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
+// TODO: need to pass in collection name
+container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);

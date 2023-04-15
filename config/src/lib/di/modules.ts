@@ -13,6 +13,7 @@ export default {
   KvDbClient: Symbol.for('KvDbClient'),
   UserRepository: Symbol.for('UserRepository'),
   UserDatabaseRepository: Symbol.for('UserDatabaseRepository'),
+  UserPrefsDatabaseRepository: Symbol.for('UserPrefsDatabaseRepository'),
   UserPreferencesRepository: Symbol.for('UserPreferencesRepository'),
   DeviceRepository: Symbol.for('DeviceRepository'),
   DeviceDatabaseRepository: Symbol.for('DeviceDatabaseRepository'),
