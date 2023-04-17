@@ -1,4 +1,4 @@
-import { StartedMongoDBContainer } from 'testcontainers';
+import { StartedTestContainer } from 'testcontainers';
 import {
   TEST_MONGO_DATABASE_NAME,
   TEST_MONGO_DATABASE_PASSWORD,
@@ -13,16 +13,18 @@ import { faker } from '@faker-js/faker';
 import UserPrefsRepositoryImpl from './UserPreferencesRepoImpl';
 import UserPreferenceModel from './UserPreference.model';
 import MongoDbClient from '@mongoDbClient';
+import DocumentRepository from '../DocumentRepository';
 
 describe('UserPreferencesRepository Integration Test', () => {
-  const repositoryName = 'user_preferences_test';
-  let databaseContainer: StartedMongoDBContainer;
+  const collectionName = 'user_preferences_test';
+  let databaseContainer: StartedTestContainer;
   let mongoDbClient: MongoDbClient;
   let userPrefsRepository: UserPrefsRepositoryImpl;
+  let documentRepository: DocumentRepository<UserPreferenceModel>;
 
   beforeAll(async () => {
     databaseContainer = await startMongoDatabaseContainer();
-
+    
     mongoDbClient = new MongoDbClient({
       database: TEST_MONGO_DATABASE_NAME,
       user: TEST_MONGO_DATABASE_USER,
@@ -32,7 +34,8 @@ describe('UserPreferencesRepository Integration Test', () => {
       logging: true,
     });
 
-    userPrefsRepository = new UserPrefsRepositoryImpl(mongoDbClient, repositoryName);
+    documentRepository = new DocumentRepository<UserPreferenceModel>(mongoDbClient, collectionName);
+    userPrefsRepository = new UserPrefsRepositoryImpl(documentRepository);
 
     await mongoDbClient.connect();
   }, TEST_TIMEOUT + 30000);
@@ -54,7 +57,7 @@ describe('UserPreferencesRepository Integration Test', () => {
     it('should be able to successfully create a new user preference record', async () => {
       await expect(userPrefsRepository.create(mockUserPrefs)).resolves.toEqual(mockUserPrefs);
 
-      const actualUser = await mongoDbClient.repository<UserPreferenceModel>(repositoryName).findOne({
+      const actualUser = await mongoDbClient.repository<UserPreferenceModel>(collectionName).findOne({
         uid,
       });
 

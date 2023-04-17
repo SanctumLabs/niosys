@@ -1,4 +1,5 @@
 export default {
+  url: process.env.MONGODB_URL || '',
   host: process.env.MONGODB_HOST || 'localhost',
   name: process.env.MONGODB_NAME || 'niosysdb',
   username: process.env.MONGODB_USERNAME || 'niosysUser',

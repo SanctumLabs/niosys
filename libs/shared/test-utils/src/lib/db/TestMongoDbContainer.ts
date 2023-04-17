@@ -1,4 +1,9 @@
-import { StoppedTestContainer, MongoDBContainer, StartedMongoDBContainer } from 'testcontainers';
+import {
+  StoppedTestContainer,
+  StartedMongoDBContainer,
+  GenericContainer,
+  StartedTestContainer,
+} from 'testcontainers';
 import {
   TEST_MONGO_DATABASE_CONTAINER_NAME,
   TEST_MONGO_DATABASE_NAME,
@@ -8,8 +13,8 @@ import {
   TEST_MONGO_DATABASE_VERSION,
 } from './constants';
 
-export const startMongoDatabaseContainer = async (): Promise<StartedMongoDBContainer> => {
-  const mongoDbContainer = await new MongoDBContainer(TEST_MONGO_DATABASE_VERSION)
+export const startMongoDatabaseContainer = async (): Promise<StartedTestContainer> => {
+  const mongoDbContainer = await new GenericContainer(TEST_MONGO_DATABASE_VERSION)
     .withName(TEST_MONGO_DATABASE_CONTAINER_NAME)
     .withExposedPorts(TEST_MONGO_DATABASE_PORT)
     .withEnvironment({ MONGO_INITDB_DATABASE: TEST_MONGO_DATABASE_NAME })
@@ -21,7 +26,7 @@ export const startMongoDatabaseContainer = async (): Promise<StartedMongoDBConta
 };
 
 export const stopMongoDatabaseContainer = async (
-  databaseContainer: StartedMongoDBContainer,
+  databaseContainer: StartedMongoDBContainer | StartedTestContainer,
 ): Promise<StoppedTestContainer> => {
   return await databaseContainer.stop();
 };

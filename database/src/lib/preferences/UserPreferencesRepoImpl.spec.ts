@@ -113,6 +113,32 @@ describe('UserPrefsRepository', () => {
         });
       });
     });
+
+    describe('should check if exists', () => {
+      it('should throw error when there is a failure', async () => {
+        mockDocumentRepository.findOne.mockRejectedValue(
+          new Error('Failed to find user preferences'),
+        );
+
+        await expect(userPrefsRepository.exists(mockUserPrefs)).rejects.toThrowError();
+
+        expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+        mockDocumentRepository.findOne.calledWith({
+          identifier: id,
+        });
+      });
+
+      it('should successfully find existing user preferences', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+
+        await expect(userPrefsRepository.exists(mockUserPrefs)).resolves.toEqual(true);
+
+        expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+        mockDocumentRepository.findOne.calledWith({
+          identifier: id,
+        });
+      });
+    })
   });
 
   describe('update user preferences', () => {
@@ -195,4 +221,97 @@ describe('UserPrefsRepository', () => {
       }, mockUserPrefs);
     });
   });
+
+  describe('remove user preferences', () => {
+    const id = faker.datatype.uuid();
+    const mockUserPrefs = createMockUserPrefs({ id });
+    const { userId, emailPreferences, pushPreferences, smsPreferences, createdOn, updatedOn } =
+      mockUserPrefs;
+
+    const mockUserPrefsEntity = createMockUserPrefsModel({
+      identifier: id,
+      userId,
+      emailPrefs: emailPreferences.map(
+        ({ enabled, notificationType, email, createdOn, updatedOn }) => ({
+          enabled,
+          notificationType,
+          email,
+          createdOn,
+          updatedOn,
+        }),
+      ),
+      smsPrefs: smsPreferences?.map(
+        ({ enabled, notificationType, phoneNumber, createdOn, updatedOn }) => ({
+          enabled,
+          notificationType,
+          phoneNumber,
+          createdOn,
+          updatedOn,
+        }),
+      ),
+      pushPrefs: pushPreferences?.map(
+        ({ deviceToken, notificationType, enabled, createdOn, updatedOn }) => ({
+          deviceToken,
+          notificationType,
+          enabled,
+          createdOn,
+          updatedOn,
+        }),
+      ),
+      createdOn,
+      updatedOn,
+    });
+
+    it('should throw error if preferences does not exist', async () => {
+      mockDocumentRepository.findOne.mockResolvedValue(null);
+
+      await expect(userPrefsRepository.remove(mockUserPrefs)).rejects.toThrowError();
+
+      expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+      mockDocumentRepository.findOne.calledWith({
+        identifier: id,
+      });
+
+      expect(mockDocumentRepository.delete).toBeCalledTimes(0)
+    })
+
+    it('should throw error if there is a failure to remove preference', async () => {
+      mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+      mockDocumentRepository.delete.mockRejectedValue(new Error('failed to delete record'));
+
+      await expect(userPrefsRepository.remove(mockUserPrefs)).rejects.toThrowError();
+
+      expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+      expect(mockDocumentRepository.delete).toBeCalledTimes(1);
+
+      mockDocumentRepository.findOne.calledWith({
+        identifier: id,
+      });      
+
+      mockDocumentRepository.delete.calledWith({
+        identifier: id,
+      });
+    })
+
+    it('should remove preferences successfully', async () => {
+      mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+      mockDocumentRepository.delete.mockResolvedValue({
+        acknowledged: true,
+        deletedCount: 1
+      });
+
+      await expect(userPrefsRepository.remove(mockUserPrefs)).resolves.toEqual(undefined);
+
+      expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+      expect(mockDocumentRepository.delete).toBeCalledTimes(1);
+
+      mockDocumentRepository.findOne.calledWith({
+        identifier: id,
+      });      
+
+      mockDocumentRepository.delete.calledWith({
+        identifier: id,
+      });
+    })
+  })
 });

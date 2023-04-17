@@ -11,10 +11,7 @@ import { convertArrayToMap } from '@utils';
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   private repository: DocumentRepository<UserPreferenceModel>;
 
-  constructor(
-    @inject(types.UserPrefsDatabaseRepository) repository: DocumentRepository<UserPreferenceModel>,
-    repositoryName: string = 'user_preferences',
-  ) {
+  constructor(@inject(types.UserPrefsDatabaseRepository) repository: DocumentRepository<UserPreferenceModel>) {
     this.repository = repository;
   }
 
@@ -142,7 +139,19 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   }
 
   async remove(userPrefs: UserPreferences): Promise<void> {
-    throw new Error('Method not implemented.');
+    try {
+      const existingUserPreference = await this.repository.findOne({
+        identifier: userPrefs.id,
+      });
+
+      if (!existingUserPreference) {
+        throw new Error(`UserPreference ${userPrefs} does not exist`)
+      }
+      await this.repository.delete({ identifier: existingUserPreference.identifier });
+    } catch (error) {
+      logger.error(`Failed to remove user preferences ${userPrefs}`, error);
+      throw new Error(`Failed to remove user preferences. ${error}`);
+    }
   }
 
   async exists(userPrefs: UserPreferences): Promise<boolean> {

@@ -5,6 +5,7 @@ import logger from '@logger';
 
 const {
   mongodb: {
+    url,
     host,
     port,
     name,
@@ -19,6 +20,7 @@ const {
 } = envConfig;
 
 type MongoDbClientConfig = {
+  url?: string;
   host: string;
   port: number;
   database: string;
@@ -35,6 +37,7 @@ export default class MongoDbClient {
 
   constructor(
     config: MongoDbClientConfig = {
+      url: url,
       host,
       port: port as number,
       database: name,
@@ -43,10 +46,10 @@ export default class MongoDbClient {
       logging: logging as boolean,
     },
   ) {
-    const { host, port, database, user, password } = config;
-    const uri = `mongodb+srv://${user}:${password}@${host}:${port}/${database}`;
+    const { url, host, port, database, user, password } = config;
+    const uri = url || `mongodb://${user}:${password}@${host}:${port}/${database}`;
 
-    // TODO :add options
+    // TODO: add options
     const options: MongoClientOptions = {
       // authMechanism,
       // writeConcern,
@@ -59,17 +62,21 @@ export default class MongoDbClient {
   }
 
   async connect(): Promise<void> {
+    logger.debug(`MongoDbClient> connecting to MongoDB...`);
     try {
       await this.client.connect();
+      logger.debug(`MongoDbClient> Successfully connected to MongoDB`);
     } catch (error) {
-      logger.error(`Failed to connect to MongoDB`, error);
+      logger.error(`MongoDbClient> Failed to connect to MongoDB`, error);
       throw error;
     }
   }
 
   async disconnect(): Promise<void> {
+    logger.debug(`MongoDbClient> disconnecting from MongoDB...`);
     try {
       await this.client.close();
+      logger.debug(`MongoDbClient> Successfully disconnected from MongoDB`);
     } catch (error) {
       logger.error(`Failed disconnect from MongoDB`, error);
       throw error;
