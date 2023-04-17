@@ -1,11 +1,11 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../BaseEntity';
-import { UserModel } from '../users/User.model';
+import BaseEntity from '../BaseEntity';
+import UserModel from '../users/User.model';
 
 @Entity({
   name: 'devices',
 })
-export class DeviceModel extends BaseEntity {
+export default class DeviceModel extends BaseEntity {
   @Column({ name: 'device_id', type: 'varchar', unique: true })
   deviceId!: string;
 
@@ -18,6 +18,6 @@ export class DeviceModel extends BaseEntity {
   @Column({ name: 'last_logged_in_at', type: 'timestamp' })
   lastLoggedInAt!: Date;
 
-  @ManyToOne(() => UserModel, (user) => user.devices)
+  @ManyToOne(() => UserModel, (user) => user.devices, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
   user!: UserModel;
 }

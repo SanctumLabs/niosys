@@ -4,11 +4,14 @@ import { UserPreferences } from '@domain';
 
 export const createMockUserPrefs = ({
   id = faker.datatype.uuid(),
+  userId = faker.datatype.uuid(),
   emailPrefs = [
     {
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       email: faker.internet.email(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
   smsPrefs = [
@@ -16,6 +19,8 @@ export const createMockUserPrefs = ({
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       phoneNumber: faker.phone.number('+48 91 ### ## ##'),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
   pushPrefs = [
@@ -23,15 +28,22 @@ export const createMockUserPrefs = ({
       notificationType: faker.word.noun(),
       enabled: faker.datatype.boolean(),
       deviceToken: faker.datatype.uuid(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
     },
   ],
+  createdOn = new Date(),
+  updatedOn = new Date(),
 }: {
   id?: string;
+  userId?: string;
   emailPrefs?:
     | {
         notificationType: string;
         enabled: boolean;
         email: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
   smsPrefs?:
@@ -39,6 +51,8 @@ export const createMockUserPrefs = ({
         notificationType: string;
         enabled: boolean;
         phoneNumber: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
   pushPrefs?:
@@ -46,25 +60,26 @@ export const createMockUserPrefs = ({
         notificationType: string;
         enabled: boolean;
         deviceToken: string;
+        createdOn?: Date;
+        updatedOn?: Date;
       }[]
     | undefined;
+  createdOn?: Date;
+  updatedOn?: Date;
 }): UserPreferences => {
-  const userId = new UniqueEntityId(id);
+  const userPrefsId = new UniqueEntityId(id);
 
-  const userPrefsOrError = UserPreferences.create(
+  const userPrefs = UserPreferences.create(
     {
-      userId: id,
+      userId,
       emailPreferences: emailPrefs,
       smsPreferences: smsPrefs,
       pushPreferences: pushPrefs,
+      createdOn,
+      updatedOn,
     },
-    userId,
+    userPrefsId,
   );
-
-  const userPrefs = userPrefsOrError.getValue();
-  if (!userPrefs) {
-    throw new Error(`Failed to create mock user preferences ${userPrefs}`);
-  }
 
   return userPrefs;
 };

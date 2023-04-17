@@ -1,15 +1,15 @@
 import { Column, Entity, OneToMany } from 'typeorm';
-import { BaseEntity } from '../BaseEntity';
-import { DeviceModel } from '../devices/Device.model';
-import { EmailModel } from './Email.model';
-import { PhoneModel } from './Phone.model';
+import BaseEntity from '../BaseEntity';
+import DeviceModel from '../devices/Device.model';
+import EmailModel from './Email.model';
+import PhoneModel from './Phone.model';
 
 @Entity({
   name: 'users',
 })
-export class UserModel extends BaseEntity {
+export default class UserModel extends BaseEntity {
   @Column({
-    name: 'user_id',
+    name: 'uid',
     type: 'varchar',
     unique: true,
   })
@@ -34,12 +34,12 @@ export class UserModel extends BaseEntity {
   })
   lastName!: string;
 
-  @OneToMany(() => EmailModel, (email) => email.user, { cascade: true })
+  @OneToMany(() => EmailModel, (email) => email.user, { cascade: true, onUpdate: 'CASCADE' })
   emails!: EmailModel[];
 
-  @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true })
+  @OneToMany(() => DeviceModel, (device) => device.user, { cascade: true, onUpdate: 'CASCADE' })
   devices!: DeviceModel[];
 
-  @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true })
+  @OneToMany(() => PhoneModel, (phone) => phone.user, { cascade: true, onUpdate: 'CASCADE' })
   phones!: PhoneModel[];
 }

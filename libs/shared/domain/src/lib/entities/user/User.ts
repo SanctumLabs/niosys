@@ -1,8 +1,9 @@
 import { AggregateRoot, UniqueEntityId, Name } from '@entities';
-import { Result, Guard, convertArrayToMap } from '@utils';
+import { Guard, convertArrayToMap } from '@utils';
 import UserDevice from './UserDevice';
 import UserEmail from './UserEmail';
 import UserPhone from './UserPhone';
+import UserPreferences from './UserPreferences';
 
 type FullName = {
   firstName: Name;
@@ -17,6 +18,7 @@ export type UserProps = {
   devices: UserDevice[];
   createdOn?: Date;
   updatedOn?: Date;
+  preferences?: UserPreferences;
 };
 
 export default class User extends AggregateRoot<UserProps> {
@@ -24,7 +26,7 @@ export default class User extends AggregateRoot<UserProps> {
     super(props, id);
   }
 
-  public static create(props: UserProps, id?: UniqueEntityId): Result<User> {
+  public static create(props: UserProps, id?: UniqueEntityId): User {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.name.firstName, argumentName: 'firstName' },
       { argument: props.name.lastName, argumentName: 'lastName' },
@@ -32,7 +34,7 @@ export default class User extends AggregateRoot<UserProps> {
     ]);
 
     if (!entityResult.succeeded) {
-      return Result.fail<User>(entityResult.message);
+      throw new Error(`Failed to create User ${entityResult.message}`);
     }
 
     const { emails } = props;
@@ -50,7 +52,7 @@ export default class User extends AggregateRoot<UserProps> {
       id,
     );
 
-    return Result.ok<User>(user);
+    return user;
   }
 
   get uid(): string {
@@ -59,19 +61,19 @@ export default class User extends AggregateRoot<UserProps> {
 
   get fullName(): string {
     const { firstName, middleName, lastName } = this.entity.name;
-    return `${firstName} ${middleName} ${lastName}`;
+    return `${firstName.value} ${middleName?.value} ${lastName.value}`;
   }
 
-  get firstName(): Name {
-    return this.entity.name.firstName;
+  get firstName(): string {
+    return this.entity.name.firstName.value;
   }
 
-  get middleName(): Name | undefined {
-    return this.entity.name.middleName;
+  get middleName(): string | undefined {
+    return this.entity.name.middleName?.value;
   }
 
-  get lastName(): Name {
-    return this.entity.name.lastName;
+  get lastName(): string {
+    return this.entity.name.lastName.value;
   }
 
   get emails(): UserEmail[] {
@@ -109,5 +111,9 @@ export default class User extends AggregateRoot<UserProps> {
 
   get updatedOn(): Date | undefined {
     return this.entity.updatedOn;
+  }
+
+  get preferences(): UserPreferences | undefined {
+    return this.entity.preferences;
   }
 }

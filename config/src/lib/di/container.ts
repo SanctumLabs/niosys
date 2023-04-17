@@ -30,7 +30,8 @@ import {
   ApnNotificationSvcImpl,
 } from '@services';
 import { RestClient } from '@restClient';
-import DatabaseClient from '@dbClient';
+import PostgresDbClient from '@postgresDbClient';
+import MongoDbClient from '@mongoDbClient';
 import { UserRepository, UserPreferencesRepo, DeviceRepository } from '@domain';
 import {
   UserRepositoryImpl,
@@ -38,13 +39,16 @@ import {
   DeviceRepositoryImpl,
   NotificationRepoImpl,
   DeviceDatabaseRepository,
+  DatabaseRepository,
+  DocumentRepository,
+  UserModel,
+  UserPreferenceModel
 } from '@database';
 import RabbitMqClient from '@rabbitMqClient';
 import CacheClient from '@cacheClient';
 import KvDbClient from '@kvDbClient';
 import { QueueSvc, EmailSvc, PushNotificationSvc, SmsSvc, ProducerSvc } from '@core';
 import { ApnPushNotificationClient, FCMPushNotificationClient } from '@pnClient';
-import DocDbClient from '@docDbClient';
 import { KafkaConsumerClient, KafkaProducerClient } from '@kafka';
 import modules from './modules';
 import '@users/api';
@@ -63,9 +67,12 @@ container.bind<SendSms>(modules.SendSms).to(SendSms);
 container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
 container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
-container.bind<DatabaseClient>(modules.DatabaseClient).to(DatabaseClient);
-container.bind<DocDbClient>(modules.DocDbClient).to(DocDbClient);
+container.bind<PostgresDbClient>(modules.PostgresDbClient).to(PostgresDbClient);
+container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient);
 container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
+container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
+// TODO: need to pass in collection name
+container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);

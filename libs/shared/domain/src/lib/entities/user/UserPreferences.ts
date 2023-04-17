@@ -1,21 +1,23 @@
 import every from 'lodash/every';
 import { Entity, UniqueEntityId } from '@entities';
-import { Guard, Result, isEmailValid, isPhoneValid } from '@utils';
+import { Guard, isEmailValid, isPhoneValid } from '@utils';
 
-type Preferences = {
+type Preference = {
   notificationType: string;
   enabled: boolean;
+  createdOn?: Date;
+  updatedOn?: Date;
 };
 
-type EmailPreference = Preferences & {
+type EmailPreference = Preference & {
   email: string;
 };
 
-type SmsPreference = Preferences & {
+type SmsPreference = Preference & {
   phoneNumber: string;
 };
 
-type PushPreference = Preferences & {
+type PushPreference = Preference & {
   deviceToken: string;
 };
 
@@ -33,16 +35,14 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
     super(props, id);
   }
 
-  public static create(props: UserPreferencesProps, id?: UniqueEntityId): Result<UserPreferences> {
+  public static create(props: UserPreferencesProps, id?: UniqueEntityId): UserPreferences {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.userId, argumentName: 'userId' },
       { argument: props.emailPreferences, argumentName: 'emailPreferences' },
-      { argument: props.smsPreferences, argumentName: 'smsPreferences' },
-      { argument: props.pushPreferences, argumentName: 'pushPreferences' },
     ]);
 
     if (!entityResult.succeeded) {
-      return Result.fail<UserPreferences>(entityResult.message);
+      throw new Error(`Failed to create user preferences: ${entityResult.message}`);
     }
 
     const { emailPreferences, smsPreferences, pushPreferences } = props;
@@ -83,7 +83,7 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
       id,
     );
 
-    return Result.ok<UserPreferences>(userPreferences);
+    return userPreferences;
   }
 
   get id(): string {

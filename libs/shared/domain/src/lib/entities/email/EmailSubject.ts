@@ -1,4 +1,3 @@
-import { Result } from '@utils';
 import { ValueObject } from '@entities';
 
 interface EmailSubjectProps {
@@ -6,18 +5,15 @@ interface EmailSubjectProps {
 }
 
 export default class EmailSubject extends ValueObject<EmailSubjectProps> {
-  // Can't use the `new` keyword from outside the scope of the class.
   private constructor(props: EmailSubjectProps) {
     super(props);
   }
 
-  public static create(subject: string): Result<EmailSubject> {
+  public static create(subject: string): EmailSubject {
     if (!subject) {
-      return Result.fail<EmailSubject>(
-        `Email subject ${subject} must be greater than 2 chars and less than 100.`,
-      );
+      throw new Error(`Email subject ${subject} must be greater than 2 chars and less than 100.`);
     } else {
-      return Result.ok<EmailSubject>(new EmailSubject({ value: subject }));
+      return new EmailSubject({ value: subject });
     }
   }
 

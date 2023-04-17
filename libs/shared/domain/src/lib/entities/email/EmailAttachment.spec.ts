@@ -9,10 +9,7 @@ describe('EmailAttachment', () => {
       type: faker.datatype.string(),
     };
 
-    const attachment = EmailAttachment.create(props);
-    expect(attachment.isFailure).toBeTruthy();
-    expect(attachment.isSuccess).toBeFalsy();
-    expect(attachment.errorValue()).toBeDefined();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return error for invalid content', () => {
@@ -22,10 +19,7 @@ describe('EmailAttachment', () => {
       type: faker.datatype.string(),
     };
 
-    const attachment = EmailAttachment.create(props);
-    expect(attachment.isFailure).toBeTruthy();
-    expect(attachment.isSuccess).toBeFalsy();
-    expect(attachment.errorValue()).toBeDefined();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return error for invalid type', () => {
@@ -35,10 +29,7 @@ describe('EmailAttachment', () => {
       type: '',
     };
 
-    const attachment = EmailAttachment.create(props);
-    expect(attachment.isFailure).toBeTruthy();
-    expect(attachment.isSuccess).toBeFalsy();
-    expect(attachment.errorValue()).toBeDefined();
+    expect(() => EmailAttachment.create(props)).toThrowError();
   });
 
   it('should return value for valid props', () => {
@@ -49,21 +40,8 @@ describe('EmailAttachment', () => {
     };
 
     const attachment = EmailAttachment.create(props);
-    expect(attachment.isFailure).toBeFalsy();
-    expect(attachment.isSuccess).toBeTruthy();
-    expect(attachment.errorValue()).toBeUndefined();
-
-    const attachmentValue = attachment.getValue();
-    expect(attachmentValue).toBeDefined();
-
-    if (!attachmentValue) {
-      throw Error('Should not throw Error for Email Attachment as values are valid');
-    }
-
-    const { content, filename, type } = attachmentValue;
-
-    expect(content).toEqual(props.content);
-    expect(filename).toEqual(props.filename);
-    expect(type).toEqual(props.type);
+    expect(attachment.filename).toEqual(props.filename);
+    expect(attachment.content).toEqual(props.content);
+    expect(attachment.type).toEqual(props.type);
   });
 });

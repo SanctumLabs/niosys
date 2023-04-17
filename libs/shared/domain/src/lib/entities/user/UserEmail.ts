@@ -1,21 +1,21 @@
-import { Result, isEmailValid } from '@utils';
+import { isEmailValid } from '@utils';
 import { ValueObject } from '@entities';
 
-interface UserEmailProps {
+type UserEmailProps = {
   value: string;
   isPrimary: boolean;
-}
+};
 
 export default class UserEmail extends ValueObject<UserEmailProps> {
   private constructor(props: UserEmailProps) {
     super(props);
   }
 
-  public static create(email: string, isPrimary = false): Result<UserEmail> {
+  public static create(email: string, isPrimary = false): UserEmail {
     if (!isEmailValid(email)) {
-      return Result.fail<UserEmail>(`Email ${email} not valid`);
+      throw new Error(`Email ${email} not valid`);
     } else {
-      return Result.ok<UserEmail>(new UserEmail({ value: this.format(email), isPrimary }));
+      return new UserEmail({ value: this.format(email), isPrimary });
     }
   }
 

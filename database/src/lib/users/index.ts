@@ -1,4 +1,6 @@
-import UserPreferencesRepoImpl from "./UserPreferencesRepoImpl";
 import UserRepositoryImpl from "./UserRepositoryImpl";
+import UserModel from './User.model'
+import EmailModel from "./Email.model";
+import PhoneModel from "./Phone.model";
 
-export { UserPreferencesRepoImpl, UserRepositoryImpl }
+export { UserRepositoryImpl, UserModel, PhoneModel, EmailModel }

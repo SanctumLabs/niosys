@@ -1,4 +1,3 @@
-import { Result } from '@utils';
 import { ValueObject } from '@entities';
 import { isPhoneValid } from '@utils';
 
@@ -11,11 +10,11 @@ export default class SmsParticipant extends ValueObject<SmsParticipantProps> {
     super(props);
   }
 
-  public static create(number: string): Result<SmsParticipant> {
+  public static create(number: string): SmsParticipant {
     if (!isPhoneValid(number)) {
-      return Result.fail<SmsParticipant>(`Phone number ${number} must be valid`);
+      throw new Error(`Phone number ${number} must be valid`);
     }
-    return Result.ok<SmsParticipant>(new SmsParticipant({ value: number }));
+    return new SmsParticipant({ value: number });
   }
 
   get number(): string {

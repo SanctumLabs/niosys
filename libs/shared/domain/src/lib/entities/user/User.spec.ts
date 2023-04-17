@@ -20,12 +20,12 @@ describe('User', () => {
       userId: faker.datatype.uuid(),
     };
 
-    const deviceValue = UserDevice.create(deviceProps).getValue();
+    const device = UserDevice.create(deviceProps);
     const firstNameValue = Name.create(firstName);
     const middleNameValue = Name.create(middleName);
     const lastNameValue = Name.create(lastName);
-    const emailValue = UserEmail.create(email).getValue();
-    const phoneValue = UserPhone.create(phone).getValue();
+    const emailValue = UserEmail.create(email);
+    const phoneValue = UserPhone.create(phone);
 
     const props: UserProps = {
       name: {
@@ -35,12 +35,16 @@ describe('User', () => {
       },
       emails: [emailValue!],
       phoneNumbers: [phoneValue!],
-      devices: [deviceValue!],
+      devices: [device!],
     };
 
     const user = User.create(props);
 
-    expect(user.isSuccess).toBeTruthy();
-    expect(user.isFailure).toBeFalsy();
+    expect(user.emails).toEqual([emailValue]);
+    expect(user.phoneNumbers).toEqual([phoneValue]);
+    expect(user.devices).toEqual([device]);
+    expect(user.firstName).toEqual(firstName);
+    expect(user.middleName).toEqual(middleName);
+    expect(user.lastName).toEqual(lastName);
   });
 });

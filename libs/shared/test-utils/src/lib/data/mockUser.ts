@@ -26,78 +26,44 @@ export const createMockUser = ({
   phoneNumbers?: string[] | undefined;
   devices?: { token: string; type: string }[] | [];
 }): User => {
-  const userId = new UniqueEntityId(id);
+  try {
+    const userId = new UniqueEntityId(id);
+    const firstNameValue = Name.create(firstName);
+    const middleNameValue = Name.create(middleName);
+    const lastNameValue = Name.create(lastName);
+    const emailValues = emails.map((email) => {
+      return UserEmail.create(email);
+    });
+    const primaryEmailValue = UserEmail.create(primaryEmail, true);
 
-  const firstNameValue = Name.create(firstName);
-  if (!firstNameValue) {
-    throw new Error(`Failed to create Mock User first name ${firstNameValue}`);
-  }
+    emailValues.push(primaryEmailValue);
 
-  const middleNameValue = Name.create(middleName);
-  if (!middleNameValue) {
-    throw new Error(`Failed to create Mock User middle name ${middleNameValue}`);
-  }
+    const phoneNumberValues = phoneNumbers.map((phoneNumber) => {
+      return UserPhone.create(phoneNumber);
+    });
+    const deviceValues = devices.map(({ type, token }) => {
+      return UserDevice.create({
+        type,
+        token,
+        lastLoggedInAt: new Date(),
+        userId: userId.toValue(),
+      });
+    });
 
-  const lastNameValue = Name.create(lastName);
-  if (!lastNameValue) {
-    throw new Error(`Failed to create Mock User last name ${lastNameValue}`);
-  }
-
-  const emailValues = emails.map((email) => {
-    const emailValue = UserEmail.create(email).getValue();
-    if (!emailValue) {
-      throw new Error(`Failed to create Mock User email ${emailValue}`);
-    }
-    return emailValue;
-  });
-
-  const primaryEmailValue = UserEmail.create(primaryEmail, true).getValue();
-  if (!primaryEmailValue) {
-    throw new Error(`Failed to create Mock User primary email ${primaryEmailValue}`);
-  }
-
-  emailValues.push(primaryEmailValue);
-
-  const phoneNumberValues = phoneNumbers.map((phoneNumber) => {
-    const phoneNumberValue = UserPhone.create(phoneNumber).getValue();
-    if (!phoneNumberValue) {
-      throw new Error(`Failed to create Mock User phone number ${phoneNumberValue}`);
-    }
-    return phoneNumberValue;
-  });
-
-  const deviceValues = devices.map(({ type, token }) => {
-    const value = UserDevice.create({
-      type,
-      token,
-      lastLoggedInAt: new Date(),
-      userId: userId.toValue(),
-    }).getValue();
-
-    if (!value) {
-      throw new Error('Failed to create mock user device');
-    }
-    return value;
-  });
-
-  const userOrError = User.create(
-    {
-      name: {
-        firstName: firstNameValue,
-        middleName: middleNameValue,
-        lastName: lastNameValue,
+    return User.create(
+      {
+        name: {
+          firstName: firstNameValue,
+          middleName: middleNameValue,
+          lastName: lastNameValue,
+        },
+        emails: emailValues,
+        phoneNumbers: phoneNumberValues,
+        devices: deviceValues,
       },
-      emails: emailValues,
-      phoneNumbers: phoneNumberValues,
-      devices: deviceValues,
-    },
-    userId,
-  );
-
-  const user = userOrError.getValue();
-  if (!user) {
-    throw new Error(`Failed to create mock user ${user}`);
+      userId,
+    );
+  } catch (error) {
+    throw new Error(`Failed to create Mock User. Error: ${error}`);
   }
-
-  return user;
 };

@@ -1,8 +1,7 @@
 import types from '@di/modules';
-import { Result } from '@utils';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
-import { SmsMessage, SmsParticipant } from '../../entities';
+import { Sms, SmsMessage, SmsParticipant } from '../../entities';
 import SendSmsException from './exceptions';
 import UseCase from '../../UseCase';
 import SendSmsRequest from './SendSms.request';
@@ -18,26 +17,19 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
   }
 
   async execute(request: SendSmsRequest): Promise<SendSmsResponse> {
-    const { sender, message, recipients } = request;
-
-    const senderOrError = SmsParticipant.create(sender);
-    const messageOrError = SmsMessage.create(message);
-    const recipientsOrError = recipients.map((recipient) => SmsParticipant.create(recipient));
-
-    const results = Result.combine([senderOrError, messageOrError, ...recipientsOrError]);
-
-    if (results.isFailure) {
-      const err = results.errorValue();
-      const defaultErr = `Failed to send sms to ${recipients}. ${err}`;
-      throw new SendSmsException({
-        name: 'UNKNOWN_EXCEPTION',
-        message: defaultErr,
-        cause: err,
-      });
-    }
-
     try {
-      await this.smsSvc.publish(request);
+      const { sender, message, recipients } = request;
+
+      const smsSender = SmsParticipant.create(sender);
+      const smsMessage = SmsMessage.create(message);
+      const smsRecipients = recipients.map((recipient) => SmsParticipant.create(recipient));
+      const sms = Sms.create({
+        sender: smsSender,
+        message: smsMessage,
+        recipients: smsRecipients,
+      });
+
+      await this.smsSvc.publish(sms);
       return {
         status: true,
         message: `Successfully sent sms to ${recipients}`,

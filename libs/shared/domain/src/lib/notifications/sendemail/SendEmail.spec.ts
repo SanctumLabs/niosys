@@ -7,6 +7,13 @@ import SendEmail from './SendEmail';
 import { ProducerSvc } from '@core';
 import { GetUserById } from '../../users';
 import SendEmailRequest from './SendEmail.request';
+import {
+  Email,
+  EmailAttachment,
+  EmailMessage,
+  EmailParticipant,
+  EmailSubject,
+} from '../../entities';
 
 describe('SendEmail', () => {
   const mockEmailQueueSvc: MockProxy<ProducerSvc> = mock<ProducerSvc>();
@@ -48,7 +55,25 @@ describe('SendEmail', () => {
       throw new Error('Expected primary email to be available');
     }
 
-    const email = primaryEmail.value;
+    const emailParticipant = EmailParticipant.create({
+      email: primaryEmail.value,
+      name: fullName,
+    });
+    const emailSubject = EmailSubject.create(subject);
+    const emailMessage = EmailMessage.create(message);
+    const emailAttachments = sendEmailRequest.attachments
+      ? sendEmailRequest.attachments.map(({ filename, content, type }) => {
+          const emailAttachment = EmailAttachment.create({ filename, content, type });
+          return emailAttachment;
+        })
+      : [];
+
+    const email = Email.create({
+      subject: emailSubject,
+      message: emailMessage,
+      recipient: emailParticipant,
+      attachments: emailAttachments,
+    });
 
     const error = new Error('Failed to send out email');
     mockEmailQueueSvc.publish.mockRejectedValue(error);
@@ -62,9 +87,6 @@ describe('SendEmail', () => {
       userId: userId,
       email,
       name: fullName,
-      subject,
-      message,
-      attachments: [attachment],
       publishedAt: new Date(),
     };
 
@@ -98,7 +120,25 @@ describe('SendEmail', () => {
       throw new Error('Expected primary email to be available');
     }
 
-    const email = primaryEmail.value;
+    const emailParticipant = EmailParticipant.create({
+      email: primaryEmail.value,
+      name: fullName,
+    });
+    const emailSubject = EmailSubject.create(subject);
+    const emailMessage = EmailMessage.create(message);
+    const emailAttachments = sendEmailRequest.attachments
+      ? sendEmailRequest.attachments.map(({ filename, content, type }) => {
+          const emailAttachment = EmailAttachment.create({ filename, content, type });
+          return emailAttachment;
+        })
+      : [];
+
+    const email = Email.create({
+      subject: emailSubject,
+      message: emailMessage,
+      recipient: emailParticipant,
+      attachments: emailAttachments,
+    });
 
     mockEmailQueueSvc.publish.mockResolvedValue(null);
 
@@ -116,9 +156,6 @@ describe('SendEmail', () => {
       userId: userId,
       email,
       name: fullName,
-      subject,
-      message,
-      attachments: [attachment],
       publishedAt: new Date(),
     };
 

@@ -7,7 +7,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
       "options": {
-        "jestConfig": "consumer-e2e/jest.config.ts",
+        "jestConfig": "apps/consumer-e2e/jest.config.ts",
         "passWithNoTests": true
       }
     },

@@ -111,36 +111,28 @@ describe('RegisterUser', () => {
     });
 
     const userIdentifier = new UniqueEntityId(userId);
-    const userOrError = User.create(
+    const user = User.create(
       {
         name: {
           firstName: Name.create(firstName),
           middleName: Name.create(middleName),
           lastName: Name.create(lastName),
         },
-        emails: [UserEmail.create(email).getValue()!],
-        phoneNumbers: [UserPhone.create(phoneNumber).getValue()!],
-        devices: deviceTokens.map(
-          ({ type, token }) =>
-            UserDevice.create({
-              type,
-              token,
-              lastLoggedInAt: new Date(),
-              userId: userIdentifier.toValue(),
-            }).getValue()!,
+        emails: [UserEmail.create(email)],
+        phoneNumbers: [UserPhone.create(phoneNumber)],
+        devices: deviceTokens.map(({ type, token }) =>
+          UserDevice.create({
+            type,
+            token,
+            lastLoggedInAt: new Date(),
+            userId: userIdentifier.toValue(),
+          }),
         ),
       },
       userIdentifier,
     );
 
-    const user = userOrError.getValue();
-
     expect(user).toBeDefined();
-
-    if (!user) {
-      // test should never end up here
-      throw Error();
-    }
 
     mockUserRepo.exists.mockResolvedValue(false);
     mockUserRepo.create.mockResolvedValue(user);

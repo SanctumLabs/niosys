@@ -80,16 +80,12 @@ export default class UpdateUserPrefs implements UseCase<UpdateUserPrefsRequest, 
       };
 
       const userPrefs = UserPreferences.create(userPrefsProps);
-      const userPrefsValue = userPrefs.getValue();
-      if (!userPrefsValue) {
-        throw new Error(`Failed to update user prefs for ${userId}`);
-      }
 
       const currentUserPrefs = await this.userPrefsRepo.findById(userId);
       if (currentUserPrefs) {
-        return await this.userPrefsRepo.update(userPrefsValue);
+        return await this.userPrefsRepo.update(userPrefs);
       } else {
-        return await this.userPrefsRepo.create(userPrefsValue);
+        return await this.userPrefsRepo.create(userPrefs);
       }
     } catch (error) {
       const err = error as Error;

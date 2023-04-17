@@ -64,6 +64,7 @@ declare namespace NodeJS {
     readonly RABBITMQ_QUEUE_PN_DLX: string;
     readonly RABBITMQ_QUEUE_PN_RETRY: string;
     readonly RABBITMQ_QUEUE_PN_DLT: string;
+    readonly MONGODB_URL: string;
     readonly MONGODB_HOST: string;
     readonly MONGODB_NAME: string;
     readonly MONGODB_USERNAME: string;

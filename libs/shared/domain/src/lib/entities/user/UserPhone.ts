@@ -1,5 +1,5 @@
 import { ValueObject } from '@entities';
-import { isPhoneValid, Result } from '@utils';
+import { isPhoneValid } from '@utils';
 
 interface UserPhoneProps {
   value: string;
@@ -15,11 +15,11 @@ export default class UserPhone extends ValueObject<UserPhoneProps> {
     return phone.trim();
   }
 
-  public static create(phone: string, isPrimary = false): Result<UserPhone> {
+  public static create(phone: string, isPrimary = false): UserPhone {
     if (!isPhoneValid(phone)) {
-      return Result.fail<UserPhone>(`Phone Number ${phone} is not valid`);
+      throw new Error(`Phone Number ${phone} is not valid`);
     } else {
-      return Result.ok<UserPhone>(new UserPhone({ value: this.format(phone), isPrimary }));
+      return new UserPhone({ value: this.format(phone), isPrimary });
     }
   }
 

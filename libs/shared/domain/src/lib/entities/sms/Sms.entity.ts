@@ -1,10 +1,10 @@
-import { Result } from '@utils';
 import { Entity, UniqueEntityId } from '@entities';
 import SmsParticipant from './SmsParticipant';
 import SmsMessage from './SmsMessage';
 
 type SmsProps = {
-  phone: SmsParticipant;
+  sender: SmsParticipant;
+  recipients: SmsParticipant[];
   message: SmsMessage;
 };
 
@@ -13,13 +13,17 @@ export default class Sms extends Entity<SmsProps> {
     super(props, id);
   }
 
-  public static create(props: SmsProps): Result<Sms> {
-    const { phone, message } = props;
-    return Result.ok<Sms>(new Sms({ phone, message }));
+  public static create(props: SmsProps): Sms {
+    const { sender, recipients, message } = props;
+    return new Sms({ sender, recipients, message });
   }
 
-  get number(): string {
-    return this.entity.phone.number;
+  get sender(): string {
+    return this.entity.sender.number;
+  }
+
+  get recipients(): string[] {
+    return this.entity.recipients.map((recipient) => recipient.number);
   }
 
   get message(): string {

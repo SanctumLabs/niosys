@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import logger from '@logger';
-import { DeviceModel } from './Device.model';
+import DeviceModel from './Device.model';
 import { mapDeviceModelToUserDevice } from './Mapper';
 import { UserDevice, DeviceRepository, UserRepository } from '@domain';
-import { mapToUserModel } from '../users/Mapper';
+import { mapFromUserToUserModel } from '../users/Mapper';
 import DeviceDatabaseRepository from './DeviceDatabaseRepo';
 
 @injectable()
@@ -30,7 +30,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
     }
 
     try {
-      const userEntity = mapToUserModel(user);
+      const userEntity = mapFromUserToUserModel(user);
 
       const deviceEntity = new DeviceModel();
       deviceEntity.deviceId = id;

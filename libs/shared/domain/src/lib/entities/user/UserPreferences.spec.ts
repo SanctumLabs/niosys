@@ -153,40 +153,33 @@ describe('UserPreferences', () => {
       UserPreferences.create(props);
     }).not.toThrowError();
 
-    const userPrefs = UserPreferences.create(props);
-
-    expect(userPrefs.errorValue()).toBeUndefined();
-    expect(userPrefs.isFailure).toBeFalsy();
-    expect(userPrefs.isSuccess).toBeTruthy();
-
-    const userPreferences = userPrefs.getValue();
+    const userPreferences = UserPreferences.create(props);
 
     expect(userPreferences).toBeDefined();
 
-    if (userPreferences) {
-      expect(userPreferences.id).toBeDefined();
-      expect(userPreferences.userId).toEqual(userId);
-      expect(userPreferences.emailPreferences).toBeDefined();
-      expect(userPreferences.emailPreferences[0].email).toEqual(email);
-      expect(userPreferences.emailPreferences[0].enabled).toEqual(true);
-      expect(userPreferences.emailPreferences[0].notificationType).toEqual('Alert');
+    expect(userPreferences.id).toBeDefined();
+    expect(userPreferences.userId).toEqual(userId);
+    expect(userPreferences.emailPreferences).toBeDefined();
+    expect(userPreferences.emailPreferences[0].email).toEqual(email);
+    expect(userPreferences.emailPreferences[0].enabled).toEqual(true);
+    expect(userPreferences.emailPreferences[0].notificationType).toEqual('Alert');
 
-      const { smsPreferences, pushPreferences } = userPreferences;
+    const { smsPreferences, pushPreferences } = userPreferences;
 
-      expect(smsPreferences).toBeDefined();
+    expect(smsPreferences).toBeDefined();
 
-      if (smsPreferences) {
-        expect(smsPreferences[0].phoneNumber).toEqual(phone);
-        expect(smsPreferences[0].enabled).toEqual(true);
-        expect(smsPreferences[0].notificationType).toEqual('Alert');
-      }
+    if (smsPreferences) {
+      expect(smsPreferences[0].phoneNumber).toEqual(phone);
+      expect(smsPreferences[0].enabled).toEqual(true);
+      expect(smsPreferences[0].notificationType).toEqual('Alert');
+    }
 
-      expect(pushPreferences).toBeDefined();
-      if (pushPreferences) {
-        expect(pushPreferences[0].deviceToken).toEqual(deviceToken);
-        expect(pushPreferences[0].enabled).toEqual(true);
-        expect(pushPreferences[0].notificationType).toEqual('Alert');
-      }
+    expect(pushPreferences).toBeDefined();
+
+    if (pushPreferences) {
+      expect(pushPreferences[0].deviceToken).toEqual(deviceToken);
+      expect(pushPreferences[0].enabled).toEqual(true);
+      expect(pushPreferences[0].notificationType).toEqual('Alert');
     }
   });
 });

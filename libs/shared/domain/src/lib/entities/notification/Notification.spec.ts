@@ -51,66 +51,34 @@ describe('Notification', () => {
     const emailSubject = EmailSubject.create(emailSub);
     const emailMessage = EmailMessage.create(emailMsg);
 
-    const emailParticipantValue = emailParticipant.getValue();
-    const emailSubjectValue = emailSubject.getValue();
-    const emailMessageValue = emailMessage.getValue();
-
     const smsMessage = SmsMessage.create(smsMsg);
     const smsParticipant = SmsParticipant.create(smsPhone);
-
-    const smsMessageValue = smsMessage.getValue();
-    const smsParticipantValue = smsParticipant.getValue();
-
-    if (!emailParticipantValue) {
-      throw new Error('Should not throw Error for Email Participant as values are valid');
-    }
-
-    if (!emailSubjectValue) {
-      throw new Error('Should not throw Error for Email Subject as values are valid');
-    }
-
-    if (!emailMessageValue) {
-      throw new Error('Should not throw Error for Email Message as values are valid');
-    }
-
-    if (!smsMessageValue) {
-      throw new Error('Should not throw error for valid sms message');
-    }
-
-    if (!smsParticipantValue) {
-      throw new Error('Should not throw error for valid sms participant');
-    }
+    const smsSender = SmsParticipant.create(smsPhone);
 
     const email = Email.create({
-      recipient: emailParticipantValue,
-      subject: emailSubjectValue,
-      message: emailMessageValue,
+      recipient: emailParticipant,
+      subject: emailSubject,
+      message: emailMessage,
     });
-    const sms = Sms.create({ message: smsMessageValue, phone: smsParticipantValue });
+
+    const sms = Sms.create({
+      sender: smsSender,
+      message: smsMessage,
+      recipients: [smsParticipant],
+    });
     const push = PushNotificationEntity.create({
       token: pushToken,
       title: pushTitle,
       message: pushMessage,
     });
 
-    const emailValue = email.getValue();
-    const smsValue = sms.getValue();
-
-    if (!emailValue) {
-      throw new Error('Should not throw Error for Email as values are valid');
-    }
-
-    if (!smsValue) {
-      throw new Error('Should not throw Error for sms as values are valid');
-    }
-
     const emailNotification = {
-      email: emailValue,
+      email,
       status: 'pending',
     };
 
     const smsNotification = {
-      sms: smsValue,
+      sms,
       status: 'pending',
     };
 

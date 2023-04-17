@@ -5,20 +5,15 @@ describe('Email Subject', () => {
   it('should return error if subject is invalid', () => {
     const subject = '';
 
-    const emailSubject = EmailSubject.create(subject);
-
-    expect(emailSubject.errorValue()).toBeDefined();
-    expect(emailSubject.isFailure).toBeTruthy();
-    expect(emailSubject.isSuccess).toBeFalsy();
+    expect(() => EmailSubject.create(subject)).toThrowError();
   });
 
-  it('should return error if subject is valid', () => {
+  it('should return value if subject is valid', () => {
     const subject = faker.lorem.words(10);
 
     const emailSubject = EmailSubject.create(subject);
 
-    expect(emailSubject.errorValue()).toBeUndefined();
-    expect(emailSubject.isSuccess).toBeTruthy();
-    expect(emailSubject.isFailure).toBeFalsy();
+    expect(emailSubject).toBeDefined();
+    expect(emailSubject.value).toEqual(subject);
   });
 });

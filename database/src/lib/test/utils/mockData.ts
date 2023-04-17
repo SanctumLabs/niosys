@@ -1,6 +1,8 @@
 import { faker } from '@faker-js/faker';
-import { DeviceModel } from '../../devices/Device.model';
-import { UserModel } from '../../users/User.model';
+import DeviceModel from '../../devices/Device.model';
+import EmailModel from '../../users/Email.model';
+import PhoneModel from '../../users/Phone.model';
+import UserModel from '../../users/User.model';
 
 export const createMockUserDatabaseEntity = ({
   createdOn = new Date(),
@@ -10,7 +12,15 @@ export const createMockUserDatabaseEntity = ({
   firstName = faker.name.firstName(),
   middleName = faker.name.middleName(),
   lastName = faker.name.lastName(),
-  emails = [faker.internet.email()],
+  emails = [
+    {
+      id: parseInt(faker.random.numeric()),
+      address: faker.internet.email(),
+      isPrimary: faker.datatype.boolean(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
+    },
+  ],
   phoneNumbers = [faker.phone.number('+48 91 ### ## ##')],
   devices = [
     {
@@ -23,6 +33,15 @@ export const createMockUserDatabaseEntity = ({
       updatedOn: new Date(),
     },
   ],
+  phones = [
+    {
+      id: parseInt(faker.random.numeric()),
+      number: faker.phone.number('+48 91 ### ## ##'),
+      isPrimary: faker.datatype.boolean(),
+      createdOn: new Date(),
+      updatedOn: new Date(),
+    },
+  ],
 }: {
   id?: number;
   createdOn?: Date;
@@ -31,7 +50,15 @@ export const createMockUserDatabaseEntity = ({
   firstName?: string | undefined;
   middleName?: string | undefined;
   lastName?: string | undefined;
-  emails?: string[] | undefined;
+  emails?:
+    | {
+        id?: number;
+        address?: string;
+        isPrimary?: boolean;
+        createdOn?: Date;
+        updatedOn?: Date;
+      }[]
+    | [];
   phoneNumbers?: string[] | undefined;
   devices?:
     | {
@@ -40,6 +67,15 @@ export const createMockUserDatabaseEntity = ({
         token?: string;
         type?: string;
         lastLoggedInAt?: Date;
+        createdOn?: Date;
+        updatedOn?: Date;
+      }[]
+    | [];
+  phones?:
+    | {
+        id?: number;
+        number?: string;
+        isPrimary?: boolean;
         createdOn?: Date;
         updatedOn?: Date;
       }[]
@@ -55,8 +91,23 @@ export const createMockUserDatabaseEntity = ({
   userModel.middleName = middleName ? middleName : undefined;
   userModel.lastName = lastName;
 
-  const deviceEntities = devices.map((device) => createMockDeviceDatabaseEntity({ ...device }))
-  userModel.devices = deviceEntities
+  const deviceEntities = devices.map((device) =>
+    createMockDeviceDatabaseEntity({ ...device, user: userModel }),
+  );
+  const emailModels = emails.map((email) =>
+    createMockEmailDatabaseModel({ ...email, user: userModel }),
+  );
+
+  const phoneModels = phones.map((phone) =>
+    createMockPhoneDatabaseModel({
+      ...phone,
+      user: userModel,
+    }),
+  );
+
+  userModel.devices = deviceEntities;
+  userModel.emails = emailModels;
+  userModel.phones = phoneModels;
 
   return userModel;
 };
@@ -92,4 +143,58 @@ export const createMockDeviceDatabaseEntity = ({
   deviceModel.user = user;
 
   return deviceModel;
+};
+
+export const createMockEmailDatabaseModel = ({
+  id = parseInt(faker.random.numeric()),
+  address = faker.internet.email(),
+  isPrimary = faker.datatype.boolean(),
+  createdOn = new Date(),
+  updatedOn = new Date(),
+  user = new UserModel(),
+}: {
+  id?: number;
+  address?: string;
+  isPrimary?: boolean;
+  createdOn?: Date;
+  updatedOn?: Date;
+  user?: UserModel;
+}): EmailModel => {
+  const emailModel = new EmailModel();
+
+  emailModel.createdOn = createdOn;
+  emailModel.updatedOn = updatedOn;
+  emailModel.id = id;
+  emailModel.address = address;
+  emailModel.isPrimary = isPrimary;
+  emailModel.user = user;
+
+  return emailModel;
+};
+
+export const createMockPhoneDatabaseModel = ({
+  id = parseInt(faker.random.numeric()),
+  number = faker.phone.number('+48 91 ### ## ##'),
+  isPrimary = faker.datatype.boolean(),
+  createdOn = new Date(),
+  updatedOn = new Date(),
+  user = new UserModel(),
+}: {
+  id?: number;
+  number?: string;
+  isPrimary?: boolean;
+  createdOn?: Date;
+  updatedOn?: Date;
+  user?: UserModel;
+}): PhoneModel => {
+  const phoneModel = new PhoneModel();
+
+  phoneModel.createdOn = createdOn;
+  phoneModel.updatedOn = updatedOn;
+  phoneModel.id = id;
+  phoneModel.number = number;
+  phoneModel.isPrimary = isPrimary;
+  phoneModel.user = user;
+
+  return phoneModel;
 };
