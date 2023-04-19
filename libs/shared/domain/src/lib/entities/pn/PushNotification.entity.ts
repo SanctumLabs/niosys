@@ -5,6 +5,8 @@ type PushNotificationProps = {
   token: string;
   title: string;
   message: string;
+  createdOn?: Date;
+  updatedOn?: Date;
 };
 
 export default class PushNotificationEntity extends Entity<PushNotificationProps> {
@@ -13,7 +15,7 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
   }
 
   public static create(props: PushNotificationProps, id?: UniqueEntityId): PushNotificationEntity {
-    const { token, title, message } = props;
+    const { token, title, message, createdOn, updatedOn } = props;
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: token, argumentName: 'token' },
       { argument: title, argumentName: 'title' },
@@ -36,7 +38,14 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
       throw new Error(`Invalid notification message ${message}`);
     }
 
-    return new PushNotificationEntity(props, id);
+    return new PushNotificationEntity(
+      {
+        ...props,
+        createdOn: createdOn || new Date(),
+        updatedOn: updatedOn || new Date(),
+      },
+      id,
+    );
   }
 
   get id(): string {

@@ -5,10 +5,13 @@ import EmailAttachment from './EmailAttachment';
 import EmailSubject from './EmailSubject';
 
 type EmailProps = {
+  sender?: EmailParticipant;
   recipient: EmailParticipant;
   subject: EmailSubject;
   message: EmailMessage;
   attachments?: EmailAttachment[];
+  createdOn?: Date;
+  updatedOn?: Date;
 };
 
 export default class Email extends Entity<EmailProps> {
@@ -16,13 +19,32 @@ export default class Email extends Entity<EmailProps> {
     super(props, id);
   }
 
-  public static create(props: EmailProps): Email {
-    const { recipient, subject, message, attachments } = props;
-    return new Email({ recipient, subject, message, attachments });
+  public static create(props: EmailProps, id?: UniqueEntityId): Email {
+    const { sender, recipient, subject, message, attachments, createdOn, updatedOn } = props;
+    return new Email(
+      {
+        sender,
+        recipient,
+        subject,
+        message,
+        attachments,
+        createdOn: createdOn || new Date(),
+        updatedOn: updatedOn || updatedOn,
+      },
+      id,
+    );
   }
 
   get id(): string {
     return this._id.toValue();
+  }
+
+  get senderName(): string | undefined {
+    return this.entity.sender?.name;
+  }
+
+  get senderEmail(): string | undefined {
+    return this.entity.sender?.email;
   }
 
   get recipientName(): string | undefined {

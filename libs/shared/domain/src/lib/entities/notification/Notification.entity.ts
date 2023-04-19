@@ -1,4 +1,3 @@
-import { User } from '../user';
 import { AggregateRoot, UniqueEntityId } from '@entities';
 import { Guard } from '@utils';
 import { Email } from '../email';
@@ -21,15 +20,16 @@ type PushNotification = {
 };
 
 type NotificationProps = {
-  user: User;
+  userId: string;
+  type: string;
   channels: {
-    email?: EmailNotification;
+    email: EmailNotification;
     sms?: SmsNotification;
     push?: PushNotification;
   };
   attempts?: number;
   createdOn?: Date;
-  publishedAt: Date;
+  updatedOn?: Date;
 };
 
 export default class Notification extends AggregateRoot<NotificationProps> {
@@ -39,8 +39,8 @@ export default class Notification extends AggregateRoot<NotificationProps> {
 
   public static create(props: NotificationProps, id?: UniqueEntityId): Notification {
     const entityResult = Guard.againstNullOrUndefinedBulk([
-      { argument: props.user, argumentName: 'user' },
-      { argument: props.publishedAt, argumentName: 'publishedAt' },
+      { argument: props.userId, argumentName: 'userId' },
+      { argument: props.type, argumentName: 'type' },
     ]);
 
     if (!entityResult.succeeded) {
@@ -72,14 +72,14 @@ export default class Notification extends AggregateRoot<NotificationProps> {
   }
 
   get userId(): string {
-    return this.entity.user.uid;
+    return this.entity.userId;
   }
 
-  get user(): User {
-    return this.entity.user;
+  get type(): string {
+    return this.entity.type;
   }
 
-  get email(): EmailNotification | undefined {
+  get email(): EmailNotification {
     return this.entity.channels.email;
   }
 
@@ -103,7 +103,7 @@ export default class Notification extends AggregateRoot<NotificationProps> {
     return this.entity.createdOn;
   }
 
-  get publishedAt(): Date {
-    return this.entity.publishedAt;
+  get updatedOn(): Date | null | undefined {
+    return this.entity.updatedOn;
   }
 }

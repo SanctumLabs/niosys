@@ -44,13 +44,13 @@ describe('Sms', () => {
     const props = {
       message: smsMessage,
       sender: sender,
-      recipients: [recipient],
+      recipient: recipient,
     };
 
     const sms = Sms.create(props);
 
     expect(sms.message).toEqual(message);
-    expect(sms.recipients).toEqual([recipientPhoneNumber]);
+    expect(sms.recipient).toEqual(recipientPhoneNumber);
     expect(sms.sender).toEqual(senderPhoneNumber);
   });
 });
