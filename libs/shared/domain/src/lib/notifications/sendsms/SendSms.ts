@@ -18,21 +18,21 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
 
   async execute(request: SendSmsRequest): Promise<SendSmsResponse> {
     try {
-      const { sender, message, recipients } = request;
+      const { sender, message, recipient } = request;
 
       const smsSender = SmsParticipant.create(sender);
       const smsMessage = SmsMessage.create(message);
-      const smsRecipients = recipients.map((recipient) => SmsParticipant.create(recipient));
+      const smsRecipient = SmsParticipant.create(recipient);
       const sms = Sms.create({
         sender: smsSender,
         message: smsMessage,
-        recipients: smsRecipients,
+        recipient: smsRecipient,
       });
 
       await this.smsSvc.publish(sms);
       return {
         status: true,
-        message: `Successfully sent sms to ${recipients}`,
+        message: `Successfully sent sms to ${recipient}`,
       };
     } catch (error) {
       logger.error('Failed to send sms', error);

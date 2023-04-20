@@ -1,3 +1,7 @@
-import NotificationRepoImpl from './NotificationRepoImpl';
+import NotificationRepositoryImpl from './NotificationRepoImpl';
+import { NotificationModel } from './models';
 
-export default NotificationRepoImpl;
+export {
+    NotificationRepositoryImpl as NotificationRepoImpl,
+    NotificationModel
+};

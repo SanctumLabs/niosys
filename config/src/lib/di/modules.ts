@@ -18,6 +18,7 @@ export default {
   DeviceRepository: Symbol.for('DeviceRepository'),
   DeviceDatabaseRepository: Symbol.for('DeviceDatabaseRepository'),
   NotificationRepository: Symbol.for('NotificationRepository'),
+  NotificationDatabaseRepository: Symbol.for('NotificationDatabaseRepository'),
   RegisterUser: Symbol.for('RegisterUser'),
   GetUserById: Symbol.for('GetUserById'),
   UpdateUserPrefs: Symbol.for('UpdateUserPrefs'),

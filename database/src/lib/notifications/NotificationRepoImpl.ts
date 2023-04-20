@@ -1,23 +1,17 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import DocDbClient from '@docDbClient';
 import { Notification, NotificationRepository } from '@domain';
 import logger from '@logger';
-import { Collection as NotificationCollection, NotificationModel } from './Notification.model';
-import Mapper from './Mapper';
+import DocumentRepository from '../DocumentRepository';
+import { NotificationModel } from './models';
+import { mapFromEntityToModel } from './Mapper';
 
 @injectable()
-export default class NotificationRepoImpl implements NotificationRepository {
-  private dbClient: DocDbClient;
-  // private repo: NotificationCollection<NotificationModel>;
-  private repo: {};
-  private mapper: Mapper;
+export default class NotificationRepositoryImpl implements NotificationRepository {
+  private repository: DocumentRepository<NotificationModel>;
 
-  constructor(@inject(types.DocDbClient) dbClient: DocDbClient) {
-    this.dbClient = dbClient;
-    // this.repo = this.dbClient.repository<NotificationModel>('notification_log');
-    this.repo = {};
-    this.mapper = new Mapper();
+  constructor(@inject(types.NotificationDatabaseRepository) repository: DocumentRepository<NotificationModel>) {
+    this.repository = repository;
   }
 
   async save(notification: Notification): Promise<unknown> {
@@ -25,8 +19,6 @@ export default class NotificationRepoImpl implements NotificationRepository {
   }
 
   async create(notification: Notification): Promise<Notification | null> {
-    const { id, user, email, sms, push, attempts, createdOn, publishedAt } = notification;
-
     try {
       const exists = await this.exists(notification);
 
@@ -35,20 +27,8 @@ export default class NotificationRepoImpl implements NotificationRepository {
         return notification;
       }
 
-      const idValue = id.toString();
-
-      // await this.repo.insertOne({
-      //   id: idValue,
-      //   user,
-      //   email,
-      //   sms,
-      //   push,
-      //   attempts,
-      //   status,
-      //   createdOn: createdOn || new Date(),
-      //   publishedAt,
-      // });
-
+      const notificationModel = mapFromEntityToModel(notification)
+      await this.repository.save(notificationModel)
       return notification;
     } catch (error) {
       const err = `Failed to create notification ${JSON.stringify(notification)}`;
@@ -129,7 +109,7 @@ export default class NotificationRepoImpl implements NotificationRepository {
   }
 
   async update(notification: Notification): Promise<Notification> {
-    const { id, user, email, sms, push, attempts, createdOn, publishedAt } = notification;
+    const { id, userId, email, sms, push, attempts, createdOn, updatedOn } = notification;
     try {
       const existingNotification = await this.findById(id.toValue());
 

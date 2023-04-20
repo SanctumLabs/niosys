@@ -42,7 +42,8 @@ import {
   DatabaseRepository,
   DocumentRepository,
   UserModel,
-  UserPreferenceModel
+  UserPreferenceModel,
+  NotificationModel,
 } from '@database';
 import RabbitMqClient from '@rabbitMqClient';
 import CacheClient from '@cacheClient';
@@ -73,6 +74,8 @@ container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
 container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
 // TODO: need to pass in collection name
 container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
+// TODO: need to pass in collection name
+container.bind<DocumentRepository<NotificationModel>>(modules.NotificationDatabaseRepository).to(DocumentRepository);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);

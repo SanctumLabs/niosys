@@ -8,7 +8,5 @@ export default interface NotificationRepository extends Repository<Notification>
 
   findAllByType(e: string): Promise<Notification[]>;
 
-  create(e: Notification): Promise<Notification | null>;
-
   remove(e: Notification): Promise<void>;
 }

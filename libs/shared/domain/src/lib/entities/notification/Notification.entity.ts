@@ -4,20 +4,21 @@ import { Email } from '../email';
 import { PushNotificationEntity } from '../pn';
 import { Sms } from '../sms';
 
-type EmailNotification = {
-  email: Email;
+type BaseNotification = {
   status: 'pending' | 'delivered' | 'failed' | 'received';
 };
+
+type EmailNotification = {
+  email: Email;
+} & BaseNotification;
 
 type SmsNotification = {
   sms: Sms;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-};
+} & BaseNotification;
 
 type PushNotification = {
   push: PushNotificationEntity;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-};
+} & BaseNotification;
 
 type NotificationProps = {
   userId: string;

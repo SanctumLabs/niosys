@@ -89,7 +89,7 @@ export default class SendNotification
           if (enabled && prefNotificationType === notificationType) {
             const smsRequest = new SendSmsRequest({
               sender: '',
-              recipients: [phoneNumber],
+              recipient: phoneNumber,
               message,
             });
 
