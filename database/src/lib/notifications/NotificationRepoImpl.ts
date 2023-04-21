@@ -49,16 +49,11 @@ export default class NotificationRepositoryImpl implements NotificationRepositor
 
   async findAllByUser(userId: string): Promise<Notification[]> {
     try {
-      // const cursor = await this.repo.find({
-      //   user: {
-      //     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      //     // @ts-ignore
-      //     id: userId,
-      //   },
-      // });
-      // const notificationModels = await cursor.toArray();
-      // return notificationModels.map(this.mapper.map);
-      throw new Error('Not yet implemented');
+      const cursor = await this.repository.find({
+        uid: userId,
+      });
+      const notificationModels = await cursor.toArray();
+      return notificationModels.map(mapFromModelToEntity);
     } catch (error) {
       const err = `Failed to find notifications for user ${userId}`;
       logger.error(err, error);

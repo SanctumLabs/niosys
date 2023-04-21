@@ -20,8 +20,8 @@ export default class DocumentRepository<Entity extends Document> {
     return await this.collection.insertOne(entity, options);
   }
 
-  async find(filter: Filter<Entity>, options?: FindOptions<Entity> | undefined): Promise<FindCursor<WithId<Entity>>> {
-    return await this.collection.find(filter, options);
+  async find(filter: Filter<Entity>, options?: FindOptions<Entity> | undefined): Promise<FindCursor<Entity>> {
+    return await this.collection.find<Entity>(filter, options);
   }
 
   async findOne(filter: Filter<Entity>, options?: FindOptions): Promise<Entity | null> {

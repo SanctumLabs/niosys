@@ -119,7 +119,7 @@ describe('NotificationRepository', () => {
     describe('by ID', () => {
       it('should throw error when there is a failure to retrieve record', async () => {
         mockDocumentRepository.findOne.mockRejectedValue(
-          new Error('Failed to persist notification'),
+          new Error('Failed to find notification'),
         );
 
         await expect(
@@ -141,7 +141,7 @@ describe('NotificationRepository', () => {
         mockDocumentRepository.findOne.calledWith({ id: mockNotification.id.toValue() });
       });
 
-      it('should throw error not found error if notification does not exist', async () => {
+      it('should throw not found error if notification does not exist', async () => {
         mockDocumentRepository.findOne.mockResolvedValue(null);
 
         await expect(
@@ -150,6 +150,37 @@ describe('NotificationRepository', () => {
 
         expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
         mockDocumentRepository.findOne.calledWith({ id: mockNotification.id.toValue() });
+      });
+    });
+
+    describe('by User ID', () => {
+      it('should throw error when there is a failure to retrieve records for user', async () => {
+        mockDocumentRepository.find.mockRejectedValue(
+          new Error('Failed to find notifications'),
+        );
+
+        await expect(
+          notificationRepository.findAllByUser(mockNotification.userId),
+        ).rejects.toThrowError();
+
+        expect(mockDocumentRepository.find).toBeCalledTimes(1);
+        mockDocumentRepository.find.calledWith({ uid: mockNotification.userId });
+      });
+
+      it('should successfully return notifications', async () => {
+        // @ts-ignore
+        mockDocumentRepository.find.mockResolvedValue({
+          toArray() {           
+            return Promise.resolve([mockNotificationModel])
+          },
+        });
+
+        await expect(
+          notificationRepository.findAllByUser(mockNotification.userId),
+        ).resolves.toEqual([mockNotification]);
+
+        expect(mockDocumentRepository.find).toBeCalledTimes(1);
+        mockDocumentRepository.find.calledWith({ uid: mockNotification.userId });
       });
     });
   });
