@@ -1,6 +1,7 @@
 import { Entity, UniqueEntityId } from '@entities';
 import SmsParticipant from './SmsParticipant';
 import SmsMessage from './SmsMessage';
+import { DeliveryStatus } from '../notification';
 
 type SmsProps = {
   sender: SmsParticipant;
@@ -8,6 +9,7 @@ type SmsProps = {
   message: SmsMessage;
   createdOn?: Date;
   updatedOn?: Date;
+  status?: DeliveryStatus;
 };
 
 export default class Sms extends Entity<SmsProps> {
@@ -16,12 +18,13 @@ export default class Sms extends Entity<SmsProps> {
   }
 
   public static create(props: SmsProps, id?: UniqueEntityId): Sms {
-    const { sender, recipient, message, createdOn, updatedOn } = props;
+    const { sender, recipient, message, createdOn, updatedOn, status } = props;
     return new Sms(
       {
         sender,
         recipient,
         message,
+        status: status || DeliveryStatus.UNKNOWN,
         createdOn: createdOn || new Date(),
         updatedOn: updatedOn || new Date(),
       },
@@ -43,5 +46,17 @@ export default class Sms extends Entity<SmsProps> {
 
   get message(): string {
     return this.entity.message.value;
+  }
+
+  get createdOn(): Date | undefined {
+    return this.entity.createdOn;
+  }
+
+  get updatedOn(): Date | undefined {
+    return this.entity.updatedOn;
+  }
+
+  get status(): DeliveryStatus {
+    return this.entity.status || DeliveryStatus.UNKNOWN;
   }
 }

@@ -4,7 +4,7 @@ import { Notification, NotificationRepository } from '@domain';
 import logger from '@logger';
 import DocumentRepository from '../DocumentRepository';
 import { NotificationModel } from './models';
-import { mapFromEntityToModel } from './Mapper';
+import { mapFromEntityToModel, mapFromModelToEntity } from './Mapper';
 
 @injectable()
 export default class NotificationRepositoryImpl implements NotificationRepository {
@@ -20,13 +20,6 @@ export default class NotificationRepositoryImpl implements NotificationRepositor
 
   async create(notification: Notification): Promise<Notification | null> {
     try {
-      const exists = await this.exists(notification);
-
-      if (exists) {
-        await this.update(notification);
-        return notification;
-      }
-
       const notificationModel = mapFromEntityToModel(notification)
       await this.repository.save(notificationModel)
       return notification;
@@ -39,13 +32,13 @@ export default class NotificationRepositoryImpl implements NotificationRepositor
 
   async findById(id: string): Promise<Notification | null> {
     try {
-      // const notification = await this.repo.findOne({
-      //   id,
-      // });
+      const notification = await this.repository.findOne({
+        id,
+      });
 
-      // if (notification) {
-      //   return this.mapper.map(notification);
-      // }
+      if (notification) {
+        return mapFromModelToEntity(notification)
+      }
       throw new Error(`Notification ${id} not found`);
     } catch (error) {
       const err = `Failed to find notification by id ${id}`;
@@ -83,11 +76,8 @@ export default class NotificationRepositoryImpl implements NotificationRepositor
 
   async exists(notification: Notification): Promise<boolean> {
     try {
-      // const existingNotification = await this.repo.findOne({
-      //   id: notification.id,
-      // });
-      // return existingNotification !== null;
-      return true
+      const existingNotification = await this.repository.findOne({ id: notification.id.toValue() })
+      return existingNotification !== null;
     } catch (error) {
       const err = `Failed to check existence of notification ${JSON.stringify(notification)}`;
       logger.error(err, error);

@@ -4,29 +4,13 @@ import { Email } from '../email';
 import { PushNotificationEntity } from '../pn';
 import { Sms } from '../sms';
 
-type BaseNotification = {
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-};
-
-type EmailNotification = {
-  email: Email;
-} & BaseNotification;
-
-type SmsNotification = {
-  sms: Sms;
-} & BaseNotification;
-
-type PushNotification = {
-  push: PushNotificationEntity;
-} & BaseNotification;
-
 type NotificationProps = {
   userId: string;
   type: string;
   channels: {
-    email: EmailNotification;
-    sms?: SmsNotification;
-    push?: PushNotification;
+    email: Email;
+    sms?: Sms;
+    push?: PushNotificationEntity;
   };
   attempts?: number;
   createdOn?: Date;
@@ -80,15 +64,15 @@ export default class Notification extends AggregateRoot<NotificationProps> {
     return this.entity.type;
   }
 
-  get email(): EmailNotification {
+  get email(): Email {
     return this.entity.channels.email;
   }
 
-  get sms(): SmsNotification | undefined {
+  get sms(): Sms | undefined {
     return this.entity.channels.sms;
   }
 
-  get push(): PushNotification | undefined {
+  get push(): PushNotificationEntity | undefined {
     return this.entity.channels.push;
   }
 
@@ -100,11 +84,11 @@ export default class Notification extends AggregateRoot<NotificationProps> {
     this.entity.attempts = newAttempts;
   }
 
-  get createdOn(): Date | null | undefined {
+  get createdOn(): Date | undefined {
     return this.entity.createdOn;
   }
 
-  get updatedOn(): Date | null | undefined {
+  get updatedOn(): Date | undefined {
     return this.entity.updatedOn;
   }
 }

@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { PushNotificationEntity } from '@domain';
+import { DeliveryStatus, PushNotificationEntity } from '@domain';
 import { UniqueEntityId } from '@entities';
 
 export const createMockPushNotification = ({
@@ -7,6 +7,13 @@ export const createMockPushNotification = ({
   token = faker.datatype.uuid(),
   title = faker.word.noun(),
   message = faker.lorem.sentence(),
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
   createdOn = new Date(),
   updatedOn = new Date(),
 }: {
@@ -14,6 +21,7 @@ export const createMockPushNotification = ({
   title?: string;
   token?: string;
   message?: string;
+  status?: DeliveryStatus;
   createdOn?: Date;
   updatedOn?: Date;
 }): PushNotificationEntity => {
@@ -26,6 +34,7 @@ export const createMockPushNotification = ({
       message,
       createdOn,
       updatedOn,
+      status,
     },
     pnId,
   );

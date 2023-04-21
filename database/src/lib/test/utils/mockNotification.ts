@@ -6,6 +6,7 @@ import {
   SmsNotificationModel,
 } from '../../notifications/models';
 import { ObjectId } from 'mongodb';
+import { DeliveryStatus } from '@domain';
 
 export const createMockEmailNotificationModel = ({
   id = faker.datatype.uuid(),
@@ -24,26 +25,32 @@ export const createMockEmailNotificationModel = ({
       type: faker.system.mimeType(),
     },
   ],
-  status = faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
 }: {
   id?: string;
   subject?: string;
   message?: string;
-  to?:string;
+  to?: string;
   recipientName?: string;
   from?: string;
   senderName?: string;
   createdOn?: Date;
   updatedOn?: Date;
   attachments?: {
-      filename: string;
-      content: string;
-      type: string
-  }[],
-  status?: 'pending' | 'delivered' | 'failed' | 'received';
-}) : EmailNotificationModel => {
+    filename: string;
+    content: string;
+    type: string;
+  }[];
+  status?: DeliveryStatus;
+}): EmailNotificationModel => {
   return {
-    id, 
+    id,
     to,
     recipientName,
     from,
@@ -53,9 +60,9 @@ export const createMockEmailNotificationModel = ({
     attachments,
     status,
     createdOn,
-    updatedOn
-  }
-}
+    updatedOn,
+  };
+};
 
 export const createMockSmsNotificationModel = ({
   id = faker.datatype.uuid(),
@@ -64,7 +71,13 @@ export const createMockSmsNotificationModel = ({
   message = faker.lorem.sentence(),
   sender = faker.phone.number('+48 91 ### ## ##'),
   phoneNumber = faker.phone.number('+48 91 ### ## ##'),
-  status = faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
 }: {
   id?: string;
   createdOn?: Date;
@@ -72,7 +85,7 @@ export const createMockSmsNotificationModel = ({
   message?: string;
   sender?: string;
   phoneNumber?: string;
-  status?: 'pending' | 'delivered' | 'failed' | 'received';
+  status?: DeliveryStatus;
 }): SmsNotificationModel => {
   return {
     id,
@@ -81,16 +94,22 @@ export const createMockSmsNotificationModel = ({
     message,
     sender,
     phoneNumber,
-    status    
-  }
-}
+    status,
+  };
+};
 
 export const createMockPushNotificationModel = ({
   id = faker.datatype.uuid(),
   title = faker.word.noun(),
   message = faker.lorem.sentence(),
   deviceToken = faker.datatype.uuid(),
-  status = faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
   createdOn = new Date(),
   updatedOn = new Date(),
 }: {
@@ -98,20 +117,20 @@ export const createMockPushNotificationModel = ({
   title?: string;
   message?: string;
   deviceToken?: string;
-  status?: 'pending' | 'delivered' | 'failed' | 'received';
+  status?: DeliveryStatus;
   createdOn?: Date;
   updatedOn?: Date;
 }): PushNotificationModel => {
   return {
-    id, 
+    id,
     title,
     message,
     deviceToken,
     status,
     createdOn,
-    updatedOn
-  }
-}
+    updatedOn,
+  };
+};
 
 export const createMockNotificationModel = ({
   createdOn = new Date(),
@@ -122,7 +141,7 @@ export const createMockNotificationModel = ({
   attempts = faker.datatype.number(),
   email = createMockEmailNotificationModel({}),
   sms = createMockSmsNotificationModel({}),
-  push = createMockPushNotificationModel({})
+  push = createMockPushNotificationModel({}),
 }: {
   id?: string;
   uid?: string;

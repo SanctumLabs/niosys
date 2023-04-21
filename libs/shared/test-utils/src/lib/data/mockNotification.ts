@@ -11,18 +11,9 @@ export const createMockNotification = ({
   type = faker.word.noun(),
   attempts = faker.datatype.number(),
   channels = {
-    email: {
-      email: createMockEmail({}),
-      status: faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
-    },
-    sms: {
-      sms: createMockSms({}),
-      status: faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
-    },
-    push: {
-      push: createMockPushNotification({}),
-      status: faker.helpers.arrayElement(['pending', 'delivered', 'failed', 'received']),
-    },
+    email: createMockEmail({}),
+    sms: createMockSms({}),
+    push: createMockPushNotification({}),
   },
   createdOn = new Date(),
   updatedOn = new Date(),
@@ -31,18 +22,9 @@ export const createMockNotification = ({
   userId?: string | undefined;
   type?: string | undefined;
   channels?: {
-    email: {
-      email: Email;
-      status: 'pending' | 'delivered' | 'failed' | 'received';
-    };
-    sms?: {
-      sms: Sms;
-      status: 'pending' | 'delivered' | 'failed' | 'received';
-    };
-    push?: {
-      push: PushNotificationEntity;
-      status: 'pending' | 'delivered' | 'failed' | 'received';
-    };
+    email: Email;
+    sms?: Sms;
+    push?: PushNotificationEntity;
   };
   attempts?: number;
   createdOn?: Date;

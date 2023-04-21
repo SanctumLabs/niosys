@@ -1,5 +1,6 @@
 import { Entity, UniqueEntityId } from '@entities';
 import { Guard } from '@utils';
+import { DeliveryStatus } from '../notification';
 
 type PushNotificationProps = {
   token: string;
@@ -7,6 +8,7 @@ type PushNotificationProps = {
   message: string;
   createdOn?: Date;
   updatedOn?: Date;
+  status?: DeliveryStatus;
 };
 
 export default class PushNotificationEntity extends Entity<PushNotificationProps> {
@@ -15,7 +17,7 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
   }
 
   public static create(props: PushNotificationProps, id?: UniqueEntityId): PushNotificationEntity {
-    const { token, title, message, createdOn, updatedOn } = props;
+    const { token, title, message, createdOn, updatedOn, status } = props;
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: token, argumentName: 'token' },
       { argument: title, argumentName: 'title' },
@@ -41,6 +43,7 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
     return new PushNotificationEntity(
       {
         ...props,
+        status: status || DeliveryStatus.UNKNOWN,
         createdOn: createdOn || new Date(),
         updatedOn: updatedOn || new Date(),
       },
@@ -62,5 +65,17 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
 
   get message(): string {
     return this.entity.message;
+  }
+
+  get createdOn(): Date | undefined {
+    return this.entity.createdOn;
+  }
+
+  get updatedOn(): Date | undefined {
+    return this.entity.updatedOn;
+  }
+
+  get status(): DeliveryStatus {
+    return this.entity.status || DeliveryStatus.UNKNOWN;
   }
 }

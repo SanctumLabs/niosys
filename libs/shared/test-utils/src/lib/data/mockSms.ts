@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { Sms, SmsParticipant, SmsMessage } from '@domain';
+import { Sms, SmsParticipant, SmsMessage, DeliveryStatus } from '@domain';
 import { UniqueEntityId } from '@entities';
 
 export const createMockSms = ({
@@ -9,6 +9,13 @@ export const createMockSms = ({
   message = faker.lorem.sentence(),
   createdOn = new Date(),
   updatedOn = new Date(),
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
 }: {
   id?: string;
   sender?: string;
@@ -16,6 +23,7 @@ export const createMockSms = ({
   message?: string | undefined;
   createdOn?: Date;
   updatedOn?: Date;
+  status?: DeliveryStatus;
 }): Sms => {
   const smsId = new UniqueEntityId(id);
   const smsSender = SmsParticipant.create(sender);
@@ -27,6 +35,7 @@ export const createMockSms = ({
       sender: smsSender,
       recipient: smsRecipient,
       message: smsMessage,
+      status,
       createdOn,
       updatedOn,
     },

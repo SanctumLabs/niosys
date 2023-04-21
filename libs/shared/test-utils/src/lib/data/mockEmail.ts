@@ -1,5 +1,12 @@
 import { faker } from '@faker-js/faker';
-import { Email, EmailParticipant, EmailSubject, EmailMessage, EmailAttachment } from '@domain';
+import {
+  Email,
+  EmailParticipant,
+  EmailSubject,
+  EmailMessage,
+  EmailAttachment,
+  DeliveryStatus,
+} from '@domain';
 import { UniqueEntityId } from '@entities';
 
 export const createMockEmail = ({
@@ -21,6 +28,13 @@ export const createMockEmail = ({
       type: faker.system.mimeType(),
     },
   ],
+  status = faker.helpers.arrayElement<DeliveryStatus>([
+    DeliveryStatus.DELIVERED,
+    DeliveryStatus.FAILED,
+    DeliveryStatus.PENDING,
+    DeliveryStatus.RECEIVED,
+    DeliveryStatus.UNKNOWN,
+  ]),
   createdOn = new Date(),
   updatedOn = new Date(),
 }: {
@@ -40,6 +54,7 @@ export const createMockEmail = ({
     content: string;
     type: string;
   }[];
+  status?: DeliveryStatus;
   createdOn?: Date;
   updatedOn?: Date;
 }): Email => {
@@ -67,6 +82,7 @@ export const createMockEmail = ({
       subject: emailSubject,
       message: emailMessage,
       attachments: emailAttachments,
+      status,
       createdOn,
       updatedOn,
     },

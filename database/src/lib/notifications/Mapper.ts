@@ -10,28 +10,16 @@ import {
   Sms,
   SmsParticipant,
   SmsMessage,
-  PushNotificationEntity,
+  PushNotificationEntity
 } from '@domain';
 import { EmailNotificationModel, PushNotificationModel, SmsNotificationModel } from './models';
 
 export const mapFromModelToEntity = (model: NotificationModel): Notification => {
   const { id, type, uid, email, sms, push, attempts, createdOn, updatedOn } = model;
 
-  const emailNotification = {
-    email: mapFromEmailModelToEntity(email),
-    status: email?.status,
-  };
-
-  const smsNotification = sms
-    ? { sms: mapFromSmsModelToEntity(sms), status: sms?.status }
-    : undefined;
-
-  const pushNotification = push
-    ? {
-        push: mapFromPushModelToEntity(push),
-        status: push.status,
-      }
-    : undefined;
+  const emailNotification = mapFromEmailModelToEntity(email)
+  const smsNotification = sms ? mapFromSmsModelToEntity(sms) : undefined;
+  const pushNotification = push ?  mapFromPushModelToEntity(push) : undefined;
 
   return Notification.create(
     {
@@ -51,7 +39,7 @@ export const mapFromModelToEntity = (model: NotificationModel): Notification => 
 };
 
 export const mapFromEmailModelToEntity = (model: EmailNotificationModel): Email => {
-  const { id, to, subject, message, attachments, createdOn, updatedOn, status } = model;
+  const { id, to, senderName, recipientName, from, subject, message, attachments, createdOn, updatedOn, status } = model;
 
   const emailAttachments = attachments
     ? attachments.map((attachment) => {
@@ -62,42 +50,46 @@ export const mapFromEmailModelToEntity = (model: EmailNotificationModel): Email 
 
   return Email.create(
     {
-      recipient: EmailParticipant.create({ email: to }),
+      recipient: EmailParticipant.create({ email: to, name: recipientName }),
+      sender: from ? EmailParticipant.create({ email: from, name: senderName }) : undefined,
       subject: EmailSubject.create(subject),
       message: EmailMessage.create(message),
+      status,
       attachments: emailAttachments,
-      createdOn: createdOn,
-      updatedOn: updatedOn,
+      createdOn,
+      updatedOn,
     },
     new UniqueEntityId(id),
   );
 };
 
 export const mapFromSmsModelToEntity = (model: SmsNotificationModel): Sms => {
-  const { id, sender, phoneNumber, message, createdOn, updatedOn } = model;
+  const { id, sender, phoneNumber, message, createdOn, updatedOn, status } = model;
 
   return Sms.create(
     {
       sender: SmsParticipant.create(sender),
       recipient: SmsParticipant.create(phoneNumber),
       message: SmsMessage.create(message),
-      createdOn: createdOn,
-      updatedOn: updatedOn,
+      status,
+      createdOn,
+      updatedOn,
     },
     new UniqueEntityId(id),
   );
 };
 
 export const mapFromPushModelToEntity = (model: PushNotificationModel): PushNotificationEntity => {
-  const { id, deviceToken, title, message, createdOn, updatedOn } = model;
+  const { id, deviceToken, title, message, createdOn, updatedOn, status } = model;
 
   return PushNotificationEntity.create(
     {
       token: deviceToken,
       title,
       message,
-      createdOn: createdOn,
-      updatedOn: updatedOn,
+      status,
+      createdOn,
+      updatedOn,
     },
     new UniqueEntityId(id),
   );
@@ -125,23 +117,20 @@ export const mapFromEntityToModel = (entity: Notification): NotificationModel =>
   };
 };
 
-export const mapFromEmailEntityToModel = (entity: {
-  email: Email;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-}): EmailNotificationModel => {
+export const mapFromEmailEntityToModel = (email: Email): EmailNotificationModel => {
   const {
-    email: {
-      id,
-      subject,
-      message,
-      recipientEmail,
-      recipientName,
-      senderEmail,
-      senderName,
-      attachments,
-    },
+    id,
+    subject,
+    message,
+    recipientEmail,
+    recipientName,
+    senderEmail,
+    senderName,
+    attachments,
+    createdOn,
+    updatedOn,
     status,
-  } = entity;
+  } = email;
 
   const emailAttachments = attachments
     ? attachments.map(({ filename, content, type }) => ({
@@ -161,19 +150,13 @@ export const mapFromEmailEntityToModel = (entity: {
     attachments: emailAttachments,
     id: id,
     status,
-    createdOn: new Date(),
-    updatedOn: new Date(),
+    createdOn: createdOn || new Date(),
+    updatedOn: updatedOn || new Date(),
   };
 };
 
-export const mapFromSmsEntityToModel = (entity: {
-  sms: Sms;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-}): SmsNotificationModel => {
-  const {
-    sms: { id, sender, recipient, message },
-    status,
-  } = entity;
+export const mapFromSmsEntityToModel = (sms: Sms): SmsNotificationModel => {
+  const { id, sender, recipient, message, createdOn, updatedOn, status } = sms;
 
   return {
     id,
@@ -181,19 +164,13 @@ export const mapFromSmsEntityToModel = (entity: {
     sender,
     status,
     phoneNumber: recipient,
-    createdOn: new Date(),
-    updatedOn: new Date(),
+    createdOn: createdOn || new Date(),
+    updatedOn: updatedOn || new Date(),
   };
 };
 
-export const mapFromPushEntityToModel = (entity: {
-  push: PushNotificationEntity;
-  status: 'pending' | 'delivered' | 'failed' | 'received';
-}): PushNotificationModel => {
-  const {
-    push: { id, token, title, message },
-    status,
-  } = entity;
+export const mapFromPushEntityToModel = (push: PushNotificationEntity): PushNotificationModel => {
+  const { id, token, title, message, createdOn, updatedOn, status } = push;
 
   return {
     id,
@@ -201,7 +178,7 @@ export const mapFromPushEntityToModel = (entity: {
     message,
     deviceToken: token,
     status,
-    createdOn: new Date(),
-    updatedOn: new Date(),
+    createdOn: createdOn || new Date(),
+    updatedOn: updatedOn || new Date(),
   };
 };

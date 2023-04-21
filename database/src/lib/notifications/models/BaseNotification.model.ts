@@ -1,8 +1,9 @@
+import { DeliveryStatus } from '@domain';
 import BaseDocumentEntity from '../../BaseDocumentEntity';
 
 type BaseNotificationDocumentEntity = {
   id: string;
-  status: 'delivered' | 'failed' | 'pending' | 'received';
+  status: DeliveryStatus;
 } & Omit<BaseDocumentEntity, "_id">
 
 export default BaseNotificationDocumentEntity;

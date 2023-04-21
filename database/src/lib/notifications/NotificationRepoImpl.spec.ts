@@ -3,7 +3,12 @@ import { mock } from 'jest-mock-extended';
 import { createMockNotification } from '@testUtils';
 import logger from '@logger';
 import NotificationRepositoryImpl from './NotificationRepoImpl';
-import { createMockNotificationModel } from '../test/utils';
+import {
+  createMockEmailNotificationModel,
+  createMockNotificationModel,
+  createMockPushNotificationModel,
+  createMockSmsNotificationModel,
+} from '../test/utils';
 import { ObjectId } from 'mongodb';
 import DocumentRepository from '../DocumentRepository';
 import { NotificationModel } from './models';
@@ -24,10 +29,8 @@ describe('NotificationRepository', () => {
     const mockNotification = createMockNotification({});
     const mockNotificationEntity = createMockNotificationModel({ ...mockNotification });
 
-    it('should throw error when there is a failure', async () => {
-      mockDocumentRepository.save.mockRejectedValue(
-        new Error('Failed to persist notification'),
-      );
+    it('should throw error when there is a failure to save', async () => {
+      mockDocumentRepository.save.mockRejectedValue(new Error('Failed to persist notification'));
 
       await expect(notificationRepository.create(mockNotification)).rejects.toThrowError();
 
@@ -41,11 +44,113 @@ describe('NotificationRepository', () => {
         insertedId: new ObjectId(),
       });
 
-      await expect(notificationRepository.create(mockNotification)).resolves.toEqual(mockNotification);
+      await expect(notificationRepository.create(mockNotification)).resolves.toEqual(
+        mockNotification,
+      );
 
       expect(mockDocumentRepository.save).toBeCalledTimes(1);
       mockDocumentRepository.save.calledWith(mockNotificationEntity);
     });
   });
 
-})
+  describe('find notification', () => {
+    const mockNotification = createMockNotification({});
+
+    const {
+      id,
+      type,
+      userId,
+      createdOn,
+      updatedOn,
+      attempts,
+      email: mockEmail,
+      sms: mockSms,
+      push: mockPush,
+    } = mockNotification;
+
+    const mockEmailNotificationModel = createMockEmailNotificationModel({
+      id: mockEmail.id,
+      subject: mockEmail.subject,
+      message: mockEmail.message,
+      to: mockEmail.recipientEmail,
+      recipientName: mockEmail.recipientName,
+      from: mockEmail.senderEmail,
+      senderName: mockEmail.senderName,
+      createdOn: mockEmail.createdOn,
+      updatedOn: mockEmail.updatedOn,
+      attachments: mockEmail.attachments?.map(({ filename, content, type }) => ({
+        filename, content, type
+      })),
+      status: mockEmail.status,
+    });
+
+    const mockSmsNotificationModel = createMockSmsNotificationModel({
+      id: mockSms?.id,
+      createdOn: mockSms?.createdOn,
+      updatedOn: mockSms?.updatedOn,
+      message: mockSms?.message,
+      sender: mockSms?.sender,
+      phoneNumber: mockSms?.recipient,
+      status: mockSms?.status,
+    });
+
+    const mockPushNotificationModel = createMockPushNotificationModel({
+      id: mockPush?.id,
+      title: mockPush?.title,
+      message: mockPush?.message,
+      deviceToken: mockPush?.token,
+      status: mockPush?.status,
+      createdOn: mockPush?.createdOn,
+      updatedOn: mockPush?.updatedOn,
+    });
+
+    const mockNotificationModel = createMockNotificationModel({
+      id: id.toValue(),
+      type,
+      uid: userId,
+      createdOn,
+      updatedOn,
+      attempts,
+      email: mockEmailNotificationModel,
+      sms: mockSmsNotificationModel,
+      push: mockPushNotificationModel,
+    });
+
+    describe('by ID', () => {
+      it('should throw error when there is a failure to retrieve record', async () => {
+        mockDocumentRepository.findOne.mockRejectedValue(
+          new Error('Failed to persist notification'),
+        );
+
+        await expect(
+          notificationRepository.findById(mockNotification.id.toValue()),
+        ).rejects.toThrowError();
+
+        expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+        mockDocumentRepository.findOne.calledWith({ id: mockNotification.id.toValue() });
+      });
+
+      it('should successfully return notification', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(mockNotificationModel);
+
+        await expect(
+          notificationRepository.findById(mockNotification.id.toValue()),
+        ).resolves.toEqual(mockNotification);
+
+        expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+        mockDocumentRepository.findOne.calledWith({ id: mockNotification.id.toValue() });
+      });
+
+      it('should throw error not found error if notification does not exist', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(null);
+
+        await expect(
+          notificationRepository.findById(mockNotification.id.toValue()),
+        ).rejects.toThrowError();
+
+        expect(mockDocumentRepository.findOne).toBeCalledTimes(1);
+        mockDocumentRepository.findOne.calledWith({ id: mockNotification.id.toValue() });
+      });
+    });
+  });
+});

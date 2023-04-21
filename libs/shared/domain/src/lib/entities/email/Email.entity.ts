@@ -3,6 +3,7 @@ import EmailParticipant from './EmailParticipant';
 import EmailMessage from './EmailMessage';
 import EmailAttachment from './EmailAttachment';
 import EmailSubject from './EmailSubject';
+import { DeliveryStatus } from '../notification';
 
 type EmailProps = {
   sender?: EmailParticipant;
@@ -12,6 +13,7 @@ type EmailProps = {
   attachments?: EmailAttachment[];
   createdOn?: Date;
   updatedOn?: Date;
+  status?: DeliveryStatus;
 };
 
 export default class Email extends Entity<EmailProps> {
@@ -20,7 +22,9 @@ export default class Email extends Entity<EmailProps> {
   }
 
   public static create(props: EmailProps, id?: UniqueEntityId): Email {
-    const { sender, recipient, subject, message, attachments, createdOn, updatedOn } = props;
+    const { sender, recipient, subject, message, attachments, createdOn, updatedOn, status } =
+      props;
+
     return new Email(
       {
         sender,
@@ -29,7 +33,8 @@ export default class Email extends Entity<EmailProps> {
         message,
         attachments,
         createdOn: createdOn || new Date(),
-        updatedOn: updatedOn || updatedOn,
+        updatedOn,
+        status: status || DeliveryStatus.UNKNOWN,
       },
       id,
     );
@@ -65,5 +70,17 @@ export default class Email extends Entity<EmailProps> {
 
   get attachments(): EmailAttachment[] | undefined {
     return this.entity.attachments;
+  }
+
+  get status(): DeliveryStatus {
+    return this.entity.status || DeliveryStatus.UNKNOWN;
+  }
+
+  get createdOn(): Date | undefined {
+    return this.entity.createdOn;
+  }
+
+  get updatedOn(): Date | undefined {
+    return this.entity.updatedOn;
   }
 }
