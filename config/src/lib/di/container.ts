@@ -38,12 +38,12 @@ import {
   UserPreferencesRepoImpl,
   DeviceRepositoryImpl,
   NotificationRepoImpl,
-  DeviceDatabaseRepository,
   DatabaseRepository,
   DocumentRepository,
   UserModel,
   UserPreferenceModel,
   NotificationModel,
+  DeviceModel,
 } from '@database';
 import RabbitMqClient from '@rabbitMqClient';
 import CacheClient from '@cacheClient';
@@ -79,7 +79,7 @@ container.bind<DocumentRepository<NotificationModel>>(modules.NotificationDataba
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
-container.bind<DeviceDatabaseRepository>(modules.DeviceDatabaseRepository).to(DeviceDatabaseRepository);
+container.bind<DatabaseRepository<DeviceModel>>(modules.DeviceDatabaseRepository).to(DatabaseRepository<DeviceModel>);
 container.bind<NotificationRepository>(modules.NotificationRepository).to(NotificationRepoImpl);
 container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
 container.bind<GetUserById>(modules.GetUserById).to(GetUserById);

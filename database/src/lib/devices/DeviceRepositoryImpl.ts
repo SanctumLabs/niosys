@@ -5,16 +5,16 @@ import DeviceModel from './Device.model';
 import { mapDeviceModelToUserDevice } from './Mapper';
 import { UserDevice, DeviceRepository, UserRepository } from '@domain';
 import { mapFromUserToUserModel } from '../users/Mapper';
-import DeviceDatabaseRepository from './DeviceDatabaseRepo';
+import DatabaseRepository from '../DatabaseRepository';
 
 @injectable()
 export default class DeviceRepositoryImpl implements DeviceRepository {
-  private deviceRepo: DeviceDatabaseRepository;
+  private deviceRepo: DatabaseRepository<DeviceModel>;
   private userRepo: UserRepository;
 
   constructor(
     @inject(types.UserRepository) userRepo: UserRepository,
-    @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DeviceDatabaseRepository,
+    @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DatabaseRepository<DeviceModel>,
   ) {
     this.deviceRepo = deviceDatabaseRepo;
     this.userRepo = userRepo;
