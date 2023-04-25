@@ -45,7 +45,7 @@
       "@utils": ["libs/utils/src/index.ts"],
       "@database": ["shared/database/src/index.ts"],
       "@services": ["libs/services/src/index.ts"],
-      "@testUtils": ["shared/test-utils/src/index.ts"],
+      "@testUtils": ["libs/test-utils/src/index.ts"],
       "@apps/*": ["apps/*"],
       "@consumerApp/*": ["apps/consumer/*"]
     }
