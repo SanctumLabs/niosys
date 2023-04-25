@@ -1,31 +1,31 @@
 {
   "name": "core",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/shared/core/src",
+  "sourceRoot": "shared/core/src",
   "projectType": "library",
   "targets": {
     "build": {
       "executor": "@nrwl/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/libs/shared/core",
-        "main": "libs/shared/core/src/index.ts",
-        "tsConfig": "libs/shared/core/tsconfig.lib.json",
-        "assets": ["libs/shared/core/*.md"]
+        "outputPath": "dist/shared/core",
+        "main": "shared/core/src/index.ts",
+        "tsConfig": "shared/core/tsconfig.lib.json",
+        "assets": ["shared/core/*.md"]
       }
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["libs/shared/core/**/*.ts"]
+        "lintFilePatterns": ["shared/core/**/*.ts"]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/shared/core/jest.config.ts",
+        "jestConfig": "shared/core/jest.config.ts",
         "passWithNoTests": true
       },
       "configurations": {

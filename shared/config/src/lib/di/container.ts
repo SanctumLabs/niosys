@@ -29,7 +29,7 @@ import {
   FcmNotificationSvcImpl,
   ApnNotificationSvcImpl,
 } from '@services';
-import { RestClient } from '@restClient';
+import RestClient from '@restClient';
 import PostgresDbClient from '@postgresDbClient';
 import MongoDbClient from '@mongoDbClient';
 import { UserRepository, UserPreferencesRepo, DeviceRepository } from '@domain';

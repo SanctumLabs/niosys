@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
-import MongoDbClient from '@mongoDbClient';
+import MongoDbClient from 'libs/infra/src/lib/database/mongodb';
 import { Collection, DeleteOptions, DeleteResult, Document, Filter, FindCursor, FindOptions, InsertOneOptions, InsertOneResult, OptionalUnlessRequiredId, UpdateFilter, UpdateOptions, UpdateResult, WithId } from 'mongodb';
 
 @injectable()
@@ -25,6 +25,7 @@ export default class DocumentRepository<Entity extends Document> {
   }
 
   async findOne(filter: Filter<Entity>, options?: FindOptions): Promise<Entity | null> {
+    // @ts-ignore
     return await this.collection.findOne(filter, options);
   }
 

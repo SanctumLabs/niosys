@@ -16,9 +16,9 @@ export default class UserMapper implements Mapper<User, UserResponseDto> {
 
     return {
       id: entity.uid,
-      firstName: entity.firstName.value,
-      middleName: entity.middleName?.value,
-      lastName: entity.lastName.value,
+      firstName: entity.firstName,
+      middleName: entity.middleName,
+      lastName: entity.lastName,
       emails: entity.emails.map(({ value }) => value),
       phoneNumbers: entity.phoneNumbers?.map((phone) => phone.value),
       createdOn: entity.createdOn,
@@ -41,9 +41,9 @@ export default class UserMapper implements Mapper<User, UserResponseDto> {
 
     return {
       id: entity.uid,
-      firstName: entity.firstName.value,
-      middleName: entity.middleName?.value,
-      lastName: entity.lastName.value,
+      firstName: entity.firstName,
+      middleName: entity.middleName,
+      lastName: entity.lastName,
       emails: entity.emails.map(({ value }) => value),
       phoneNumbers: entity.phoneNumbers?.map((phone) => phone.value),
       createdOn: entity.createdOn,

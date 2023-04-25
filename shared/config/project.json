@@ -1,7 +1,7 @@
 {
   "name": "config",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "config/src",
+  "sourceRoot": "shared/config/src",
   "projectType": "library",
   "targets": {
     "build": {
@@ -9,23 +9,23 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/config",
-        "main": "config/src/index.ts",
-        "tsConfig": "config/tsconfig.lib.json",
-        "assets": ["config/*.md"]
+        "main": "shared/config/src/index.ts",
+        "tsConfig": "shared/config/tsconfig.lib.json",
+        "assets": ["shared/config/*.md"]
       }
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["config/**/*.ts"]
+        "lintFilePatterns": ["shared/config/**/*.ts"]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "config/jest.config.ts",
+        "jestConfig": "shared/config/jest.config.ts",
         "passWithNoTests": true
       },
       "configurations": {

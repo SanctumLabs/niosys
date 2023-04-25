@@ -6,14 +6,14 @@ import 'module-alias/register';
 import { Request, Response } from 'express';
 import server from './server';
 import config from '@envConfig';
-import DatabaseClient from '@dbClient';
+import DatabaseClient from '@postgresDbClient';
 import CacheClient from '@cacheClient';
-import DocDbClient from '@docDbClient';
+import MongoDbClient from '@mongoDbClient';
 import logger from '@logger';
 
 const db = new DatabaseClient();
 const cache = new CacheClient();
-const docdb = new DocDbClient();
+const docdb = new MongoDbClient();
 
 const {
   env: { port },

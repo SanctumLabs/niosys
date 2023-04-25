@@ -13,7 +13,7 @@ import {
   QueryRunner,
 } from 'typeorm';
 import types from '@di/modules';
-import DatabaseClient from '@dbClient';
+import DatabaseClient from 'libs/infra/src/lib/database/DatabaseClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 @injectable()
