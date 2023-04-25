@@ -1,0 +1,113 @@
+import { makeLoggerMiddleware } from 'inversify-logger-middleware';
+import { Container } from 'inversify';
+import config from '@envConfig';
+import {
+  SendEmail,
+  SendSms,
+  RegisterUser,
+  GetUserById,
+  RegisterDevice,
+  GetDeviceById,
+  UpdateUserPrefs,
+  GetUserPrefs,
+  SendNotification,
+  SendAndroidPushNotification,
+  SendIosPushNotification,
+  NotificationRepository,
+} from '@domain';
+import {
+  EmailProducerSvcImpl,
+  SmsProducerSvc,
+  IosPnProducer,
+  AndroidPnProducer,
+  EmailService,
+  SmsService,
+  EmailQueueSvcImpl,
+  SmsQueueSvcImpl,
+  AndroidPnQueueSvc,
+  IosPnQueueSvcImpl,
+  FcmNotificationSvcImpl,
+  ApnNotificationSvcImpl,
+} from '@services';
+import RestClient from '@restClient';
+import PostgresDbClient from '@postgresDbClient';
+import MongoDbClient from '@mongoDbClient';
+import { UserRepository, UserPreferencesRepo, DeviceRepository } from '@domain';
+import {
+  UserRepositoryImpl,
+  UserPreferencesRepoImpl,
+  DeviceRepositoryImpl,
+  NotificationRepoImpl,
+  DatabaseRepository,
+  DocumentRepository,
+  UserModel,
+  UserPreferenceModel,
+  NotificationModel,
+  DeviceModel,
+} from '@database';
+import RabbitMqClient from '@rabbitMqClient';
+import CacheClient from '@cacheClient';
+import KvDbClient from '@kvDbClient';
+import { QueueSvc, EmailSvc, PushNotificationSvc, SmsSvc, ProducerSvc } from '@core';
+import { ApnPushNotificationClient, FCMPushNotificationClient } from '@pnClient';
+import { KafkaConsumerClient, KafkaProducerClient } from '@kafka';
+import modules from './modules';
+import '@users/api';
+import '@devices/api';
+
+const container = new Container();
+
+if (config.env.environment === 'development') {
+  const logger = makeLoggerMiddleware();
+  container.applyMiddleware(logger);
+}
+
+container.bind<SendEmail>(modules.SendEmail).to(SendEmail);
+container.bind<EmailSvc>(modules.EmailSvc).to(EmailService);
+container.bind<SendSms>(modules.SendSms).to(SendSms);
+container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
+container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
+container.bind<RestClient>(modules.RestClient).to(RestClient);
+container.bind<PostgresDbClient>(modules.PostgresDbClient).to(PostgresDbClient);
+container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient);
+container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
+container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
+// TODO: need to pass in collection name
+container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
+// TODO: need to pass in collection name
+container.bind<DocumentRepository<NotificationModel>>(modules.NotificationDatabaseRepository).to(DocumentRepository);
+container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
+container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
+container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
+container.bind<DatabaseRepository<DeviceModel>>(modules.DeviceDatabaseRepository).to(DatabaseRepository<DeviceModel>);
+container.bind<NotificationRepository>(modules.NotificationRepository).to(NotificationRepoImpl);
+container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
+container.bind<GetUserById>(modules.GetUserById).to(GetUserById);
+container.bind<RegisterDevice>(modules.RegisterDevice).to(RegisterDevice);
+container.bind<GetDeviceById>(modules.GetDeviceById).to(GetDeviceById);
+container.bind<UpdateUserPrefs>(modules.UpdateUserPrefs).to(UpdateUserPrefs);
+container.bind<GetUserPrefs>(modules.GetUserPrefs).to(GetUserPrefs);
+container.bind<RabbitMqClient>(modules.RabbitMqClient).to(RabbitMqClient);
+container.bind<ProducerSvc>(modules.AndroidPnProducer).to(AndroidPnProducer);
+container.bind<ProducerSvc>(modules.IosPnProducer).to(IosPnProducer);
+container.bind<ProducerSvc>(modules.EmailProducer).to(EmailProducerSvcImpl);
+container.bind<ProducerSvc>(modules.SmsProducer).to(SmsProducerSvc);
+container.bind<QueueSvc>(modules.EmailQueue).to(EmailQueueSvcImpl);
+container.bind<QueueSvc>(modules.SmsQueue).to(SmsQueueSvcImpl);
+container.bind<QueueSvc>(modules.AndroidPnQueue).to(AndroidPnQueueSvc);
+container.bind<QueueSvc>(modules.IosPnQueue).to(IosPnQueueSvcImpl);
+container.bind<SendAndroidPushNotification>(modules.SendAndroidPn).to(SendAndroidPushNotification);
+container.bind<SendIosPushNotification>(modules.SendIosPn).to(SendIosPushNotification);
+container
+  .bind<FCMPushNotificationClient>(modules.FCMPushNotificationClient)
+  .to(FCMPushNotificationClient);
+container
+  .bind<ApnPushNotificationClient>(modules.ApnPushNotificationClient)
+  .to(ApnPushNotificationClient);
+container.bind<PushNotificationSvc>(modules.ApnNotificationSvc).to(ApnNotificationSvcImpl);
+container.bind<PushNotificationSvc>(modules.FCMPushNotificationClient).to(FcmNotificationSvcImpl);
+container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
+container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient);
+container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient);
+
+export default container;

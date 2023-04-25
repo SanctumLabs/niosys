@@ -1,5 +1,5 @@
 import { inject, injectable } from 'inversify';
-import { RestClient } from '@restClient';
+import RestClient from '@restClient';
 import types from '@di/modules';
 import logger from '@logger';
 import env from '@envConfig';
