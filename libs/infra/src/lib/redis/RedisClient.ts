@@ -9,7 +9,7 @@ const {
 } = config;
 
 @injectable()
-export default class CacheClient {
+export default class RedisClient {
   private client: RedisClientType;
 
   constructor() {
@@ -31,7 +31,7 @@ export default class CacheClient {
       const { isOpen } = this.client;
       if (!isOpen) {
         await this.client.connect();
-        logger.debug(`CacheClient connected to ${host}:${port}`);
+        logger.debug(`RedisClient connected to ${host}:${port}`);
       }
     } catch (error) {
       const errMessage = `Failed to connect to cache server ${host}:${port}`;

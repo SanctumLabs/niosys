@@ -6,7 +6,7 @@
   "scripts": {
     "prestart:dev": "npm run build",
     "start": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/app.js",
-    "start:api": "npx nx serve niosys-api",
+    "start:app": "npx nx serve niosys-api",
     "start:workers": "TS_NODE_BASEURL=./build node --es-module-specifier-resolution=node -r tsconfig-paths/register build/workers/index.js",
     "build": "nx exec -- npx tsc",
     "prebuild": "npm run clean",

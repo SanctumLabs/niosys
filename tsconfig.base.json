@@ -20,6 +20,7 @@
       "@adapters/*": ["shared/core/src/lib/adapters/*"],
       "@apnClient": ["libs/infra/src/lib/pnClient/ios/index.ts"],
       "@cacheClient": ["libs/infra/src/lib/cache/index.ts"],
+      "@redisClient": ["libs/infra/src/lib/redis/index.ts"],
       "@config": ["shared/config/src/index.ts"],
       "@core": ["shared/core/src/index.ts"],
       "@datasource": ["libs/infra/src/lib/database/db/Datasource.ts"],
@@ -46,8 +47,7 @@
       "@database": ["shared/database/src/index.ts"],
       "@services": ["libs/services/src/index.ts"],
       "@testUtils": ["libs/test-utils/src/index.ts"],
-      "@apps/*": ["apps/*"],
-      "@consumerApp/*": ["apps/consumer/*"]
+      "@apps/*": ["apps/*"]
     }
   },
   "include": [ "./config/src/lib/@types/env.d.ts", "./shared/domain/src/lib/**/*.d.ts"],

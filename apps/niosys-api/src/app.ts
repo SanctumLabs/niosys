@@ -34,10 +34,6 @@ server
     logger.info(`Application started on ${port}`);
   })
   .on('listening', () => {
-    console.warn(`POSTGRESDB: ${postgresDb}`);
-    console.warn(`RedisClient: ${redisClient}`);
-    console.warn(`MongoDB: ${mongodb}`);
-
     postgresDb.connect().catch((e) => {
       logger.error(`Failed DB connection ${e}`);
       throw e;
