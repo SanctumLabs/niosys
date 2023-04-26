@@ -15,6 +15,7 @@ export default class UserRepositoryImpl implements UserRepository {
 
   constructor(@inject(types.UserDatabaseRepository) userRepo: DatabaseRepository<UserModel>) {
     this.userRepo = userRepo
+    this.userRepo.setDbRepo(UserModel)
   }
 
   async create(user: User): Promise<User> {

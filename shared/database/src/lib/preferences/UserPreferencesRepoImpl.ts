@@ -13,6 +13,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
 
   constructor(@inject(types.UserPrefsDatabaseRepository) repository: DocumentRepository<UserPreferenceModel>) {
     this.repository = repository;
+    this.repository.setCollection("user_preferences")
   }
 
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {

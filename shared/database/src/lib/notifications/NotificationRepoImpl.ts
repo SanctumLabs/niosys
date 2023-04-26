@@ -12,6 +12,7 @@ export default class NotificationRepositoryImpl implements NotificationRepositor
 
   constructor(@inject(types.NotificationDatabaseRepository) repository: DocumentRepository<NotificationModel>) {
     this.repository = repository;
+    this.repository.setCollection("notifications")    
   }
 
   async save(notification: Notification): Promise<unknown> {

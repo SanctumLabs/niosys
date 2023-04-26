@@ -18,6 +18,7 @@ export default class DeviceRepositoryImpl implements DeviceRepository {
   ) {
     this.deviceRepo = deviceDatabaseRepo;
     this.userRepo = userRepo;
+    this.deviceRepo.setDbRepo(DeviceModel)
   }
 
   async create(device: UserDevice): Promise<UserDevice> {

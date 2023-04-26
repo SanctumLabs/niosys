@@ -5,16 +5,16 @@ import { Collection, DeleteOptions, DeleteResult, Document, Filter, FindCursor, 
 
 @injectable()
 export default class DocumentRepository<Entity extends Document> {
-  private collection: Collection<Entity>;
+  private collection!: Collection<Entity>;
   private mongoDbClient: MongoDbClient;
 
-  constructor(
-    @inject(types.MongoDbClient) mongoDbClient: MongoDbClient,
-    collectionName: string,
-  ) {
+  constructor(@inject(types.MongoDbClient) mongoDbClient: MongoDbClient) {
     this.mongoDbClient = mongoDbClient;
-    this.collection = this.mongoDbClient.repository<Entity>(collectionName);
   }
+
+  setCollection(collectionName: string) {
+    this.collection = this.mongoDbClient.repository<Entity>(collectionName);
+  } 
 
   async save(entity: OptionalUnlessRequiredId<Entity>, options?: InsertOneOptions | undefined): Promise<InsertOneResult> {
     return await this.collection.insertOne(entity, options);

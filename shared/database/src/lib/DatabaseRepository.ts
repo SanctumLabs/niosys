@@ -13,20 +13,21 @@ import {
   QueryRunner,
 } from 'typeorm';
 import types from '@di/modules';
-import DatabaseClient from 'libs/infra/src/lib/database/DatabaseClient';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+import PostgresDbClient from '@postgresDbClient';
 
 @injectable()
 export default class DatabaseRepository<Entity extends ObjectLiteral> {
-  private repo: Repository<Entity>;
-  private dbClient: DatabaseClient;
-
-  constructor(
-    @inject(types.DatabaseClient) dbClient: DatabaseClient,
-    entity: EntityTarget<Entity>,
-  ) {
+  private repo!: Repository<Entity>;
+  private dbClient: PostgresDbClient;
+ 
+  constructor(@inject(types.PostgresDbClient) dbClient: PostgresDbClient) {
     this.dbClient = dbClient;
-    this.repo = this.dbClient.repository(entity);
+  }
+
+  setDbRepo(target: EntityTarget<Entity>): Repository<Entity> {
+    this.repo = this.dbClient.repository(target);
+    return this.repo;
   }
 
   async save(entity: Entity): Promise<Entity> {

@@ -26,7 +26,7 @@ export default {
   RegisterDevice: Symbol.for('RegisterDevice'),
   GetDeviceById: Symbol.for('GetDeviceById'),
   RabbitMqClient: Symbol.for('@rabbitMqClient'),
-  CacheClient: Symbol.for('CacheClient'),
+  RedisClient: Symbol.for('RedisClient'),
   KafkaProducerClient: Symbol.for('KafkaProducerClient'),
   KafkaConsumerClient: Symbol.for('KafkaConsumerClient'),
   EmailProducer: Symbol.for("EmailProducer"),

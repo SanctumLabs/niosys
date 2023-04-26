@@ -46,14 +46,13 @@ import {
   DeviceModel,
 } from '@database';
 import RabbitMqClient from '@rabbitMqClient';
-import CacheClient from '@cacheClient';
+import RedisClient from '@redisClient';
 import KvDbClient from '@kvDbClient';
 import { QueueSvc, EmailSvc, PushNotificationSvc, SmsSvc, ProducerSvc } from '@core';
 import { ApnPushNotificationClient, FCMPushNotificationClient } from '@pnClient';
 import { KafkaConsumerClient, KafkaProducerClient } from '@kafka';
 import modules from './modules';
-import '@users/api';
-import '@devices/api';
+import DatabaseClient from '@dbClient';
 
 const container = new Container();
 
@@ -68,18 +67,16 @@ container.bind<SendSms>(modules.SendSms).to(SendSms);
 container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
 container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
-container.bind<PostgresDbClient>(modules.PostgresDbClient).to(PostgresDbClient);
+container.bind<DatabaseClient>(modules.PostgresDbClient).to(PostgresDbClient);
 container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient);
 container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
 container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
-// TODO: need to pass in collection name
 container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
-// TODO: need to pass in collection name
 container.bind<DocumentRepository<NotificationModel>>(modules.NotificationDatabaseRepository).to(DocumentRepository);
 container.bind<UserRepository>(modules.UserRepository).to(UserRepositoryImpl);
 container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPreferencesRepoImpl);
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
-container.bind<DatabaseRepository<DeviceModel>>(modules.DeviceDatabaseRepository).to(DatabaseRepository<DeviceModel>);
+container.bind<DatabaseRepository<DeviceModel>>(modules.DeviceDatabaseRepository).to(DatabaseRepository);
 container.bind<NotificationRepository>(modules.NotificationRepository).to(NotificationRepoImpl);
 container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
 container.bind<GetUserById>(modules.GetUserById).to(GetUserById);
@@ -106,7 +103,7 @@ container
   .to(ApnPushNotificationClient);
 container.bind<PushNotificationSvc>(modules.ApnNotificationSvc).to(ApnNotificationSvcImpl);
 container.bind<PushNotificationSvc>(modules.FCMPushNotificationClient).to(FcmNotificationSvcImpl);
-container.bind<CacheClient>(modules.CacheClient).to(CacheClient);
+container.bind<RedisClient>(modules.RedisClient).to(RedisClient);
 container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient);
 container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient);
 
