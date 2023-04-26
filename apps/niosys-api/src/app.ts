@@ -6,14 +6,14 @@ import 'module-alias/register';
 import { Request, Response } from 'express';
 import server from './server';
 import config from '@envConfig';
-import DatabaseClient from '@postgresDbClient';
-import CacheClient from '@cacheClient';
+import PostgresDatabaseClient from '@postgresDbClient';
+import RedisClient from '@redisClient';
 import MongoDbClient from '@mongoDbClient';
 import logger from '@logger';
 
-const db = new DatabaseClient();
-const cache = new CacheClient();
-const docdb = new MongoDbClient();
+const postgresDb = new PostgresDatabaseClient();
+const redisClient = new RedisClient();
+const mongodb = new MongoDbClient();
 
 const {
   env: { port },
@@ -21,7 +21,7 @@ const {
 
 server.setConfig((app) => {
   app.use('/health', (request: Request, response: Response) => {
-    if (db.isConnected()) {
+    if (postgresDb.isConnected()) {
       return response.json({ status: 'I am OK! :)' }).status(200);
     }
     return response.json({ status: 'I am not OK! :(' }).status(500);
@@ -34,17 +34,21 @@ server
     logger.info(`Application started on ${port}`);
   })
   .on('listening', () => {
-    db.connect().catch((e) => {
+    console.warn(`POSTGRESDB: ${postgresDb}`);
+    console.warn(`RedisClient: ${redisClient}`);
+    console.warn(`MongoDB: ${mongodb}`);
+
+    postgresDb.connect().catch((e) => {
       logger.error(`Failed DB connection ${e}`);
       throw e;
     });
 
-    cache.connect().catch((e) => {
+    redisClient.connect().catch((e) => {
       logger.error(`Failed Cache connection ${e}`);
       throw e;
     });
 
-    docdb.connect().catch((e) => {
+    mongodb.connect().catch((e) => {
       logger.error(`Failed DocDb connection ${e}`);
       throw e;
     });

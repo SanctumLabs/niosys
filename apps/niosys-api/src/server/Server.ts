@@ -1,7 +1,6 @@
 import express from 'express';
 import { InversifyExpressServer } from 'inversify-express-utils';
 import container from '@di/container';
-// import config from '@envConfig';
 
 import responsesMiddleware from '../middleware/responses';
 import loggerMiddleware from '../middleware/logger';
@@ -9,6 +8,10 @@ import headerMiddleware from '../middleware/headers';
 import corsMiddleware from '../middleware/cors';
 import { urlEncoder, jsonParser } from '../middleware/body';
 import { configureSentry } from '../middleware/monitoring';
+import "../routes/users";
+import "../routes/devices";
+import "../routes/notification";
+import "../routes/notification";
 
 const app = express();
 configureSentry(app);
