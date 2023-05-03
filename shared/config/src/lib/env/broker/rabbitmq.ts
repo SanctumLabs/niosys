@@ -1,8 +1,9 @@
 export default {
+    enabled: process.env.RABBITMQ_ENABLED || false,
     host: process.env.RABBITMQ_QUEUE_HOST || 'localhost',
     port: process.env.RABBITMQ_QUEUE_PORT || 5672,
-    user: process.env.RABBITMQ_QUEUE_USER || 'niosysUser' ,
-    password: process.env.RABBITMQ_QUEUE_PASSWORD || 'niosysPassword',
+    user: process.env.RABBITMQ_QUEUE_USER || 'guest' ,
+    password: process.env.RABBITMQ_QUEUE_PASSWORD || 'guest',
     queues: {
       email: { 
         name: process.env.RABBITMQ_QUEUE_EMAIL || 'email-queue' ,

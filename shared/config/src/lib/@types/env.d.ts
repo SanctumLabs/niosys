@@ -48,6 +48,7 @@ declare namespace NodeJS {
     readonly KAFKA_TOPIC_PN_PARTITION: number;
     readonly KAFKA_TOPIC_PN_DLT: string;
     readonly KAFKA_CONSUMER_TOPIC_OFFSET_RESET: 'smallest', 'earliest', 'beginning', 'largest', 'latest', 'end', 'error';
+    readonly RABBITMQ_ENABLED: boolean;
     readonly RABBITMQ_QUEUE_HOST: string;
     readonly RABBITMQ_QUEUE_PORT: number;
     readonly RABBITMQ_QUEUE_USER: string;
