@@ -1,0 +1,5 @@
+# Redis ACL users are defined in the following format:
+#
+#   user <username> ... acl rules ...
+
+user niosysUser niosysPassword

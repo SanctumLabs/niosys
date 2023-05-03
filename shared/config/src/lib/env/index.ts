@@ -4,7 +4,7 @@ import env from './env';
 import app from './app'
 import broker from './broker';
 import pn from './pn';
-import cache from './cache'
+import redis from './redis'
 import mongodb from './mongodb';
 import services from './services';
 import email from './email';
@@ -18,7 +18,7 @@ export default {
   app,
   broker,
   pn,
-  cache,
+  redis,
   mongodb,
   kvdb,
   services,

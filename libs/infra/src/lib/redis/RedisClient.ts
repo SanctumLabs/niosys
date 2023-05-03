@@ -2,10 +2,10 @@ import { injectable } from 'inversify';
 import { createClient, RedisClientType } from 'redis';
 import config from '@envConfig';
 import logger from '@logger';
-import { CacheConnectionException, CacheException } from './exceptions';
+import { RedisConnectionException, RedisException } from './exceptions';
 
 const {
-  cache: { host, port, user, password, db },
+  redis: { host, port, user, password, db },
 } = config;
 
 @injectable()
@@ -13,9 +13,10 @@ export default class RedisClient {
   private client: RedisClientType;
 
   constructor() {
+    // FIXME: username and password pair not working
     this.client = createClient({
-      username: user,
-      password,
+      // username: user,
+      // password,
       database: db as number,
       socket: {
         host,
@@ -36,7 +37,7 @@ export default class RedisClient {
     } catch (error) {
       const errMessage = `Failed to connect to cache server ${host}:${port}`;
       logger.error(errMessage, error);
-      throw new CacheConnectionException(errMessage);
+      throw new RedisConnectionException(errMessage);
     }
   }
 
@@ -46,7 +47,7 @@ export default class RedisClient {
     } catch (error) {
       const errMessage = `Failed to disconnect from cache server ${host}:${port}`;
       logger.error(errMessage, error);
-      throw new CacheConnectionException(errMessage);
+      throw new RedisConnectionException(errMessage);
     }
   }
 
@@ -56,7 +57,7 @@ export default class RedisClient {
     } catch (error) {
       const errMessage = `Failed to set key ${key} for value ${value} in cache`;
       logger.error(errMessage, error);
-      throw new CacheException(errMessage);
+      throw new RedisException(errMessage);
     }
   }
 
@@ -66,7 +67,7 @@ export default class RedisClient {
     } catch (error) {
       const errMessage = `Failed to get value for key ${key}.`;
       logger.error(errMessage, error);
-      throw new CacheException(errMessage);
+      throw new RedisException(errMessage);
     }
   }
 }

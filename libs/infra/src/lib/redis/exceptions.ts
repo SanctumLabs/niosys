@@ -1,3 +1,3 @@
-export class CacheException extends Error {}
+export class RedisException extends Error {}
 
-export class CacheConnectionException extends Error {}
+export class RedisConnectionException extends Error {}

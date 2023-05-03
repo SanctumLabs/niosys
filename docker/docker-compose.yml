@@ -99,7 +99,7 @@ services:
       - "redis-node-1:0.0.0.0"      
     volumes:
       - redisNode1:/data
-      - ./conf/redis/redis-node1.conf:/etc/redis/redis.conf
+      - ./conf/redis/users.acl:/etc/redis/users.acl
 
   redis-node-2:
     image: redis:7.0.0
@@ -489,8 +489,6 @@ networks:
   cockroachdb-network:
     driver: bridge
 
-  prefs-network:
-    driver: bridge
   redis-network:
     driver: bridge
 
