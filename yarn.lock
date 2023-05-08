@@ -9070,9 +9070,9 @@ node-machine-id@^1.1.12:
   integrity sha512-QNABxbrPa3qEIfrE6GOJ7BYIuignnJw7iQ2YPbc3Nla1HzRJjXzZOiikfF8m7eAMfichLt3M4VgLOetqgDmgGQ==
 
 node-rdkafka@^2.13.0:
-  version "2.15.0"
-  resolved "https://registry.yarnpkg.com/node-rdkafka/-/node-rdkafka-2.15.0.tgz#aaee6e9793229e7f029f014a1c44067f5f38d21c"
-  integrity sha512-LXeliPuuWC9QaeQL48RWbXz1AUl6M0JAbZJN800VHYMXO+jO7GBc97rtClBau+fMj2qxFiPw+d0IovIIcgaVdw==
+  version "2.16.0"
+  resolved "https://registry.yarnpkg.com/node-rdkafka/-/node-rdkafka-2.16.0.tgz#f67284fd5ecbd9d19ad5b67f4187f853a4e65ca6"
+  integrity sha512-xM1wu6f084AbNkUpteOSMiIHSPXZaXQWKoEuu9vAo45b/o0PQ21+STlXmY/YuJbhrleV6ypitfvvjNrRE3u8yw==
   dependencies:
     bindings "^1.3.1"
     nan "^2.17.0"
