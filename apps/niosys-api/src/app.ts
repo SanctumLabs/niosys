@@ -10,10 +10,12 @@ import PostgresDatabaseClient from '@postgresDbClient';
 import RedisClient from '@redisClient';
 import MongoDbClient from '@mongoDbClient';
 import logger from '@logger';
+import KafkaProducerClient from '@kafkaProducerClient';
 
 const postgresDb = new PostgresDatabaseClient();
 const redisClient = new RedisClient();
 const mongodb = new MongoDbClient();
+const kafkaProducerClient = new KafkaProducerClient();
 
 const {
   env: { port },
@@ -48,4 +50,6 @@ server
       logger.error(`Failed DocDb connection ${e}`);
       throw e;
     });
+
+    kafkaProducerClient.connect();
   });
