@@ -15,7 +15,6 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
   public constructor(@unmanaged() topicName: string, @unmanaged() partition: number) {
     this.topicName = topicName;
     this.partition = partition;
-    this.kafkaProducerClient.connect();
   }
 
   async publish(message: T): Promise<unknown> {
