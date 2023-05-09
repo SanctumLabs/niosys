@@ -4,31 +4,31 @@
 
 DELAY=25
 
-until mongo --host niosys-docdb-primary --eval "print(\"waited for connection\")"
+until mongo --host niosys-mongodb-primary --eval "print(\"waited for connection\")"
 do
     sleep 2
 done
 echo "Connection finished"
 echo "Creating replica set"
 
-mongo --host niosys-docdb-primary <<EOF
+mongo --host niosys-mongodb-primary <<EOF
 var config = {
     "_id": "dbrs",
     "version": 1,
     "members": [
         {
             "_id": 1,
-            "host": "niosys-docdb-primary:27017",
+            "host": "niosys-mongodb-primary:27017",
             "priority": 3
         },
         {
             "_id": 2,
-            "host": "niosys-docdb-secondary-one:27017",
+            "host": "niosys-mongodb-secondary-one:27017",
             "priority": 2
         },
         {
             "_id": 3,
-            "host": "niosys-docdb-secondary-two:27017",
+            "host": "niosys-mongodb-secondary-two:27017",
             "priority": 1
         }
     ]
