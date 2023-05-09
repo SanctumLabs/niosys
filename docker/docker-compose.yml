@@ -99,7 +99,7 @@ services:
       - "redis-node-1:0.0.0.0"      
     volumes:
       - redisNode1:/data
-      - ./conf/redis/users.acl:/etc/redis/users.acl
+      - ./conf/redis/redis-node2.conf:/etc/redis/redis.conf
 
   redis-node-2:
     image: redis:7.0.0
