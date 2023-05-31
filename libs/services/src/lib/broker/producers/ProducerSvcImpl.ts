@@ -12,6 +12,8 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
   @inject(types.KafkaProducerClient)
   private kafkaProducerClient!: KafkaProducerClient;
 
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
   public constructor(@unmanaged() topicName: string, @unmanaged() partition: number) {
     this.topicName = topicName;
     this.partition = partition;

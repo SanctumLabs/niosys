@@ -90,7 +90,7 @@ start-rabbitmq:
 
 # Starts 3 MongoDB services and a mongo client
 start-mongodb:
-	docker compose --profile mongodb up
+	docker compose --profile mongo up
 .PHONY: start-mongodb
 
 # Starts 3 Cockroach DB services and an initializer client

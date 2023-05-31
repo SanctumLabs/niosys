@@ -108,7 +108,7 @@ services:
     profiles:
       - redis
     build:
-      context: conf/redis
+      context: docker/conf/redis
     ports:
       - "7777:7777"
     networks:
@@ -634,7 +634,7 @@ services:
       - baruapepe
     depends_on:
       - rabbitmq-primary
-      - cache
+      - redis-node-1
       - baruapepe
       - baruapepe-email-worker
       - baruapepe-error-worker
