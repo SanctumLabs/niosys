@@ -1,0 +1,862 @@
+#Contains all the services that the application uses:
+#1. Database with CockroachDB with a replica of 3
+#2. Message Broker with Kafka: 3 Kafka brokers, 1 schema registry, 1 Kafka UI & 1 Zookeeper
+#4. Message Queue with RabbitMQ(split into a replica of 3)
+#5. Monitoring with Grafana and Prometheus & Zipkin for tracing
+#6. Redis with a replica set of 6
+#7. MongoDB with a replica of 3
+#8. Barua Pepe with workers 
+
+#Each has a separate profile: roachdb, kafka, redis, rabbitmq and monitoring.
+#
+#To only run the database:
+#docker compose --profile roachdb up
+#
+#To only run Kafka
+#docker compose up --profile kafka up
+#
+#To only run Monitoring
+#docker compose --profile monitoring up
+#
+#To run all the services
+#COMPOSE_PROFILES=roachdb,kafka,monitoring,redis,mongodb,baruapepe docker compose up
+#OR
+#docker compose --profile roachdb --profile kafka --profile monitoring up
+#Reference can be found here: https://docs.docker.com/compose/profiles/
+
+version: "3.8"
+
+services:
+
+  ########################################################################################################################################
+  # Cockroach DB
+  ########################################################################################################################################
+
+  cockroachdb1:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-primary-cockroachdb
+    hostname: niosys-primary-cockroachdb
+    profiles:
+      - roachdb
+    networks:
+      - cockroachdb-network
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    ports:
+      - 26257:26257
+      - 8080:8080
+    command: start --insecure --join=niosys-primary-cockroachdb,niosys-secondary-cockroachdb1,niosys-secondary-cockroachdb2
+    volumes:
+      - cockroachdb1:/cockroach/cockroach-data
+
+  cockroachdb2:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-secondary-cockroachdb1
+    hostname: niosys-secondary-cockroachdb1
+    profiles:
+      - roachdb
+    networks:
+      - cockroachdb-network
+    command: start --insecure --join=niosys-primary-cockroachdb,niosys-secondary-cockroachdb1,niosys-secondary-cockroachdb2
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    volumes:
+      - cockroachdb2:/cockroach/cockroach-data
+
+  cockroachdb3:
+    image: cockroachdb/cockroach:v22.1.5
+    container_name: niosys-secondary-cockroachdb2
+    hostname: niosys-secondary-cockroachdb2
+    profiles:
+      - roachdb
+    networks:
+      - cockroachdb-network
+    command: start --insecure --join=niosys-primary-cockroachdb,niosys-secondary-cockroachdb1,niosys-secondary-cockroachdb2
+    environment:
+      COCKROACH_USER: niosysUser
+      COCKROACH_PASSWORD: niosysPassword
+    volumes:
+      - cockroachdb3:/cockroach/cockroach-data
+
+  initcockroachdb:
+    image: cockroachdb/cockroach:v21.2.9
+    container_name: niosys-cockroachdb-init
+    profiles:
+      - roachdb
+    networks:
+      - cockroachdb-network
+    environment:
+      DATABASE_NAME: niosyscockroachdb
+      DATABASE_USER: niosysUser
+      DATABASE_PASSWORD: niosysPassword
+      DATABASE_HOST: niosys-primary-cockroachdb
+      DATABASE_PORT: 26257
+    command: |
+      sql --insecure --host=niosys-primary-cockroachdb:26257 --execute="CREATE DATABASE IF NOT EXISTS niosyscockroachdb; CREATE USER IF NOT EXISTS niosysUser;GRANT ALL ON DATABASE niosyscockroachdb TO niosysUser;"
+    depends_on:
+      - cockroachdb1
+
+  ########################################################################################################################################
+  # Redis
+  ########################################################################################################################################
+
+  redis-proxy:
+    container_name: niosys-redis-proxy
+    hostname: niosys-redis-proxy
+    profiles:
+      - redis
+    build:
+      context: conf/redis
+    ports:
+      - "7777:7777"
+    networks:
+      - redis-network
+    command: 'redis-cluster-proxy redis-node-1:6379 redis-node-2:6380 redis-node-3:6381 redis-node-4:6382 redis-node-5:6383 redis-node-6:6384'
+    depends_on:
+      - redis-cluster
+
+  redis-cluster:
+    image: redis:7.0.0
+    container_name: niosys-redis-cluster
+    command: redis-cli --cluster create redis-node-1:6379 redis-node-2:6380 redis-node-3:6381 redis-node-4:6382 redis-node-5:6383 redis-node-6:6384 --cluster-replicas 1 --cluster-yes
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    depends_on:
+      - redis-node-1
+      - redis-node-2
+      - redis-node-3
+      - redis-node-4
+      - redis-node-5
+      - redis-node-6
+
+  redis-node-1:
+    image: redis:7.0.0
+    hostname: redis-node-1
+    container_name: niosys-redis-node-1
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6379:6379
+    extra_hosts:
+      - "redis-node-1:0.0.0.0"
+    volumes:
+      - redisNode1:/data
+      - ./docker/conf/redis/redis-node2.conf:/etc/redis/redis.conf
+
+  redis-node-2:
+    image: redis:7.0.0
+    hostname: redis-node-2
+    container_name: niosys-redis-node-2
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6380:6380
+    extra_hosts:
+      - "redis-node-2:0.0.0.0"
+    volumes:
+      - redisNode2:/data
+      - ./docker/conf/redis/redis-node2.conf:/etc/redis/redis.conf
+
+  redis-node-3:
+    image: redis:7.0.0
+    hostname: redis-node-3
+    container_name: niosys-redis-node-3
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6381:6381
+    extra_hosts:
+      - "redis-node-3:0.0.0.0"
+    volumes:
+      - redisNode3:/data
+      - ./docker/conf/redis/redis-node3.conf:/etc/redis/redis.conf
+
+  redis-node-4:
+    image: redis:7.0.0
+    hostname: redis-node-4
+    container_name: niosys-redis-node-4
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6382:6382
+    extra_hosts:
+      - "redis-node-4:0.0.0.0"
+    volumes:
+      - redisNode4:/data
+      - ./docker/conf/redis/redis-node4.conf:/etc/redis/redis.conf
+
+  redis-node-5:
+    image: redis:7.0.0
+    hostname: redis-node-5
+    container_name: niosys-redis-node-5
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6383:6383
+    extra_hosts:
+      - "redis-node-5:0.0.0.0"
+    volumes:
+      - redisNode5:/data
+      - ./docker/conf/redis/redis-node5.conf:/etc/redis/redis.conf
+
+  redis-node-6:
+    image: redis:7.0.0
+    hostname: redis-node-6
+    container_name: niosys-redis-node-6
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    profiles:
+      - redis
+    networks:
+      - redis-network
+    ports:
+      - 6384:6384
+    extra_hosts:
+      - "redis-node-6:0.0.0.0"
+    volumes:
+      - redisNode6:/data
+      - ./docker/conf/redis/redis-node6.conf:/etc/redis/redis.conf
+
+  ########################################################################################################################################
+  # RabbitMQ
+  ########################################################################################################################################
+
+  rabbitmq-primary:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-rabbitmq-primary
+    hostname: niosys-rabbitmq-primary
+    profiles:
+      - rabbitmq
+    environment:
+      - RABBITMQ_ERLANG_COOKIE=cluster_cookie
+      - RABBITMQ_NODENAME=rabbitmq-primary
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmqOne:/var/lib/rabbitmq
+      - "./docker/conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./docker/conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+  rabbitmq-secondary-one:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-rabbitmq-secondary-one
+    hostname: niosys-rabbitmq-secondary-one
+    profiles:
+      - rabbitmq
+    depends_on:
+      - rabbitmq-primary
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: rabbitmq-secondary-one
+    volumes:
+      - rabbitmqTwo:/var/lib/rabbitmq
+      - "./docker/conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./docker/conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./docker/conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+  rabbitmq-secondary-two:
+    image: rabbitmq:3.7.9-management
+    container_name: niosys-rabbitmq-secondary-two
+    hostname: niosys-rabbitmq-secondary-two
+    profiles:
+      - rabbitmq
+    depends_on:
+      - rabbitmq-primary
+    environment:
+      RABBITMQ_ERLANG_COOKIE: cluster_cookie
+      RABBITMQ_NODENAME: rabbitmq-secondary-two
+    volumes:
+      - rabbitmqThree:/var/lib/rabbitmq
+      - "./docker/conf/rabbitmq/join_cluster.sh:/join_cluster.sh"
+      - "./docker/conf/rabbitmq/rabbitmq.config:/etc/rabbitmq/rabbitmq.config"
+      - "./docker/conf/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json"
+
+  ########################################################################################################################################
+  # Mongo DB
+  ########################################################################################################################################
+
+  mongodb-primary:
+    image: mongo:4.4.14
+    container_name: niosys-mongodb-primary
+    hostname: niosys-mongodb-primary
+    profiles:
+      - mongo
+    networks:
+      - mongodb-network
+    ports:
+      - "27017:27017"
+    links:
+      - mongodb-secondary-one
+      - mongodb-secondary-two
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint:
+      [
+        "/usr/bin/mongod",
+        "--bind_ip_all",
+        "--replSet",
+        "dbrs"
+      ]
+    extra_hosts:
+      - "niosys-mongodb-primary:0.0.0.0"
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - mongodb1:/data/db
+
+  mongodb-secondary-one:
+    image: mongo:4.4.14
+    container_name: niosys-mongodb-secondary-1
+    hostname: niosys-mongodb-secondary-one
+    networks:
+      - mongodb-network
+    profiles:
+      - mongo
+    ports:
+      - "27018:27017"
+    extra_hosts:
+      - "niosys-mongodb-secondary-one:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint:
+      [
+        "/usr/bin/mongod",
+        "--bind_ip_all",
+        "--replSet",
+        "dbrs"
+      ]
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - mongodb2:/data/db
+
+  mongodb-secondary-two:
+    image: mongo:4.4.14
+    container_name: niosys-mongodb-secondary-2
+    hostname: niosys-mongodb-secondary-two
+    profiles:
+      - mongo
+    networks:
+      - mongodb-network
+    ports:
+      - "27019:27017"
+    extra_hosts:
+      - "niosys-mongodb-secondary-two:0.0.0.0"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: niosysUser
+      MONGO_INITDB_ROOT_PASSWORD: niosysPassword
+      MONGO_INITDB_DATABASE: niosysdb
+      MONGO_INITDB_USER: niosysUser
+      MONGO_INITDB_PASSWORD: niosysPassword
+    entrypoint:
+      [
+        "/usr/bin/mongod",
+        "--bind_ip_all",
+        "--replSet",
+        "dbrs"
+      ]
+    healthcheck:
+      test: test $$(echo "rs.initiate().ok || rs.status().ok" | mongo -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD} --quiet) -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - mongodb3:/data/db
+
+  mongodb-client:
+    image: mongo:4.4.14
+    container_name: niosys-mongodb-client
+    hostname: niosys-mongodb-client
+    profiles:
+      - mongo
+    networks:
+      - mongodb-network
+    depends_on:
+      - mongodb-primary
+      - mongodb-secondary-one
+      - mongodb-secondary-two
+    volumes:
+      - ./docker/conf/mongo/rs-init.sh:/scripts/rs-init.sh
+    entrypoint:
+      - /scripts/rs-init.sh
+
+  ########################################################################################################################################
+  # Kafka
+  ########################################################################################################################################
+
+  kafka-zookeeper:
+    image: confluentinc/cp-zookeeper:7.1.0
+    hostname: niosys-kafka-zookeeper
+    container_name: niosys-kafka-zookeeper
+    profiles:
+      - kafka
+    networks:
+      - kafka-network
+    healthcheck:
+      test: echo stat | nc localhost 2181
+      interval: 10s
+      timeout: 10s
+      retries: 3
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_SERVER_ID: 1
+      ZOOKEEPER_INIT_LIMIT: 5
+      ZOOKEEPER_SYNC_LIMIT: 2
+      ZOOKEEPER_SERVERS: niosys-kafka-zookeeper:2888:3888
+    ports:
+      - "2181:2181"
+
+  kafka-broker1:
+    image: confluentinc/cp-kafka:7.1.0
+    container_name: niosys-kafka-broker1
+    hostname: niosys-kafka-broker1
+    profiles:
+      - kafka
+    networks:
+      - kafka-network
+    healthcheck:
+      test: ps augwwx | egrep [S]upportedKafka
+    ports:
+      # To learn about configuring Kafka for access across networks see
+      # https://www.confluent.io/blog/kafka-client-cannot-connect-to-broker-on-aws-on-docker-etc/
+      - "9091:9091"
+      - "29091:29091"
+    depends_on:
+      - kafka-zookeeper
+    volumes:
+      - kafkaBroker1:/var/lib/kafka/data
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'niosys-kafka-zookeeper:2181'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,DOCKER:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://niosys-kafka-broker1:19091,EXTERNAL://${DOCKER_HOST_IP:-127.0.0.1}:9091,DOCKER://host.docker.internal:29091
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
+
+  kafka-broker2:
+    image: confluentinc/cp-kafka:7.1.0
+    container_name: niosys-kafka-broker2
+    hostname: niosys-kafka-broker2
+    profiles:
+      - kafka
+    networks:
+      - kafka-network
+    healthcheck:
+      test: ps augwwx | egrep [S]upportedKafka
+    depends_on:
+      - kafka-zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    volumes:
+      - kafkaBroker2:/var/lib/kafka/data
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: niosys-kafka-zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,DOCKER:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://niosys-kafka-broker2:19092,EXTERNAL://${DOCKER_HOST_IP:-127.0.0.1}:9092,DOCKER://host.docker.internal:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
+
+  kafka-broker3:
+    image: confluentinc/cp-kafka:7.1.0
+    container_name: niosys-kafka-broker3
+    hostname: niosys-kafka-broker3
+    profiles:
+      - kafka
+    networks:
+      - kafka-network
+    healthcheck:
+      test: ps augwwx | egrep [S]upportedKafka
+    depends_on:
+      - kafka-zookeeper
+    ports:
+      - "9093:9093"
+      - "29093:29093"
+    volumes:
+      - kafkaBroker3:/var/lib/kafka/data
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: niosys-kafka-zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,DOCKER:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://niosys-kafka-broker3:19093,EXTERNAL://${DOCKER_HOST_IP:-127.0.0.1}:9093,DOCKER://host.docker.internal:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
+
+  kafka-schema-registry:
+    image: confluentinc/cp-schema-registry:7.1.0
+    hostname: niosys-kafka-schema-registry
+    container_name: niosys-kafka-schema-registry
+    profiles:
+      - kafka
+    networks:
+      - kafka-network
+    depends_on:
+      - kafka-zookeeper
+      - kafka-broker1
+      - kafka-broker2
+      - kafka-broker3
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: niosys-kafka-schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'PLAINTEXT://niosys-kafka-broker1:19091,PLAINTEXT://niosys-kafka-broker2:19092,PLAINTEXT://niosys-kafka-broker3:19093'
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: niosys-kafka-ui
+    profiles:
+      - kafka
+    environment:
+      KAFKA_CLUSTERS_0_NAME: niosys-kafka-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: niosys-kafka-broker1:29091
+      KAFKA_CLUSTERS_0_JMXPORT: 9999
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: "http://niosys-kafka-schema-registry:8081"
+    depends_on:
+      - kafka-zookeeper
+      - kafka-broker1
+      - kafka-broker2
+      - kafka-broker3
+    ports:
+      - "9001:8080"
+    networks:
+      - kafka-network
+
+  ########################################################################################################################################
+  # Monitoring
+  ########################################################################################################################################
+
+  # The zipkin process services the UI, and also exposes a POST endpoint that
+  # instrumentation can send trace data to. Scribe is disabled by default.
+  # Zipkin: http://localhost:9411
+  zipkin:
+    image: openzipkin/zipkin:2.23
+    container_name: niosys-zipkin
+    profiles:
+      - monitoring
+    ports:
+      # Port used for the Zipkin UI and HTTP Api
+      - "9411:9411"
+    environment:
+      JAVA_OPTS: "-Xms1024m -Xmx2048m -XX:+ExitOnOutOfMemoryError"
+    networks:
+      - kafka-network
+      - monitoring
+
+  # https://hub.docker.com/r/grafana/grafana
+  # http://localhost:3000
+  grafana:
+    image: grafana/grafana:9.2.1
+    container_name: seshat-grafana
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+    ports:
+      - "3000:3000"
+    profiles:
+      - monitoring
+    networks:
+      - monitoring
+    volumes:
+      - ${PWD}/docker/conf/monitoring/grafana/provisioning/datasources/grafana-datasource.yml:/etc/grafana/provisioning/datasources/grafana-datasource.yml
+      - ${PWD}/docker/conf/monitoring/grafana/provisioning/dashboards/grafana-dashboard.yml:/etc/grafana/provisioning/dashboards/grafana-dashboard.yml
+      - ${PWD}/docker/conf/monitoring/grafana/dashboards:/etc/grafana/dashboards
+    depends_on:
+      - prometheus
+
+  # https://hub.docker.com/r/prom/prometheus
+  # http://localhost:9090
+  prometheus:
+    image: prom/prometheus:v2.39.1
+    container_name: seshat-prometheus
+    profiles:
+      - monitoring
+    networks:
+      - monitoring
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${PWD}/docker/conf/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  ########################################################################################################################################
+  # Barua Pepe
+  ########################################################################################################################################
+  flower:
+    image: mher/flower:latest
+    container_name: niosys-barua-pepe-flower-dashboard
+    hostname: niosys-flower
+    profiles:
+      - baruapepe
+    depends_on:
+      - rabbitmq-primary
+      - cache
+      - baruapepe
+      - baruapepe-email-worker
+      - baruapepe-error-worker
+      - baruapepe-analytics-worker
+    environment:
+      CELERY_BROKER_URL: amqp://guest:guest@niosys-rabbitmq-primary:5672//
+      CELERY_RESULT_BACKEND: redis://niosys-cache:6379
+    ports:
+      - "5555:5555"
+
+  smtp:
+    image: mailhog/mailhog:latest
+    container_name: niosys-barua-pepe-smtp
+    hostname: niosys-smtp
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    profiles:
+      - baruapepe
+
+  baruapepe:
+    image: sanctumlabs/barua-pepe:latest
+    container_name: niosys-barua-pepe-api
+    hostname: niosys-baruapepe
+    profiles:
+      - baruapepe
+    depends_on:
+      - rabbitmq-primary
+      - smtp
+    environment:
+      - MAIL_SMTP_ENABLED=True
+      - MAIL_SERVER=smtp
+      - MAIL_PORT=1025
+      - MAIL_USE_TLS=False
+      - MAIL_USE_SSL=False
+      - MAIL_USERNAME=baruapepe
+      - MAIL_PASSWORD=baruapepe
+      - BROKER_USER=<guest
+      - BROKER_PASSWORD=guest
+      - BROKER_HOST=broker
+      - BROKER_PORT=5672
+      - BROKER_URL=amqp://guest:guest@niosys-rabbitmq-primary:5672//
+      - RESULT_BACKEND=redis://
+      - RESULT_BACKEND_USERNAME=barua-pepe
+      - RESULT_BACKEND_PASSWORD=barua-pepe
+      - RESULT_BACKEND_HOST=niosys-cache
+      - RESULT_BACKEND_PORT=6379
+      - USERNAME=barua-pepe-user
+      - PASSWORD=barua-pepe-password
+    ports:
+      - "5000:5000"
+
+  baruapepe-email-worker:
+    image: sanctumlabs/barua-pepe:latest
+    container_name: niosys-barua-pepe-email-worker
+    profiles:
+      - baruapepe
+    depends_on:
+      - rabbitmq-primary
+      - smtp
+    hostname: niosys-baruapepe-email-worker
+    command:
+      [
+        "celery",
+        "-A",
+        "app.worker.celery_app",
+        "worker",
+        "--events",
+        "-l",
+        "info",
+        "-n",
+        "barua-pepe-mailer-worker@%n",
+        "--concurrency=5",
+        "-Q",
+        "barua-queue"
+      ]
+    environment:
+      - MAIL_SMTP_ENABLED=True
+      - MAIL_SERVER=localhost
+      - MAIL_PORT=1025
+      - MAIL_USE_TLS=False
+      - MAIL_USE_SSL=False
+      - MAIL_USERNAME=baruapepe
+      - MAIL_PASSWORD=baruapepe
+      - BROKER_USER=guest
+      - BROKER_PASSWORD=guest
+      - BROKER_HOST=broker
+      - BROKER_PORT=5672
+      - BROKER_URL=amqp://guest:guest@niosys-rabbitmq-primary:5672//
+      - RESULT_BACKEND=redis://
+      - RESULT_BACKEND_USERNAME=default
+      - RESULT_BACKEND_PASSWORD=niosysPassword
+      - RESULT_BACKEND_HOST=niosys-cache
+      - RESULT_BACKEND_PORT=6379
+      - USERNAME=barua-pepe-user
+      - PASSWORD=barua-pepe-password
+
+  baruapepe-error-worker:
+    image: sanctumlabs/barua-pepe:latest
+    container_name: niosys-barua-pepe-error-worker
+    profiles:
+      - baruapepe
+    depends_on:
+      - rabbitmq-primary
+      - smtp
+    hostname: niosys-baruapepe-error-worker
+    command:
+      [
+        "celery",
+        "-A",
+        "app.worker.celery_app",
+        "worker",
+        "--events",
+        "-l",
+        "info",
+        "-n",
+        "barua-pepe-dlt-worker@%n",
+        "--concurrency=5",
+        "-Q",
+        "barua-error-queue"
+      ]
+    environment:
+      - MAIL_SMTP_ENABLED=True
+      - MAIL_SERVER=localhost
+      - MAIL_PORT=1025
+      - MAIL_USE_TLS=False
+      - MAIL_USE_SSL=False
+      - MAIL_USERNAME=baruapepe
+      - MAIL_PASSWORD=baruapepe
+      - BROKER_USER=guest
+      - BROKER_PASSWORD=guest
+      - BROKER_HOST=broker
+      - BROKER_PORT=5672
+      - BROKER_URL=amqp://guest:guest@niosys-rabbitmq-primary:5672//
+      - RESULT_BACKEND=redis://
+      - RESULT_BACKEND_USERNAME=default
+      - RESULT_BACKEND_PASSWORD=niosysPassword
+      - RESULT_BACKEND_HOST=niosys-cache
+      - RESULT_BACKEND_PORT=6379
+      - USERNAME=barua-pepe-user
+      - PASSWORD=barua-pepe-password
+
+  baruapepe-analytics-worker:
+    image: sanctumlabs/barua-pepe:latest
+    container_name: niosys-barua-pepe-analytics-worker
+    profiles:
+      - baruapepe
+    depends_on:
+      - rabbitmq-primary
+      - smtp
+    hostname: niosys-baruapepe-analytics-worker
+    command:
+      [
+        "celery",
+        "-A",
+        "app.worker.celery_app",
+        "worker",
+        "--events",
+        "-l",
+        "info",
+        "-n",
+        "barua-pepe-analytics-worker@%n",
+        "--concurrency=5",
+        "-Q",
+        "barua-analytics-queue"
+      ]
+    environment:
+      - MAIL_SMTP_ENABLED=True
+      - MAIL_SERVER=localhost
+      - MAIL_PORT=1025
+      - MAIL_USE_TLS=False
+      - MAIL_USE_SSL=False
+      - MAIL_USERNAME=baruapepe
+      - MAIL_PASSWORD=baruapepe
+      - BROKER_USER=guest
+      - BROKER_PASSWORD=guest
+      - BROKER_HOST=broker
+      - BROKER_PORT=5672
+      - BROKER_URL=amqp://guest:guest@niosys-rabbitmq-primary:5672//
+      - RESULT_BACKEND=redis://
+      - RESULT_BACKEND_USERNAME=default
+      - RESULT_BACKEND_PASSWORD=niosysPassword
+      - RESULT_BACKEND_HOST=niosys-cache
+      - RESULT_BACKEND_PORT=6379
+      - USERNAME=barua-pepe-user
+      - PASSWORD=barua-pepe-password
+
+########################################################################################################################################
+
+volumes:
+  cockroachdb1:
+  cockroachdb2:
+  cockroachdb3:
+  redisNode1:
+  redisNode2:
+  redisNode3:
+  redisNode4:
+  redisNode5:
+  redisNode6:
+  rabbitmqOne:
+  rabbitmqTwo:
+  rabbitmqThree:
+  mongodb1:
+  mongodb2:
+  mongodb3:
+  kafkaBroker1:
+  kafkaBroker2:
+  kafkaBroker3:
+
+
+networks:
+  mongodb-network:
+    driver: bridge
+
+  cockroachdb-network:
+    driver: bridge
+
+  redis-network:
+    driver: bridge
+
+  kafka-network:
+    driver: bridge
+
+  monitoring:
+    driver: bridge
