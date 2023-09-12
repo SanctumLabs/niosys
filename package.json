@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@hapi/joi": "^17.1.1",
+    "@sanctumlabs/messageschema": "^0.8.0",
     "@sentry/node": "^7.9.0",
     "@sentry/tracing": "^7.9.0",
     "amqplib": "^0.10.1",
