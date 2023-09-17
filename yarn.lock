@@ -2017,6 +2017,17 @@
     tmp "~0.2.1"
     tslib "^2.3.0"
 
+"@nrwl/devkit@15.9.7":
+  version "15.9.7"
+  resolved "https://registry.yarnpkg.com/@nrwl/devkit/-/devkit-15.9.7.tgz#14d19ec82ff4209c12147a97f1cdea05d8f6c087"
+  integrity sha512-Sb7Am2TMT8AVq8e+vxOlk3AtOA2M0qCmhBzoM1OJbdHaPKc0g0UgSnWRml1kPGg5qfPk72tWclLoZJ5/ut0vTg==
+  dependencies:
+    ejs "^3.1.7"
+    ignore "^5.0.4"
+    semver "7.5.4"
+    tmp "~0.2.1"
+    tslib "^2.3.0"
+
 "@nrwl/esbuild@15.8.6":
   version "15.8.6"
   resolved "https://registry.npmjs.org/@nrwl/esbuild/-/esbuild-15.8.6.tgz"
@@ -2033,15 +2044,15 @@
     tslib "^2.3.0"
 
 "@nrwl/eslint-plugin-nx@^15.8.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/eslint-plugin-nx/-/eslint-plugin-nx-15.9.6.tgz#9fed4cccff0f3c95830fde5f95af74fc3c00e4e5"
-  integrity sha512-xxazNZ+k9A4GPyfH3Rslr/ZkoURLwzmdkI8RwIPr2HBVQm8QdqqVBDXI310ByJZviYU112YwcNoLmJp/perkmQ==
+  version "15.9.7"
+  resolved "https://registry.yarnpkg.com/@nrwl/eslint-plugin-nx/-/eslint-plugin-nx-15.9.7.tgz#fbb7791abcf048d8f03faa2b9228814afa0e70c6"
+  integrity sha512-vbWayEFtTqIrpv32dc1cQeNpGeUATkQJc7It6SZDaJlp2JzNVe8kgFfSx4wbxfvzpRMIUmM/3s+J70/mABGsHw==
   dependencies:
-    "@nrwl/devkit" "15.9.6"
+    "@nrwl/devkit" "15.9.7"
     "@typescript-eslint/utils" "^5.36.1"
     chalk "^4.1.0"
     confusing-browser-globals "^1.0.9"
-    semver "7.3.4"
+    semver "7.5.4"
 
 "@nrwl/jest@15.9.6", "@nrwl/jest@^15.8.6":
   version "15.9.6"
