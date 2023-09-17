@@ -2077,13 +2077,24 @@
     tmp "~0.2.1"
     tslib "^2.3.0"
 
-"@nrwl/linter@15.9.6", "@nrwl/linter@^15.8.6":
+"@nrwl/linter@15.9.6":
   version "15.9.6"
   resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.9.6.tgz#d3e83f0b6bd2d7135289346aec36da7bfe9936a8"
   integrity sha512-hzeo4Yel/EWOJy7vXTQ2XqajsQEkn6uInVf3qli/+k2jplfH3Owjp5J7BOWS2TW3BsXjD2dXNEChl7Qq8+cPmw==
   dependencies:
     "@nrwl/devkit" "15.9.6"
     "@nrwl/js" "15.9.6"
+    "@phenomnomnominal/tsquery" "4.1.1"
+    tmp "~0.2.1"
+    tslib "^2.3.0"
+
+"@nrwl/linter@^15.8.6":
+  version "15.9.7"
+  resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.9.7.tgz#8cb2b02e945fdd461cdd8f52c470ab55c5ac0ab3"
+  integrity sha512-PSbdBodqpbw1jmCWGLB1kxKRM8wpbonhZ3V133aLwb8P9c4q0aN7b3Z9VvtNKSS9eaLxYLu50BGiOahMIf4VXg==
+  dependencies:
+    "@nrwl/devkit" "15.9.7"
+    "@nrwl/js" "15.9.7"
     "@phenomnomnominal/tsquery" "4.1.1"
     tmp "~0.2.1"
     tslib "^2.3.0"
