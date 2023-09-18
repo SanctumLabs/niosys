@@ -2064,15 +2064,15 @@
     tslib "^2.3.0"
 
 "@nrwl/eslint-plugin-nx@^15.8.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/eslint-plugin-nx/-/eslint-plugin-nx-15.9.6.tgz#9fed4cccff0f3c95830fde5f95af74fc3c00e4e5"
-  integrity sha512-xxazNZ+k9A4GPyfH3Rslr/ZkoURLwzmdkI8RwIPr2HBVQm8QdqqVBDXI310ByJZviYU112YwcNoLmJp/perkmQ==
+  version "15.9.7"
+  resolved "https://registry.yarnpkg.com/@nrwl/eslint-plugin-nx/-/eslint-plugin-nx-15.9.7.tgz#fbb7791abcf048d8f03faa2b9228814afa0e70c6"
+  integrity sha512-vbWayEFtTqIrpv32dc1cQeNpGeUATkQJc7It6SZDaJlp2JzNVe8kgFfSx4wbxfvzpRMIUmM/3s+J70/mABGsHw==
   dependencies:
-    "@nrwl/devkit" "15.9.6"
+    "@nrwl/devkit" "15.9.7"
     "@typescript-eslint/utils" "^5.36.1"
     chalk "^4.1.0"
     confusing-browser-globals "^1.0.9"
-    semver "7.3.4"
+    semver "7.5.4"
 
 "@nrwl/jest@15.9.6":
   version "15.9.6"
