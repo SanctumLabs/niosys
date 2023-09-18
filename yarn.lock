@@ -2445,7 +2445,7 @@
     yargs "^17.6.2"
     yargs-parser "21.1.1"
 
-"@nrwl/workspace@15.9.6", "@nrwl/workspace@^15.8.6":
+"@nrwl/workspace@15.9.6":
   version "15.9.6"
   resolved "https://registry.yarnpkg.com/@nrwl/workspace/-/workspace-15.9.6.tgz#af50f2a213e6a61127d8cdbbe85c3557c4725f1d"
   integrity sha512-Ahu8Uo7Nildyuijwav4wE5/c9vADj9Wy9oxOM+FY76g4mUktvbkIZi6HahhvTptbB4eyFzwjfVvP2gZd1jsObA==
@@ -2471,7 +2471,7 @@
     yargs "^17.6.2"
     yargs-parser "21.1.1"
 
-"@nrwl/workspace@15.9.7":
+"@nrwl/workspace@15.9.7", "@nrwl/workspace@^15.8.6":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/workspace/-/workspace-15.9.7.tgz#5df09b406f5c639baa6cb57bb4a091b17c5d138b"
   integrity sha512-tOYYReTgUtP66mtbl6rGfs83il6ywb99GIsyCGINWNBVuU3WE44Io0MCvfirDwlxwSIWouDr64qhGqqzTo3Z9g==
