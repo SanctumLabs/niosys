@@ -2979,9 +2979,9 @@
     "@types/node" "*"
 
 "@types/hapi__joi@^17.1.8":
-  version "17.1.10"
-  resolved "https://registry.yarnpkg.com/@types/hapi__joi/-/hapi__joi-17.1.10.tgz#d45dcd8fdf01ac72d259c460e14ea97036d56655"
-  integrity sha512-+We0kOukfhPcQv9yKvgJn3SFbCUvRir4Uvu1WuuFpysQlXGAH9lp675GHs9l8MxuhapYIq0dKLNVf/nEbe+G9A==
+  version "17.1.11"
+  resolved "https://registry.yarnpkg.com/@types/hapi__joi/-/hapi__joi-17.1.11.tgz#faf67349ee49dd18e0342ed395105d9fdcd51fd0"
+  integrity sha512-4dwljh5JJPdDOkddyT/nGBDxJ7tZvLzcUaeT3XS0QO+LaluN38t4hUnNx65o7f0lIeDC9BJ4+IDJwQaDOS0zGQ==
 
 "@types/helmet@^4.0.0":
   version "4.0.0"
