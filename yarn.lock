@@ -1978,13 +1978,6 @@
   dependencies:
     nx "15.8.6"
 
-"@nrwl/cli@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/cli/-/cli-15.9.6.tgz#b35edbff0e3189031eec51ddb43c422e36de99cb"
-  integrity sha512-cwMEQLTL47Tj+AfY1PyqU4NcA1rF/WW2eoqA9YR+BFReIQlCkodJBmuQ8xjLXnyfQtG8uzZ6vt/SKWzcghsccw==
-  dependencies:
-    nx "15.9.6"
-
 "@nrwl/cli@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/cli/-/cli-15.9.7.tgz#1db113f5cb1cfe63213097be1ece041eef33da1f"
@@ -1998,17 +1991,6 @@
   integrity sha512-yA5hBpeqoIlyEN5lUkejUrmB/5vfg+k6xoT4KhXnmj6bLPDGOYTuixg8k+iYrIAFIRMx0F8zYbYOYzXG3lmvHg==
   dependencies:
     "@phenomnomnominal/tsquery" "4.1.1"
-    ejs "^3.1.7"
-    ignore "^5.0.4"
-    semver "7.3.4"
-    tmp "~0.2.1"
-    tslib "^2.3.0"
-
-"@nrwl/devkit@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/devkit/-/devkit-15.9.6.tgz#3eee51bb3b2a357b8cbb747be4cb505dc5fa5548"
-  integrity sha512-+gPyrvcUmZMzyVadFSkgfQJItJV8xhydsPMNL1g+KBYu9EzsLG6bqlioJvsOFT8v3zcFrzvoF84imEDs/Cym9Q==
-  dependencies:
     ejs "^3.1.7"
     ignore "^5.0.4"
     semver "7.3.4"
@@ -2052,26 +2034,7 @@
     confusing-browser-globals "^1.0.9"
     semver "7.5.4"
 
-"@nrwl/jest@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/jest/-/jest-15.9.6.tgz#3ab1ffe7569b3a9170efc04af8bc2535d99141c2"
-  integrity sha512-Y2ztJwDpqddixZa8g+mVPQsFR0iDSeM7vPzb3ZKSkYyjXfjsOUifEZJ0BTGcokzmQoaPoLJ1L1XOGKhPkxgO4Q==
-  dependencies:
-    "@jest/reporters" "^29.4.1"
-    "@jest/test-result" "^29.4.1"
-    "@nrwl/devkit" "15.9.6"
-    "@nrwl/js" "15.9.6"
-    "@phenomnomnominal/tsquery" "4.1.1"
-    chalk "^4.1.0"
-    dotenv "~10.0.0"
-    identity-obj-proxy "3.0.0"
-    jest-config "^29.4.1"
-    jest-resolve "^29.4.1"
-    jest-util "^29.4.1"
-    resolve.exports "1.1.0"
-    tslib "^2.3.0"
-
-"@nrwl/jest@^15.8.6":
+"@nrwl/jest@15.9.7", "@nrwl/jest@^15.8.6":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/jest/-/jest-15.9.7.tgz#d130ad0de5044f897b9709de5acb28cdba2d3d05"
   integrity sha512-Uqv6DKwRoXdc77OYPkQRAj4c5v2o8anXjoJpgcQDaZi0KsDduw2s8qnrp7Mcq7M5xBi+HENRedsYrIRCORoruQ==
@@ -2104,34 +2067,6 @@
     "@babel/runtime" "^7.14.8"
     "@nrwl/devkit" "15.8.6"
     "@nrwl/workspace" "15.8.6"
-    "@phenomnomnominal/tsquery" "4.1.1"
-    babel-plugin-const-enum "^1.0.1"
-    babel-plugin-macros "^2.8.0"
-    babel-plugin-transform-typescript-metadata "^0.3.1"
-    chalk "^4.1.0"
-    fast-glob "3.2.7"
-    fs-extra "^11.1.0"
-    ignore "^5.0.4"
-    js-tokens "^4.0.0"
-    minimatch "3.0.5"
-    source-map-support "0.5.19"
-    tree-kill "1.2.2"
-    tslib "^2.3.0"
-
-"@nrwl/js@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/js/-/js-15.9.6.tgz#383ec42278423b180ab63aa2472a971ba37be1de"
-  integrity sha512-EAqBvErhwpejR3TN+mtYeogS0NlfUE3HCTzQpz9xSa1q2LqqMDN+taF7dUYLRVgJVsi9G016Fko8CB/Z2v3K8Q==
-  dependencies:
-    "@babel/core" "^7.15.0"
-    "@babel/plugin-proposal-class-properties" "^7.14.5"
-    "@babel/plugin-proposal-decorators" "^7.14.5"
-    "@babel/plugin-transform-runtime" "^7.15.0"
-    "@babel/preset-env" "^7.15.0"
-    "@babel/preset-typescript" "^7.15.0"
-    "@babel/runtime" "^7.14.8"
-    "@nrwl/devkit" "15.9.6"
-    "@nrwl/workspace" "15.9.6"
     "@phenomnomnominal/tsquery" "4.1.1"
     babel-plugin-const-enum "^1.0.1"
     babel-plugin-macros "^2.8.0"
@@ -2185,18 +2120,7 @@
     tmp "~0.2.1"
     tslib "^2.3.0"
 
-"@nrwl/linter@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.9.6.tgz#d3e83f0b6bd2d7135289346aec36da7bfe9936a8"
-  integrity sha512-hzeo4Yel/EWOJy7vXTQ2XqajsQEkn6uInVf3qli/+k2jplfH3Owjp5J7BOWS2TW3BsXjD2dXNEChl7Qq8+cPmw==
-  dependencies:
-    "@nrwl/devkit" "15.9.6"
-    "@nrwl/js" "15.9.6"
-    "@phenomnomnominal/tsquery" "4.1.1"
-    tmp "~0.2.1"
-    tslib "^2.3.0"
-
-"@nrwl/linter@^15.8.6":
+"@nrwl/linter@15.9.7", "@nrwl/linter@^15.8.6":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/linter/-/linter-15.9.7.tgz#8cb2b02e945fdd461cdd8f52c470ab55c5ac0ab3"
   integrity sha512-PSbdBodqpbw1jmCWGLB1kxKRM8wpbonhZ3V133aLwb8P9c4q0aN7b3Z9VvtNKSS9eaLxYLu50BGiOahMIf4VXg==
@@ -2208,16 +2132,16 @@
     tslib "^2.3.0"
 
 "@nrwl/node@^15.8.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/node/-/node-15.9.6.tgz#282d3c9fa72727df61d20bc7d90caf0f7ddc2afd"
-  integrity sha512-57w6XwbeR+wQOceOITCaTbXUP8RCD+Shfde4lTfDpzh0shvMR7JgptHmLsSRYx2l0lyhyFyHQJ/pA2zXWx/OXQ==
+  version "15.9.7"
+  resolved "https://registry.yarnpkg.com/@nrwl/node/-/node-15.9.7.tgz#ea2ddb1c5dfe0f543cbe4cc918a9f1cb795001d9"
+  integrity sha512-DjzbcmnpIw2VAxmcVFxwCHHZlSNR6mPz4wFZLQUHEWHR+svDMH1kXMf/eogZ9pzoHZt8q26RgHgsHSqYiBtL7g==
   dependencies:
-    "@nrwl/devkit" "15.9.6"
-    "@nrwl/jest" "15.9.6"
-    "@nrwl/js" "15.9.6"
-    "@nrwl/linter" "15.9.6"
-    "@nrwl/webpack" "15.9.6"
-    "@nrwl/workspace" "15.9.6"
+    "@nrwl/devkit" "15.9.7"
+    "@nrwl/jest" "15.9.7"
+    "@nrwl/js" "15.9.7"
+    "@nrwl/linter" "15.9.7"
+    "@nrwl/webpack" "15.9.7"
+    "@nrwl/workspace" "15.9.7"
     tslib "^2.3.0"
 
 "@nrwl/nx-cloud@16.4.0", "@nrwl/nx-cloud@latest":
@@ -2232,11 +2156,6 @@
   resolved "https://registry.yarnpkg.com/@nrwl/nx-darwin-arm64/-/nx-darwin-arm64-15.8.6.tgz#d5c7bf238cd6f555b49f5edc4b1831fba31f06f0"
   integrity sha512-8diQitlyjHxpkWcXNecd6T2ch8fHR7LOMaZg9+qgrt5AypWkEGf+UHMxTSNRObAiBGnoxySa+AL/UKVtpQ203Q==
 
-"@nrwl/nx-darwin-arm64@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-darwin-arm64/-/nx-darwin-arm64-15.9.6.tgz#e4a0f2989deb3b98018647b4f4977d499a2d4fba"
-  integrity sha512-9J2HLA6ePfVIoyymIQmwBm2cHvh0hdWuSVldHq3GSpL1tbWEUVwrLxRwcG1ryO2HCNPPb2Z9h8jrSd6BVgEMsA==
-
 "@nrwl/nx-darwin-arm64@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-darwin-arm64/-/nx-darwin-arm64-15.9.7.tgz#a2cb7390c782b8acf3bb8806a3002620226a933d"
@@ -2246,11 +2165,6 @@
   version "15.8.6"
   resolved "https://registry.npmjs.org/@nrwl/nx-darwin-x64/-/nx-darwin-x64-15.8.6.tgz"
   integrity sha512-h9/JULzPZTpt6oNpKMZLc1NGDu+CLyx91c8DJUh/hH0Zh/7dS9LFxe9jWeFIdh18iAu7ZAoktK2KJ5YhOrUYhA==
-
-"@nrwl/nx-darwin-x64@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-darwin-x64/-/nx-darwin-x64-15.9.6.tgz#647ff8d42345b898dbf434f27f34a526944ef4f7"
-  integrity sha512-QUbQYUxStLEDHndYFRxSH+Ir1ciezViy+kS9vfwsNLpBAfEE5kkoKk6Owv74gLQncTFB5/4vwkb7VT+LtVP/2w==
 
 "@nrwl/nx-darwin-x64@15.9.7":
   version "15.9.7"
@@ -2262,11 +2176,6 @@
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm-gnueabihf/-/nx-linux-arm-gnueabihf-15.8.6.tgz#7106ac1678412b1ceb0f3a98c19c7171500460c1"
   integrity sha512-Yp/YjzcIHW+OW4revPRZIt0Px9cKRsOL69FPLlYSxWuR/PD9SPeXWcbo3pKkjnIWIjOL2YT8z5cHiQ3bV1NVfw==
 
-"@nrwl/nx-linux-arm-gnueabihf@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm-gnueabihf/-/nx-linux-arm-gnueabihf-15.9.6.tgz#8358820446b16bfd782dc6fa75c760887ff14dda"
-  integrity sha512-IjwE1Q6wi4iww67uU5i8XIg9LXhwhOIVuDMQ28pB03kahwL87s0z/MvQ7yXISgskamkFEUzffI/Zei+OHYST3g==
-
 "@nrwl/nx-linux-arm-gnueabihf@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm-gnueabihf/-/nx-linux-arm-gnueabihf-15.9.7.tgz#e29f4d31afa903bfb4d0fd7421e19be1086eae87"
@@ -2276,11 +2185,6 @@
   version "15.8.6"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm64-gnu/-/nx-linux-arm64-gnu-15.8.6.tgz#ccfd0d4c04d70cf1d7ba6f021ae3bd97f63cbf86"
   integrity sha512-b+OenpPhhxqgaG6EFHRLfVGtAU4+UbKqOhv7DLLh5P7tX3RAQAtyrT6tVkfDRFYl6kgEme/I5ZrevcbaGyDO+w==
-
-"@nrwl/nx-linux-arm64-gnu@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm64-gnu/-/nx-linux-arm64-gnu-15.9.6.tgz#f1fdd502e62852703f04831ccd1dfafdba6a5f78"
-  integrity sha512-iqgUZMtD8UZx5IeOzGREcP+vQ98czdBh3NmevqVJPGSfFtV7QixsUnRPk5v15bbfSg97Z+/6c7KRb9HsUAl13Q==
 
 "@nrwl/nx-linux-arm64-gnu@15.9.7":
   version "15.9.7"
@@ -2292,11 +2196,6 @@
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm64-musl/-/nx-linux-arm64-musl-15.8.6.tgz#ebf2ab49a2fd6b6ac47c48cc20c77ca1737c815f"
   integrity sha512-F9D8moy+lfJQhVrZoY54vDwpigBgxQy4HB9PRmc6Ln9mIk3ouOvKNC99OjUYEO+ensHr9eMpsbghsRCjod//uw==
 
-"@nrwl/nx-linux-arm64-musl@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm64-musl/-/nx-linux-arm64-musl-15.9.6.tgz#6f1014fbba655962e91286401a26640348a3c913"
-  integrity sha512-9UA2X2n998brY5YBLqgVmL1Jf5qrlFXToDADhUrsN5kqhgd3TqPhdgSBXhzUfUeMVtq6Bm4mhVHzM3bK49jxZA==
-
 "@nrwl/nx-linux-arm64-musl@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-arm64-musl/-/nx-linux-arm64-musl-15.9.7.tgz#5d04913c4672a96cefa78491824620d8a8bcfd7f"
@@ -2306,11 +2205,6 @@
   version "15.8.6"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-x64-gnu/-/nx-linux-x64-gnu-15.8.6.tgz#a768e4dec29b2161a8050393bc6f1df24cf94c52"
   integrity sha512-an0zD6lKpblexazKssFvcfOx7BuGutwlrzmwScxISPXj5+ly99u+sYclDg2P56YRHYXIuYGBK0c0VWaJ91QIcw==
-
-"@nrwl/nx-linux-x64-gnu@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-x64-gnu/-/nx-linux-x64-gnu-15.9.6.tgz#e70e6c72015b47a683c12f95a8d7f83a4d5b8639"
-  integrity sha512-9Oe0BZJuf4lmeL3KV8woLL+NIauBFbMHmSgxhUKUWwNVC/VDJhDSkkUCTlM1R6lTj3KYrJzpZ9ymSuZM4ftd5g==
 
 "@nrwl/nx-linux-x64-gnu@15.9.7":
   version "15.9.7"
@@ -2322,11 +2216,6 @@
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-x64-musl/-/nx-linux-x64-musl-15.8.6.tgz#22b8963c1d2025f62006d07f59985d7036964aa3"
   integrity sha512-LOurlSuLf9LWdjvpHHIsHC0auxgMVrkeOFFCUJ3oVv/dN4uZ0vuNG98XM2E7fPDXDacBZIyKdx34KQlmFfBHsA==
 
-"@nrwl/nx-linux-x64-musl@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-x64-musl/-/nx-linux-x64-musl-15.9.6.tgz#83f6f11bf67b1625d2194de53588507da2a6ec5b"
-  integrity sha512-GNJDsmF0W7WOEnSbB9b/bOyS+Jl0S/zJEoGG0J9mpWTQCVx2HYvxl5EesTxO1Q/H2XmaraRNDS3xpk4l9ofo4w==
-
 "@nrwl/nx-linux-x64-musl@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-linux-x64-musl/-/nx-linux-x64-musl-15.9.7.tgz#2bec23c3696780540eb47fa1358dda780c84697f"
@@ -2337,11 +2226,6 @@
   resolved "https://registry.yarnpkg.com/@nrwl/nx-win32-arm64-msvc/-/nx-win32-arm64-msvc-15.8.6.tgz#8e5ffbb447540576715c5ad4539f85b2603710ba"
   integrity sha512-MvH84nLv1tdM96z92abeQd+tguY/zKC22AFHek9PSR1StUQzwwPu6rR7XDn3mggwnkLm11jTUXlk7wdbE5sldQ==
 
-"@nrwl/nx-win32-arm64-msvc@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-win32-arm64-msvc/-/nx-win32-arm64-msvc-15.9.6.tgz#e1fff1890dcfbc3e9402b147d1b5d4a9cb6396c5"
-  integrity sha512-kFl9naZtZcSbZEXcjCJJlxWZPcZdp5AW+FGKnRKcAU3rdcsghtnf9ErMhIWJEaIxjMURV6C0ddw9YZNSVCumGA==
-
 "@nrwl/nx-win32-arm64-msvc@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-win32-arm64-msvc/-/nx-win32-arm64-msvc-15.9.7.tgz#21b56ef3ab4190370effea71bd83fdc3e47ec69c"
@@ -2351,11 +2235,6 @@
   version "15.8.6"
   resolved "https://registry.yarnpkg.com/@nrwl/nx-win32-x64-msvc/-/nx-win32-x64-msvc-15.8.6.tgz#35488ded6d5208518acca3b59004078fa8e83e5c"
   integrity sha512-P0Sb4HJCeoeTvPFdUMKljRUIjzso0go36cn1Zpl+Z5CG/nbOvLlbnzh6rg15SRNu9OLWTHNPtyQIvKxjqEDoxg==
-
-"@nrwl/nx-win32-x64-msvc@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/nx-win32-x64-msvc/-/nx-win32-x64-msvc-15.9.6.tgz#dd13f82b75752cb65faa9f13cabb903b1619555a"
-  integrity sha512-omUJK6ZC6Ht5dPNxo+78hUAUhVVPsvjWhGoG1Et70rDhhNdY4c9BWU9vqmutWeDlr+ZlYNadtD/HPOikGVHfAw==
 
 "@nrwl/nx-win32-x64-msvc@15.9.7":
   version "15.9.7"
@@ -2369,13 +2248,6 @@
   dependencies:
     nx "15.8.6"
 
-"@nrwl/tao@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/tao/-/tao-15.9.6.tgz#d2c54e43a1e2069cd0834e7c06fcc9208c932b12"
-  integrity sha512-1NGREpUbm9gjLQNmEpyH4cwVJSTawVZaksUQcotJLuVoZ8Hglx4Wci4zgD5hjtR5IML4N7pE8uN2Q3osIcUiXw==
-  dependencies:
-    nx "15.9.6"
-
 "@nrwl/tao@15.9.7":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/tao/-/tao-15.9.7.tgz#c0e78c99caa6742762f7558f20d8524bc9015e97"
@@ -2383,52 +2255,7 @@
   dependencies:
     nx "15.9.7"
 
-"@nrwl/webpack@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/webpack/-/webpack-15.9.6.tgz#bfd9ba13fde655047aa0ce6dfe89c4ff2c780bdc"
-  integrity sha512-aFTJet3J86mM8qI1MJ3ich81b1y+T2M21Yn8Fbs/8tq4il8txZMc4pbgzf/dWdi6ZDdmSn67UggoX2LkZvcAZg==
-  dependencies:
-    "@babel/core" "^7.15.0"
-    "@nrwl/devkit" "15.9.6"
-    "@nrwl/js" "15.9.6"
-    "@nrwl/workspace" "15.9.6"
-    autoprefixer "^10.4.9"
-    babel-loader "^9.1.2"
-    chalk "^4.1.0"
-    copy-webpack-plugin "^10.2.4"
-    css-loader "^6.4.0"
-    css-minimizer-webpack-plugin "^3.4.1"
-    dotenv "~10.0.0"
-    file-loader "^6.2.0"
-    fork-ts-checker-webpack-plugin "7.2.13"
-    less "4.1.3"
-    less-loader "11.1.0"
-    license-webpack-plugin "^4.0.2"
-    loader-utils "^2.0.3"
-    mini-css-extract-plugin "~2.4.7"
-    parse5 "4.0.0"
-    postcss "^8.4.14"
-    postcss-import "~14.1.0"
-    postcss-loader "^6.1.1"
-    rxjs "^6.5.4"
-    sass "^1.42.1"
-    sass-loader "^12.2.0"
-    source-map-loader "^3.0.0"
-    style-loader "^3.3.0"
-    stylus "^0.55.0"
-    stylus-loader "^7.1.0"
-    terser-webpack-plugin "^5.3.3"
-    ts-loader "^9.3.1"
-    ts-node "10.9.1"
-    tsconfig-paths "^4.1.2"
-    tsconfig-paths-webpack-plugin "4.0.0"
-    tslib "^2.3.0"
-    webpack "^5.75.0"
-    webpack-dev-server "^4.9.3"
-    webpack-node-externals "^3.0.0"
-    webpack-subresource-integrity "^5.1.0"
-
-"@nrwl/webpack@^15.8.6":
+"@nrwl/webpack@15.9.7", "@nrwl/webpack@^15.8.6":
   version "15.9.7"
   resolved "https://registry.yarnpkg.com/@nrwl/webpack/-/webpack-15.9.7.tgz#02b0149bf9d93cafaae76da77de24a0316a8bbbd"
   integrity sha512-sFLl+9pgZexFrs1fLO05Bctji7E0kKsr8x7nM4EmB9Tb892JWaGvOCTfoklRoZ+YyI2xpOqAhKiwNcm2X9A9dw==
@@ -2496,32 +2323,6 @@
     open "^8.4.0"
     rxjs "^6.5.4"
     semver "7.3.4"
-    tmp "~0.2.1"
-    tslib "^2.3.0"
-    yargs "^17.6.2"
-    yargs-parser "21.1.1"
-
-"@nrwl/workspace@15.9.6":
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/@nrwl/workspace/-/workspace-15.9.6.tgz#af50f2a213e6a61127d8cdbbe85c3557c4725f1d"
-  integrity sha512-Ahu8Uo7Nildyuijwav4wE5/c9vADj9Wy9oxOM+FY76g4mUktvbkIZi6HahhvTptbB4eyFzwjfVvP2gZd1jsObA==
-  dependencies:
-    "@nrwl/devkit" "15.9.6"
-    "@parcel/watcher" "2.0.4"
-    chalk "^4.1.0"
-    chokidar "^3.5.1"
-    cli-cursor "3.1.0"
-    cli-spinners "2.6.1"
-    dotenv "~10.0.0"
-    figures "3.2.0"
-    flat "^5.0.2"
-    glob "7.1.4"
-    ignore "^5.0.4"
-    minimatch "3.0.5"
-    npm-run-path "^4.0.1"
-    nx "15.9.6"
-    open "^8.4.0"
-    rxjs "^6.5.4"
     tmp "~0.2.1"
     tslib "^2.3.0"
     yargs "^17.6.2"
@@ -9163,57 +8964,6 @@ nx@15.8.6:
     "@nrwl/nx-linux-x64-musl" "15.8.6"
     "@nrwl/nx-win32-arm64-msvc" "15.8.6"
     "@nrwl/nx-win32-x64-msvc" "15.8.6"
-
-nx@15.9.6:
-  version "15.9.6"
-  resolved "https://registry.yarnpkg.com/nx/-/nx-15.9.6.tgz#f14a02a7ac4f2fb61ef83198e8c2756660eca0f7"
-  integrity sha512-lUICyOgcPTfGYNZpjpQP7ug669IomfssTzz68r+j83SpYKc6UuZrQMqazYenTFPJzEvG5FKGXOfFyONoLe36zQ==
-  dependencies:
-    "@nrwl/cli" "15.9.6"
-    "@nrwl/tao" "15.9.6"
-    "@parcel/watcher" "2.0.4"
-    "@yarnpkg/lockfile" "^1.1.0"
-    "@yarnpkg/parsers" "3.0.0-rc.46"
-    "@zkochan/js-yaml" "0.0.6"
-    axios "^1.0.0"
-    chalk "^4.1.0"
-    cli-cursor "3.1.0"
-    cli-spinners "2.6.1"
-    cliui "^7.0.2"
-    dotenv "~10.0.0"
-    enquirer "~2.3.6"
-    fast-glob "3.2.7"
-    figures "3.2.0"
-    flat "^5.0.2"
-    fs-extra "^11.1.0"
-    glob "7.1.4"
-    ignore "^5.0.4"
-    js-yaml "4.1.0"
-    jsonc-parser "3.2.0"
-    lines-and-columns "~2.0.3"
-    minimatch "3.0.5"
-    npm-run-path "^4.0.1"
-    open "^8.4.0"
-    semver "7.3.4"
-    string-width "^4.2.3"
-    strong-log-transformer "^2.1.0"
-    tar-stream "~2.2.0"
-    tmp "~0.2.1"
-    tsconfig-paths "^4.1.2"
-    tslib "^2.3.0"
-    v8-compile-cache "2.3.0"
-    yargs "^17.6.2"
-    yargs-parser "21.1.1"
-  optionalDependencies:
-    "@nrwl/nx-darwin-arm64" "15.9.6"
-    "@nrwl/nx-darwin-x64" "15.9.6"
-    "@nrwl/nx-linux-arm-gnueabihf" "15.9.6"
-    "@nrwl/nx-linux-arm64-gnu" "15.9.6"
-    "@nrwl/nx-linux-arm64-musl" "15.9.6"
-    "@nrwl/nx-linux-x64-gnu" "15.9.6"
-    "@nrwl/nx-linux-x64-musl" "15.9.6"
-    "@nrwl/nx-win32-arm64-msvc" "15.9.6"
-    "@nrwl/nx-win32-x64-msvc" "15.9.6"
 
 nx@15.9.7:
   version "15.9.7"
