@@ -4,7 +4,7 @@ import types from '@di/modules';
 import logger from '@logger';
 import { Worker } from '@core';
 import RabbitMqClient from '@rabbitMqClient';
-import CacheClient from '@cacheClient';
+import RedisClient from '@redisClient';
 import hashFn from 'libs/utils/src/lib/hash/hash';
 
 @injectable()
@@ -16,8 +16,8 @@ export default abstract class WorkerImpl implements Worker {
   @inject(types.RabbitMqClient)
   private rabbitMqClient!: RabbitMqClient;
 
-  @inject(types.CacheClient)
-  private cacheClient!: CacheClient;
+  @inject(types.RedisClient)
+  private redisClient!: RedisClient;
 
   public constructor(
     @unmanaged() queueName: string,
@@ -56,7 +56,7 @@ export default abstract class WorkerImpl implements Worker {
             const hash = hashFn(message);
 
             // query cache for hash;
-            const existingMessage = await this.cacheClient.get(hash);
+            const existingMessage = await this.redisClient.get(hash);
 
             if (existingMessage) {
               // if hash exists, discard message
@@ -64,7 +64,7 @@ export default abstract class WorkerImpl implements Worker {
               return;
             } else {
               // else process message;
-              await this.cacheClient.set(hash, message.content);
+              await this.redisClient.set(hash, message.content);
               await this.process(message);
             }
 
