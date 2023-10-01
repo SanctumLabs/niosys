@@ -2538,17 +2538,17 @@
   integrity sha512-IFjIgTusQym2B5IZJG3XKr5llka7ey84fw/NOYqESP5WUfQs9zz1ww/9+qoz4ka/S6KcGBodzlCeZ5UImKbscg==
 
 "@sanctumlabs/messageschema@^0.8.0":
-  version "0.8.0"
-  resolved "https://registry.yarnpkg.com/@sanctumlabs/messageschema/-/messageschema-0.8.0.tgz#3ef73eeb5a995c2047035a05dc8fe8f41ac3d4e4"
-  integrity sha512-MIWet5rtnACLGvh1wJUJBA09NScLrvYbyJ2yShXkbjc60CaLNpIb5K1qr1QW5v0tDS9NfYjz/AYEs97/J+CvyQ==
+  version "0.8.1"
+  resolved "https://registry.yarnpkg.com/@sanctumlabs/messageschema/-/messageschema-0.8.1.tgz#e51e8f36356b2b9761ab9226e121a2638cec484d"
+  integrity sha512-6nrLfFzZUAq8zruT+93SPm3XCbR07715u2nvHj9a6NsKQTh8phwPg3YtMjv78seXMmobcITJjX67wEOXrg+fTA==
   dependencies:
     "@bufbuild/protobuf" "^1.3.0"
     google-protobuf "^3.21.2"
 
-"@sentry-internal/tracing@7.68.0":
-  version "7.68.0"
-  resolved "https://registry.yarnpkg.com/@sentry-internal/tracing/-/tracing-7.68.0.tgz#cb83a797baa671702cf43caf2280868850a0ef04"
-  integrity sha512-nNKS/q21+Iqzxs2K7T/l3dZi8Z9s/uxsAazpk2AYhFzx9mFnPj1Xfe3dgbFoygNifE+IrpUuldr6D5HQamTDPQ==
+"@sentry-internal/tracing@7.69.0":
+  version "7.69.0"
+  resolved "https://registry.yarnpkg.com/@sentry-internal/tracing/-/tracing-7.69.0.tgz#8d8eb740b72967b6ba3fdc0a5173aa55331b7d35"
+  integrity sha512-4BgeWZUj9MO6IgfO93C9ocP3+AdngqujF/+zB2rFdUe+y9S6koDyUC7jr9Knds/0Ta72N/0D6PwhgSCpHK8s0Q==
   dependencies:
     "@sentry/core" "7.69.0"
     "@sentry/types" "7.69.0"
@@ -4133,6 +4133,11 @@ buildcheck@0.0.3:
   version "0.0.3"
   resolved "https://registry.npmjs.org/buildcheck/-/buildcheck-0.0.3.tgz"
   integrity sha512-pziaA+p/wdVImfcbsZLNF32EiWyujlQLwolMqUQE8xpKNOH7KmZQaY8sXN7DGOEzPAElo9QTaeNRfGnf3iOJbA==
+
+bun-types@^1.0.1:
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.0.3.tgz#a39cab751be5c881bf757afc5d9e9c7ff7a797d8"
+  integrity sha512-XlyKVdYCHa7K5PHYGcwOVOrGE/bMnLS51y7zFA3ZAAXyiQ6dTaNXNCWTTufgII/6ruN770uhAXphQmzvU/r2fQ==
 
 byline@^5.0.0:
   version "5.0.0"
