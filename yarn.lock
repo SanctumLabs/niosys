@@ -2538,9 +2538,9 @@
   integrity sha512-IFjIgTusQym2B5IZJG3XKr5llka7ey84fw/NOYqESP5WUfQs9zz1ww/9+qoz4ka/S6KcGBodzlCeZ5UImKbscg==
 
 "@sanctumlabs/messageschema@^0.8.0":
-  version "0.8.0"
-  resolved "https://registry.yarnpkg.com/@sanctumlabs/messageschema/-/messageschema-0.8.0.tgz#3ef73eeb5a995c2047035a05dc8fe8f41ac3d4e4"
-  integrity sha512-MIWet5rtnACLGvh1wJUJBA09NScLrvYbyJ2yShXkbjc60CaLNpIb5K1qr1QW5v0tDS9NfYjz/AYEs97/J+CvyQ==
+  version "0.8.1"
+  resolved "https://registry.yarnpkg.com/@sanctumlabs/messageschema/-/messageschema-0.8.1.tgz#e51e8f36356b2b9761ab9226e121a2638cec484d"
+  integrity sha512-6nrLfFzZUAq8zruT+93SPm3XCbR07715u2nvHj9a6NsKQTh8phwPg3YtMjv78seXMmobcITJjX67wEOXrg+fTA==
   dependencies:
     "@bufbuild/protobuf" "^1.3.0"
     google-protobuf "^3.21.2"
