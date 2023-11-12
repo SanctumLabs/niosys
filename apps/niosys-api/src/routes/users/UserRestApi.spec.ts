@@ -1,20 +1,20 @@
 import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
-import { cleanUpMetadata } from 'inversify-express-utils';
-import { GetUserById, RegisterUser, RegisterUserRequest } from '@domain';
+// import { cleanUpMetadata } from 'inversify-express-utils';
+import { GetUserById, RegisterUserSvc } from '@domain';
 import logger from '@logger';
 import UserRestApi from './UserRestApi';
 import { agent } from '../../test/supertest.utils';
 
 describe('UserRestApi', () => {
-  const mockRegisterUser = mock<RegisterUser>();
+  const mockRegisterUser = mock<RegisterUserSvc>();
   const mockGetUserById = mock<GetUserById>();
   const userRestApi = new UserRestApi(mockRegisterUser, mockGetUserById);
 
   beforeEach(() => {
     // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
-    cleanUpMetadata();
+    // cleanUpMetadata();
   });
 
   afterEach(() => {
@@ -37,9 +37,10 @@ describe('UserRestApi', () => {
           middleName: fakeMiddleName,
           lastName: fakeLastName,
           email: fakeEmail,
+          phoneNumber: fakePhoneNumber,
         };
 
-        agent.post('/users').send(userRegistrationRequest).expect(400, done);
+        agent.post('/users/register').send(userRegistrationRequest).expect(400, done);
 
         // await expect(userRestApi.registerUser(userRegistrationRequest, {})).rejects.toThrowError();
 

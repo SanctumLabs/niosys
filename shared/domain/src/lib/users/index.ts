@@ -1,5 +1,5 @@
 import GetUserById from './getuserbyid';
-import RegisterUser, { RegisterUserRequest } from './registeruser';
+import RegisterUserSvc, { RegisterUserRequest } from './registeruser';
 import GetUserPrefs from './preferences/getUserPrefs';
 import UpdateUserPrefs from './preferences/updateUserPrefs';
 import UserPreferencesRepo from './UserPreferencesRepo';
@@ -7,7 +7,7 @@ import UserRepository from './UserRepository';
 
 export {
   GetUserById,
-  RegisterUser,
+  RegisterUserSvc,
   RegisterUserRequest,
   GetUserPrefs,
   UpdateUserPrefs,

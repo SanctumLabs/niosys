@@ -4,7 +4,7 @@ import config from '@envConfig';
 import {
   SendEmail,
   SendSms,
-  RegisterUser,
+  RegisterUserSvc,
   GetUserById,
   RegisterDevice,
   GetDeviceById,
@@ -78,7 +78,7 @@ container.bind<UserPreferencesRepo>(modules.UserPreferencesRepository).to(UserPr
 container.bind<DeviceRepository>(modules.DeviceRepository).to(DeviceRepositoryImpl);
 container.bind<DatabaseRepository<DeviceModel>>(modules.DeviceDatabaseRepository).to(DatabaseRepository);
 container.bind<NotificationRepository>(modules.NotificationRepository).to(NotificationRepoImpl);
-container.bind<RegisterUser>(modules.RegisterUser).to(RegisterUser);
+container.bind<RegisterUserSvc>(modules.RegisterUser).to(RegisterUserSvc);
 container.bind<GetUserById>(modules.GetUserById).to(GetUserById);
 container.bind<RegisterDevice>(modules.RegisterDevice).to(RegisterDevice);
 container.bind<GetDeviceById>(modules.GetDeviceById).to(GetDeviceById);

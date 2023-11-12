@@ -9,7 +9,7 @@ import UseCase from '../../UseCase';
 import RegisterUserRequest from './RegisterUserRequest';
 
 @injectable()
-export default class RegisterUser implements UseCase<RegisterUserRequest, Promise<User>> {
+export default class RegisterUserSvc implements UseCase<RegisterUserRequest, Promise<User>> {
   private userRepo: UserRepository;
 
   constructor(@inject(types.UserRepository) userRepo: UserRepository) {

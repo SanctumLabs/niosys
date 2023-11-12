@@ -14,15 +14,15 @@ import UserMapper from './Mapper';
 import BaseRestApi from '../BaseRestApi';
 import { userRegistrationRequestSchema } from './userapi.schema';
 import { schemaValidator } from '../../utils/validator';
-import { GetUserById, RegisterUser, RegisterUserRequest } from '@domain';
+import { GetUserById, RegisterUserSvc, RegisterUserRequest } from '@domain';
 
 @controller(`/users`)
 export default class UserRestApi extends BaseRestApi {
-  private registerUserSvc: RegisterUser;
+  private registerUserSvc: RegisterUserSvc;
   private getUserByIdSvc: GetUserById;
 
   constructor(
-    @inject(types.RegisterUser) registerUser: RegisterUser,
+    @inject(types.RegisterUser) registerUser: RegisterUserSvc,
     @inject(types.GetUserById) getUserById: GetUserById,
   ) {
     super();
@@ -39,6 +39,7 @@ export default class UserRestApi extends BaseRestApi {
       schemaValidator(userRegistrationRequestSchema, payload);
     } catch (error) {
       this.badRequest((error as Error).message);
+      return;
     }
 
     const { userId, firstName, middleName, lastName, email, phoneNumber, devices } = payload;

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { ProducerSvc } from '@core';
 import KafkaProducerClient from '@kafkaProducerClient';
 import { inject, injectable, unmanaged } from 'inversify';
@@ -7,15 +8,26 @@ import logger from '@logger';
 @injectable()
 export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
   private topicName: string;
+  private retryTopicName?: string | undefined;
+  private deadLetterTopicName?: string | undefined;
   private partition: number;
 
   @inject(types.KafkaProducerClient)
   private kafkaProducerClient!: KafkaProducerClient;
 
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  public constructor(@unmanaged() topicName: string, @unmanaged() partition: number) {
+  public constructor(
+    // @ts-ignore
+    @unmanaged() topicName: string,
+    // @ts-ignore
+    @unmanaged() partition: number,
+    // @ts-ignore
+    @unmanaged() retryTopicName?: string,
+    // @ts-ignore
+    @unmanaged() deadLetterTopicName?: string,
+  ) {
     this.topicName = topicName;
+    this.retryTopicName = retryTopicName;
+    this.deadLetterTopicName = deadLetterTopicName;
     this.partition = partition;
   }
 
@@ -27,6 +39,7 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
     const payload = JSON.stringify(message);
     const messageBuffer = Buffer.from(payload);
 
+    // retry publishing message 3 times before failing & dumping to dead letter topic
     try {
       this.kafkaProducerClient.produce(
         this.topicName,
