@@ -6494,9 +6494,9 @@ google-gax@^3.5.7:
     retry-request "^5.0.0"
 
 google-libphonenumber@^3.2.30:
-  version "3.2.35"
-  resolved "https://registry.yarnpkg.com/google-libphonenumber/-/google-libphonenumber-3.2.35.tgz#887bbac68b0e13c6a3a52e3971129b320ceb1759"
-  integrity sha512-en9hgw54urlwBT0F+IULsJmdpeLpq5aQoTONIdp5jVIRviONPMfplUKdaCPBrHBlZNm49iVuZGR/V05IWqlvLQ==
+  version "3.2.37"
+  resolved "https://registry.yarnpkg.com/google-libphonenumber/-/google-libphonenumber-3.2.37.tgz#95a047a375ceecde3e582d94accb4f9949dc8c8e"
+  integrity sha512-wPMMLKqhG/lSXnqC7ZyVfFxL0TS45PMm99dQwUC6kQrEEvlRVPPUzXqmEwsrMxVICsoy8PxBpDG66WUfP7IHSg==
 
 google-p12-pem@^4.0.0:
   version "4.0.0"
