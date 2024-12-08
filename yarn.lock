@@ -6979,9 +6979,9 @@ interpret@^2.2.0:
   integrity sha512-Ju0Bz/cEia55xDwUWEa8+olFpCiQoypjnQySseKtmjNrnps3P+xfpUmGr90T7yjlVJmOtybRvPXhKMbHr+fWnw==
 
 inversify-express-utils@^6.4.3:
-  version "6.4.8"
-  resolved "https://registry.yarnpkg.com/inversify-express-utils/-/inversify-express-utils-6.4.8.tgz#a6a7131b1f195d03948159b1cbc495d40166d050"
-  integrity sha512-8jSY7oeXMV2VAVDe6NgQ4B3++RDjPypxGwq5ORbVlE3gtxSWIA1tOHT9qMJX7lyUrXcb4Q3uJ6uJ6+xOKpvUDg==
+  version "6.4.9"
+  resolved "https://registry.yarnpkg.com/inversify-express-utils/-/inversify-express-utils-6.4.9.tgz#f56a38a00cbca1e1e36063a6ae5fcd980d8b1015"
+  integrity sha512-8k5IHqG815T29nk0iayKd6yGSontyjPBGIPrsNt/Lb152OXo/g6SgRpfFqonTp4XKCOGMwqdPo71lMTEK9iTdw==
   dependencies:
     http-status-codes "2.3.0"
 
