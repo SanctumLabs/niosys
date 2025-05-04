@@ -4274,9 +4274,9 @@ buildcheck@0.0.3:
   integrity sha512-pziaA+p/wdVImfcbsZLNF32EiWyujlQLwolMqUQE8xpKNOH7KmZQaY8sXN7DGOEzPAElo9QTaeNRfGnf3iOJbA==
 
 bun-types@^1.0.1:
-  version "1.2.10"
-  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.2.10.tgz#427434d30165462f576b8986d54b49d866bc37da"
-  integrity sha512-b5ITZMnVdf3m1gMvJHG+gIfeJHiQPJak0f7925Hxu6ZN5VKA8AGy4GZ4lM+Xkn6jtWxg5S3ldWvfmXdvnkp3GQ==
+  version "1.2.11"
+  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.2.11.tgz#98b480e0271b1ea6f0161db2712a359e5b3828fe"
+  integrity sha512-dbkp5Lo8HDrXkLrONm6bk+yiiYQSntvFUzQp0v3pzTAsXk6FtgVMjdQ+lzFNVAmQFUkPQZ3WMZqH5tTo+Dp/IA==
   dependencies:
     "@types/node" "*"
 
