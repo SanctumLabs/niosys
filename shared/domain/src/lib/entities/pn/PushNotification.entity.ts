@@ -56,26 +56,26 @@ export default class PushNotificationEntity extends Entity<PushNotificationProps
   }
 
   get token(): string {
-    return this.entity.token;
+    return this.props.token;
   }
 
   get title(): string {
-    return this.entity.title;
+    return this.props.title;
   }
 
   get message(): string {
-    return this.entity.message;
+    return this.props.message;
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 
   get status(): DeliveryStatus {
-    return this.entity.status || DeliveryStatus.UNKNOWN;
+    return this.props.status || DeliveryStatus.UNKNOWN;
   }
 }

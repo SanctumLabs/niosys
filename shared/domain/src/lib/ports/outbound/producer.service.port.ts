@@ -2,10 +2,10 @@
  * Producer service implementation.
  * Implementations can use any underlying technology or client
  */
-export default interface ProducerSvc {
+export default interface ProducerService {
   /**
    * Publishes a message to a broker topic or queue
-   * @param e Message to send
+   * @param message Message to send
    */
-  publish(e: unknown): Promise<unknown>;
+  publish(message: unknown): Promise<unknown>;
 }

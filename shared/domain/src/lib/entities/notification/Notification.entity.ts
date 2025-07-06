@@ -1,28 +1,17 @@
 import { AggregateRoot, UniqueEntityId } from '@entities';
 import { Guard } from '@utils';
-import { Email } from '../email';
-import { PushNotificationEntity } from '../pn';
-import { Sms } from '../sms';
+import { CommonNotificationProps } from '../types';
+import DeliveryAttemptEntity from '../delivery';
 
-type NotificationProps = {
-  userId: string;
-  type: string;
-  channels: {
-    email: Email;
-    sms?: Sms;
-    push?: PushNotificationEntity;
-  };
-  attempts?: number;
-  createdOn?: Date;
-  updatedOn?: Date;
-};
+export type NotificationEntityProps = {
+} & CommonNotificationProps;
 
-export default class Notification extends AggregateRoot<NotificationProps> {
-  private constructor(props: NotificationProps, id?: UniqueEntityId) {
+export default class NotificationEntity extends AggregateRoot<NotificationEntityProps> {
+  constructor(props: NotificationEntityProps, id?: UniqueEntityId) {
     super(props, id);
   }
 
-  public static create(props: NotificationProps, id?: UniqueEntityId): Notification {
+  public static create(props: NotificationEntityProps, id?: UniqueEntityId): NotificationEntity {
     const entityResult = Guard.againstNullOrUndefinedBulk([
       { argument: props.userId, argumentName: 'userId' },
       { argument: props.type, argumentName: 'type' },
@@ -32,21 +21,9 @@ export default class Notification extends AggregateRoot<NotificationProps> {
       throw new Error(entityResult.message);
     }
 
-    const {
-      channels: { email, sms, push },
-    } = props;
-
-    if (!email && !sms && !push) {
-      throw new Error(
-        `Invalid Notification. Empty for sms, email & push. Notification will not be sent. At least 1 type must exist`,
-      );
-    }
-
-    return new Notification(
+    return new NotificationEntity(
       {
         ...props,
-        attempts: 0,
-        createdOn: props.createdOn ? props.createdOn : new Date(),
       },
       id,
     );
@@ -57,38 +34,18 @@ export default class Notification extends AggregateRoot<NotificationProps> {
   }
 
   get userId(): string {
-    return this.entity.userId;
+    return this.props.userId.toValue();
   }
 
   get type(): string {
-    return this.entity.type;
-  }
-
-  get email(): Email {
-    return this.entity.channels.email;
-  }
-
-  get sms(): Sms | undefined {
-    return this.entity.channels.sms;
-  }
-
-  get push(): PushNotificationEntity | undefined {
-    return this.entity.channels.push;
+    return this.props.type;
   }
 
   get attempts(): number {
-    return this.entity.attempts || 0;
+    return this.props.attempts?.length || 0;
   }
 
-  updateAttempts(newAttempts: number): void {
-    this.entity.attempts = newAttempts;
-  }
-
-  get createdOn(): Date | undefined {
-    return this.entity.createdOn;
-  }
-
-  get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+  updateAttempts(newAttempt: DeliveryAttemptEntity): void {
+    this.props.attempts?.push(newAttempt);
   }
 }

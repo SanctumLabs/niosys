@@ -60,36 +60,36 @@ export default class User extends AggregateRoot<UserProps> {
   }
 
   get fullName(): string {
-    const { firstName, middleName, lastName } = this.entity.name;
+    const { firstName, middleName, lastName } = this.props.name;
     return `${firstName.value} ${middleName?.value} ${lastName.value}`;
   }
 
   get firstName(): string {
-    return this.entity.name.firstName.value;
+    return this.props.name.firstName.value;
   }
 
   get middleName(): string | undefined {
-    return this.entity.name.middleName?.value;
+    return this.props.name.middleName?.value;
   }
 
   get lastName(): string {
-    return this.entity.name.lastName.value;
+    return this.props.name.lastName.value;
   }
 
   get emails(): UserEmail[] {
-    return this.entity.emails;
+    return this.props.emails;
   }
 
   get emailMap(): Record<string, UserEmail | undefined> {
-    return convertArrayToMap(this.entity.emails, 'value');
+    return convertArrayToMap(this.props.emails, 'value');
   }
 
   get phoneNumbers(): UserPhone[] | undefined {
-    return this.entity.phoneNumbers;
+    return this.props.phoneNumbers;
   }
 
   get phoneMap(): Record<string, UserPhone | undefined> {
-    const { phoneNumbers } = this.entity;
+    const { phoneNumbers } = this.props;
     if (phoneNumbers) {
       return convertArrayToMap(phoneNumbers, 'value');
     }
@@ -97,23 +97,23 @@ export default class User extends AggregateRoot<UserProps> {
   }
 
   get devices(): UserDevice[] {
-    return this.entity.devices;
+    return this.props.devices;
   }
 
   get deviceMap(): Record<string, UserDevice | undefined> {
-    const { devices } = this.entity;
+    const { devices } = this.props;
     return convertArrayToMap(devices, 'token');
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 
   get preferences(): UserPreferences | undefined {
-    return this.entity.preferences;
+    return this.props.preferences;
   }
 }

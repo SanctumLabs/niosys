@@ -1,29 +1,29 @@
-import { Entity, UniqueEntityId } from '@entities';
+import { UniqueEntityId } from '@entities';
 import EmailParticipant from './EmailParticipant';
 import EmailMessage from './EmailMessage';
 import EmailAttachment from './EmailAttachment';
 import EmailSubject from './EmailSubject';
-import { DeliveryStatus } from '../notification';
+import { NotificationEntity, NotificationEntityProps } from '../notification';
 
 type EmailProps = {
   sender?: EmailParticipant;
+  cc?: EmailParticipant;
+  bcc?: EmailParticipant;
   recipient: EmailParticipant;
   subject: EmailSubject;
   message: EmailMessage;
   attachments?: EmailAttachment[];
-  createdOn?: Date;
-  updatedOn?: Date;
-  status?: DeliveryStatus;
-};
+} & NotificationEntityProps;
 
-export default class Email extends Entity<EmailProps> {
+export default class Email extends NotificationEntity {
   private constructor(props: EmailProps, id?: UniqueEntityId) {
     super(props, id);
   }
 
-  public static create(props: EmailProps, id?: UniqueEntityId): Email {
-    const { sender, recipient, subject, message, attachments, createdOn, updatedOn, status } =
-      props;
+  public static override create(props: EmailProps, id?: UniqueEntityId): Email {
+    const { sender, recipient, subject, message, attachments, status } = props;
+
+    super.create(props, id);
 
     return new Email(
       {
@@ -32,9 +32,8 @@ export default class Email extends Entity<EmailProps> {
         subject,
         message,
         attachments,
-        createdOn: createdOn || new Date(),
-        updatedOn,
         status: status || DeliveryStatus.UNKNOWN,
+        ...props,
       },
       id,
     );
@@ -45,42 +44,42 @@ export default class Email extends Entity<EmailProps> {
   }
 
   get senderName(): string | undefined {
-    return this.entity.sender?.name;
+    return this.props.sender?.name;
   }
 
   get senderEmail(): string | undefined {
-    return this.entity.sender?.email;
+    return this.props.sender?.email;
   }
 
   get recipientName(): string | undefined {
-    return this.entity.recipient.name;
+    return this.props.recipient.name;
   }
 
   get recipientEmail(): string {
-    return this.entity.recipient.email;
+    return this.props.recipient.email;
   }
 
   get subject(): string {
-    return this.entity.subject.value;
+    return this.props.subject.value;
   }
 
   get message(): string {
-    return this.entity.message.value;
+    return this.props.message.value;
   }
 
   get attachments(): EmailAttachment[] | undefined {
-    return this.entity.attachments;
+    return this.props.attachments;
   }
 
   get status(): DeliveryStatus {
-    return this.entity.status || DeliveryStatus.UNKNOWN;
+    return this.props.status || DeliveryStatus.UNKNOWN;
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 }

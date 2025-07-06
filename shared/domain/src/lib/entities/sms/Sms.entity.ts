@@ -37,26 +37,26 @@ export default class Sms extends Entity<SmsProps> {
   }
 
   get sender(): string {
-    return this.entity.sender.number;
+    return this.props.sender.number;
   }
 
   get recipient(): string {
-    return this.entity.recipient.number;
+    return this.props.recipient.number;
   }
 
   get message(): string {
-    return this.entity.message.value;
+    return this.props.message.value;
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 
   get status(): DeliveryStatus {
-    return this.entity.status || DeliveryStatus.UNKNOWN;
+    return this.props.status || DeliveryStatus.UNKNOWN;
   }
 }

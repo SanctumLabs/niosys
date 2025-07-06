@@ -1,5 +1,16 @@
-import DeliveryStatus from './DeliveryStatus';
-import Notification from './Notification.entity';
-import { NotificationChannel } from './Notification.types';
+import {
+  NotificationStatus,
+  notificationStatusToString,
+  stringToNotificationStatus,
+} from './status';
+import NotificationEntity, { NotificationEntityProps } from './Notification.entity';
+import { NotificationChannel } from './channel';
 
-export { Notification, NotificationChannel, DeliveryStatus };
+export {
+  NotificationEntity,
+  NotificationChannel,
+  NotificationStatus,
+  notificationStatusToString,
+  stringToNotificationStatus,
+  NotificationEntityProps
+};

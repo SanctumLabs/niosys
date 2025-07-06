@@ -1,6 +1,7 @@
+import { EntityTimestampProps } from './types';
 import UniqueEntityId from './UniqueEntityId';
 
-const isEntity = (v: unknown): v is Entity<unknown> => {
+const isEntity = <T extends EntityTimestampProps>(v: T | Entity<T>): v is Entity<T> => {
   return v instanceof Entity;
 };
 
@@ -19,13 +20,16 @@ const isEntity = (v: unknown): v is Entity<unknown> => {
  * We're using the equals(object?: Entity<T>) method to determine if an entity is referentially equivalent to another entity.
  * If referential equality doesn't determine that they're the same, we compare the id of this entity vs. the one we'recomparing it to.
  */
-export default abstract class Entity<T> {
+export default abstract class Entity<T extends EntityTimestampProps> {  
   protected readonly _id: UniqueEntityId;
-  protected entity: T;
+  protected props: T;
+  protected readonly createdAt: Date | null | undefined;
+  protected readonly updatedAt: Date | null | undefined;
+  protected readonly deletedAt: Date | null | undefined;
 
-  constructor(entity: T, id?: UniqueEntityId) {
+  constructor(props: T, id?: UniqueEntityId) {
     this._id = id ? id : new UniqueEntityId();
-    this.entity = entity;
+    this.props = props;
   }
 
   public equals(other?: Entity<T>): boolean {
@@ -41,4 +45,16 @@ export default abstract class Entity<T> {
 
     return this._id.equals(other._id);
   }
+
+  get createdOn(): Date | undefined | null {
+    return this.props.createdAt;
+  }
+
+  get updatedOn(): Date | undefined | null {
+    return this.props.updatedAt;
+  }
+
+  get deletedOn(): Date | undefined | null {
+    return this.props.deletedAt;
+  }  
 }

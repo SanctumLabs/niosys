@@ -58,26 +58,26 @@ export default class UserDevice extends Entity<DeviceProps> {
   }
 
   get userId(): string {
-    return this.entity.userId;
+    return this.props.userId;
   }
 
   get token(): string {
-    return this.entity.token;
+    return this.props.token;
   }
 
   get type(): string {
-    return this.entity.type;
+    return this.props.type;
   }
 
   get lastLoggedInAt(): Date {
-    return this.entity.lastLoggedInAt;
+    return this.props.lastLoggedInAt;
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 }

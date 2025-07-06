@@ -6,6 +6,7 @@ import Entity from './Entity';
 import Name from './Name';
 import UniqueEntityId from './UniqueEntityId';
 import ValueObject from './ValueObject';
+import { EntityTimestampProps } from './types';
 
 export {
   AggregateRoot,
@@ -16,4 +17,5 @@ export {
   Name,
   UniqueEntityId,
   ValueObject,
+  EntityTimestampProps,
 };

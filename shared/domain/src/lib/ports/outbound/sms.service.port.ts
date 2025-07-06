@@ -1,3 +1,3 @@
-export default interface SmsSvc {
+export default interface SmsService {
   sendSms(e: unknown): Promise<void>;
 }

@@ -91,26 +91,26 @@ export default class UserPreferences extends Entity<UserPreferencesProps> {
   }
 
   get userId(): string {
-    return this.entity.userId;
+    return this.props.userId;
   }
 
   get emailPreferences(): EmailPreference[] {
-    return this.entity.emailPreferences;
+    return this.props.emailPreferences;
   }
 
   get smsPreferences(): SmsPreference[] | undefined {
-    return this.entity.smsPreferences;
+    return this.props.smsPreferences;
   }
 
   get pushPreferences(): PushPreference[] | undefined {
-    return this.entity.pushPreferences;
+    return this.props.pushPreferences;
   }
 
   get createdOn(): Date | undefined {
-    return this.entity.createdOn;
+    return this.props.createdOn;
   }
 
   get updatedOn(): Date | undefined {
-    return this.entity.updatedOn;
+    return this.props.updatedOn;
   }
 }
