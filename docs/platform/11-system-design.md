@@ -134,7 +134,7 @@ ACCEPTED ─► QUEUED ─► SENDING ─► SUBMITTED ─► SENT ─► DELIVE
 SUPPRESSED  EXPIRED   FAILED (provider reject or exhausted)  | CANCELED | REJECTED (policy)     (terminal)
 ```
 - `SUBMITTED`: provider accepted (Twilio `queued`, SMTP `250`, SendGrid `202`). `SENT`: handed to carrier or
-  relay, where the provider reports it; a gateway whose provider never reports it skips straight to `DELIVERED`.
+  relay, where the provider reports it; a gateway whose provider never reports delivery (typical for SMTP) closes `SENT` as `DELIVERED_UNCONFIRMED` (terminal, counted separately from `DELIVERED`) after its feedback window, so no accepted message stays non-terminal and none claims a delivery that was never confirmed.
 - `UNKNOWN`: the provider call may or may not have taken effect. It is not terminal. A reconciler resolves it by provider
   lookup using the client reference; if the provider cannot confirm by the reconcile deadline the message is **resent (capped, counted)**
   so it is never silently lost (D6). `UNKNOWN_FINAL` is terminal and flagged, reached only when the attempt cap is exhausted.
@@ -302,7 +302,7 @@ availability of accept path 99.9%.
 | D-7 | REST errors: problem+json (ujumbe) vs bespoke envelope (barua-pepe) | problem+json | no |
 | D-8 | Ownership of suppression/consent (all three agents proposed split ownership, consistently) | split per section 3 | ratify, Q-PLAT-05 |
 | D-9 | niosys paths: niosys expects `/api/v1/ujumbe/sendsms` over `http:`; ujumbe serves `/api/v1/sms/`; barua-pepe `/api/v1/baruapepe/sendmail` | all gateways expose `POST /v1/messages`; old routes stay as deprecated shims for one release | no |
-| D-10 | Python version: ujumbe proposes 3.12; barua-pepe lock does not resolve and 3.10 reaches EOL on 2026-10-31 | 3.12 on both gateways, 3.13 in CI matrix | no |
+| D-10 | Python version: ujumbe proposes 3.12; barua-pepe lock does not resolve and 3.10 reached EOL on 2026-10-01 | 3.12 on both gateways, 3.13 in CI matrix | no |
 
 ## 13. Migration and cut-over
 

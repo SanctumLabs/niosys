@@ -74,7 +74,7 @@ decisions that span services or gate the plan. Format: context, options, recomme
 - Alternatives and costs in `10-architecture-analysis.md` section 7. Owner needed (Q-NIO-02).
 
 ## P-12 Gateway runtime: Python 3.12 on both gateways
-- Context: Python 3.10 is end of life on 2026-10-31; ujumbe cannot run on 3.14 (pydantic v1); barua-pepe's lock does not resolve; gevent fails on 3.13.
+- Context: Python 3.10 reached end of life on 2026-10-01 (devguide.python.org); ujumbe cannot run on 3.14 (pydantic v1); barua-pepe's lock does not resolve; gevent fails on 3.13.
 - Recommendation: 3.12 now, 3.13 in the CI matrix; Pydantic v2 and SQLAlchemy 2 style in the hardening phases, not in Phase 0.
 
 ## P-13 Observability standard

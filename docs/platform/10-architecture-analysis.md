@@ -129,7 +129,7 @@ a human to ratify it (Q-PLAT-05).
 
 **X-8. The engineering baseline is red in every repository.** CI is failing or has never run, builds do not
 reproduce, locks do not resolve, dependency advisories are open (niosys: 63 production advisories, 3 critical;
-barua-pepe: `ecdsa`, urllib3, werkzeug), and runtimes are at or past end of life (node:14, Python 3.10 ending 2026-10-31).
+barua-pepe: `ecdsa`, urllib3, werkzeug), and runtimes are at or past end of life (node:14, Python 3.10, end of life since 2026-10-01).
 Phase 0 is the same shape in all three, so it should be one coordinated workstream with shared CI templates.
 
 **X-9. PII handling is leaky in every service** (phone numbers and bodies in logs, exceptions, and a database
