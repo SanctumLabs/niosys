@@ -2,7 +2,7 @@
 
 # Architecture analysis: niosys, ujumbe, barua-pepe (and niosys-v2 as reference)
 
-Evidence base: three independent code inspections (102 findings, 109 new GitHub issues), plus my own re-verification
+Evidence base: three independent code inspections (102 findings, 111 new GitHub issues), plus my own re-verification
 of eight high-impact claims (listed in `13-code-review-summary.md`). Findings are cited by ID; `path:line` evidence
 is in each service's `02-findings.md`.
 
@@ -29,6 +29,10 @@ Consequence for sequencing: **no production traffic should be routed through the
 gates in `16-roadmap.md` pass.** niosys-v2 remains production. The new stack is currently a design and a set of
 prototypes, and the plan should say so plainly.
 
+**Update (D4, 2026-10-07):** the maintainer's target is that niosys fully replaces niosys-v2 by the end of October 2026. That conflicts with the
+sequencing above (about 3.5 weeks versus roughly 4 to 5 months to a verified platform). `16-roadmap.md` section 0 sets out the options; consolidating v2's code into niosys
+by October and rebuilding the delivery core in place afterwards is the only reading that fits the date without lowering the bar for production traffic.
+
 ## 2. Current state by service
 
 | | niosys | ujumbe | barua-pepe | niosys-v2 (reference) |
@@ -51,8 +55,7 @@ scale. Reading it as a sequence (the git log of `develop`, `release`, and `feat/
 
 - Between 2025-09-24 and 2025-09-29 a burst of commits added status checks, an idempotency check, "skip sending if a
   successful attempt exists", advisory-lock notification locking, a new `SENDING` status, and partial indexes on
-  the outbox. This looks like a response to duplicate deliveries; that is **my inference from commit messages**,
-  not a documented incident, and Q-NIO-12 asks for the real incident record.
+  the outbox. The maintainer confirms (D7) that this was a real, repeated duplicate-notification problem, most likely lock contention. It is undocumented, and this review has **not verified the cause**; Q-PLAT-16 still asks for the record.
 - On 2025-10-07 `DATABASE_TRANSACTION_MAX_WAIT` went from 5 s to 20 s, and the outbox cron cadence moved
   30 s, 5 s, 30 s, 10 s across commits. Consistent with pool starvation being treated as a timeout problem.
 - On 2025-09-23 logging statements were removed wholesale (PR 11603/11606) instead of fixing levels and sampling.
@@ -92,14 +95,14 @@ event shapes, idempotency retention, error formats, and field names differ acros
 every new channel would add another. The cure is a shared schema repository with CI compatibility gates (ADR P-3),
 not shared code.
 
-**X-2. Two brokers, undecided.** `ujumbe` runs Kafka with Zookeeper and a schema registry (its Celery code is dead).
+**X-2. Two brokers (now decided: Kafka first, broker-pluggable).** `ujumbe` runs Kafka with Zookeeper and a schema registry (its Celery code is dead).
 `barua-pepe` runs RabbitMQ with Celery. niosys has clients for both and v2's queue branch uses RabbitMQ, with
 an Azure Service Bus client in v2 and Azure pipelines, which suggests production may be on Azure (unknown, Q-PLAT-01).
 The workload is task-queue shaped (per-message dispatch, retry with delay, DLQ, priority), which RabbitMQ or a
 Postgres-backed queue fits natively; Kafka suits the event stream but is heavy for 100-1k msg/s. I am not recommending a
 migration on this evidence alone: both gateways' consumers are being rewritten anyway (ujumbe #69, #70, #93;
 barua-pepe #878), so the transport is a cheap decision now and an expensive one later. The recommendation is to
-decide once, deliberately, with REST as the baseline until then.
+decide once, deliberately, with REST as the baseline until then. **Update (D5): decided. Kafka is production and the first binding in every service, behind a broker port so RabbitMQ or another broker plugs in by configuration.**
 
 **X-3. Duplicated state machines with no declared authority.** niosys tracks delivery state, each gateway tracks
 message state. Without a declared authority and a mapping table they drift. Resolution: the gateway is the
@@ -155,14 +158,14 @@ audit trigger in ujumbe, UJU-015; raw addresses in logs and results in barua-pep
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R1 | Routing real traffic through new services before durability and idempotency exist | high if schedule pressure | duplicate or lost OTPs/payments notices | v2 stays production; entry gates in `16-roadmap.md`; shadow traffic |
+| R1 | Routing real traffic through new services before durability and idempotency exist | high if schedule pressure; **raised by the end-of-October replacement target (D4)** | duplicate or lost OTPs/payments notices | v2 stays production; entry gates in `16-roadmap.md`; shadow traffic; consolidate-first option for October |
 | R2 | Porting v2's delivery core as-is ("fold in") | high, it is the literal request | duplicate sends and mass terminal failure return at scale | rebuild core; port invariants and characterisation tests, not code |
 | R3 | Contract drift between three teams of one | high | integration breaks late | schema repo, buf/JSON-Schema breaking gates, conformance kit |
 | R4 | Unknown-outcome policy never decided | medium | silent duplicates or silent loss | business ratifies per traffic class |
-| R5 | Open relay: unauthenticated ujumbe, default creds on barua-pepe | unknown exposure (Q-UJU-02, Q-BAR-01) | spam, SMS pumping cost, abuse of sender identity | immediate hotfixes, confirm network exposure now |
-| R6 | Committed secrets and end-of-life stacks | certain | credential misuse, unpatched CVEs | rotate token (#1362), upgrade (#1363) |
+| R5 | Latent open relay: ujumbe has no authentication (internal-only per D1) and barua-pepe ships dev defaults (not used in deployments per D2) | low now; rises with any deployment mistake or future exposure | spam, SMS pumping cost, abuse of sender identity | add authentication and refuse-to-start checks regardless (#91, #865) |
+| R6 | Committed secret (Nx token, never public per D3) and end-of-life stacks | token: low; stacks: certain | token misuse by anyone with repo access; unpatched CVEs | move the token to a CI secret and add a scanner (#1362, P2); upgrade (#1363) |
 | R7 | Effort underestimated: ujumbe's own plan sums to roughly 24 to 33 engineer-weeks; the other two plans give sizes (S/M/L) that are of similar order; plus a v2 cut-over | high | slipped delivery | critical path and parallel tracks in the roadmap; cut scope (marketing, push, WhatsApp) |
-| R8 | The broker decision is made by default | medium | two brokers forever | decide in the ADR before the gateways' consumer rewrites |
+| R8 | The broker decision is made by default | resolved (D5): Kafka first, broker-pluggable | two brokers forever | closed; residual risk is barua-pepe's move off RabbitMQ (#878) |
 | R9 | Residual reliance on the agents' unverified findings | low to medium | wasted work on a wrong finding | every issue cites `path:line` and is verifiable; I re-verified the 8 highest-impact |
 
 ## 7. Options considered for the three largest decisions
@@ -191,6 +194,8 @@ This is Q-NIO-02 and needs the owner's decision.
 
 ## 8. What I am less sure about
 
+- The September duplicate-delivery problem is confirmed by the maintainer but undocumented; lock contention is the maintainer's likely cause, and consistent with hazards H-01 and H-02, but I have not reproduced it.
+- niosys-v2 has no Kafka dependency on any branch, so the production transport of v2 is unclear (Q-PLAT-21).
 - Capacity numbers are assumptions (200/s, 5M/day) lifted from the v2 load test and per-service proposals; nobody has
   production telemetry. They set sizing and SLOs only provisionally (Q-PLAT-06).
 - Whether `ujumbe` and `barua-pepe` currently carry real production traffic is unknown (Q-BAR-01, Q-UJU-10). It changes

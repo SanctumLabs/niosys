@@ -1,5 +1,11 @@
 > **Status: Proposed. Discovery output dated 2026-10-07; not accepted architecture.** Describes the code as inspected on that date and a proposal for its replacement. Decisions are tracked in the ADR index and open-question log.
 
+> **Superseded points (maintainer decisions, 2026-10-07; see `../platform/18-decision-log.md`).**
+> 1. **Unknown outcome (sections 5.2, 5.5, Q-NIO-17):** the per-class policy (OTP hold, marketing drop) is withdrawn. A missed message is worse than a duplicate: reconcile, then resend after the deadline, capped and counted; fallback may trigger on `UNKNOWN`.
+> 2. **Broker (sections 2.3, 6.1, 13, Q-NIO-03):** Kafka is the production broker and the first binding, behind a broker port; RabbitMQ and others plug in by configuration. "REST first, AMQP second" becomes "REST first, Kafka second". The premise that the siblings ship RabbitMQ was only true of barua-pepe.
+> 3. **NIO-014 / Nx token:** the repository was never public; severity P2 (hygiene).
+> 4. **Replacement date:** niosys is to replace niosys-v2 by end of October 2026, which conflicts with the sequencing in `04-cleanup-plan.md`; see `../platform/16-roadmap.md` section 0.
+
 # niosys: target design
 
 Status: proposal for review. Scope: `niosys` as the notification orchestrator of the three-service platform (niosys, `ujumbe` SMS gateway, `barua-pepe` email gateway), absorbing the proven behaviour of niosys-v2 (`09-v2-to-niosys-fold-in.md`). The sibling contracts below are **contracts niosys consumes**; where today's siblings differ it is listed as a mismatch (section 6.4), not analysed in depth.

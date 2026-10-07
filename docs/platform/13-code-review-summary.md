@@ -12,11 +12,13 @@ PII, dependency health, tests that can actually fail) rather than that skill's t
 
 | Repo | Findings | P0 | P1 | P2 | P3 | Issues filed | Epics |
 |---|---|---|---|---|---|---|---|
-| niosys | 29 | 3 | 12 | 11 | 3 | 37 | #1354 to #1359 |
-| ujumbe | 35 | 6 | 16 | 11 | 2 | 34 (+7 pre-existing, #67 to #73) | #76 to #81 |
-| barua-pepe | 38 | 1 | 18 | 17 | 2 | 38 | #858 to #864 |
-| **Total** | **102** | **10** | **46** | **39** | **7** | **109 new** | 19 |
+| niosys | 29 | 3 | 11 | 12 | 3 | 37 | #1354 to #1359 |
+| ujumbe | 35 | 6 | 16 | 11 | 2 | 36 (+7 pre-existing, #67 to #73, now labelled and parented) | #76 to #81 |
+| barua-pepe | 38 | 0 | 19 | 17 | 2 | 38 | #858 to #864 |
+| **Total** | **102** | **9** | **46** | **40** | **7** | **111 new** | 19 |
 | niosys-v2 (reference, no issues by instruction) | 17 hazards (H-01 to H-17), 14 invariants (I-1 to I-14) | | | | | 0 | |
+
+Severity changes on 2026-10-07 from maintainer answers: BAR-001 P0 to P1 (default credentials are dev/test only, D2) and NIO-014 P1 to P2 (repository never public, D3). New issues from the answers: ujumbe #111 (broker port) and #112 (self-contained deployable unit).
 
 Browse by label: `is:issue label:"type:epic"`, `label:"severity:P0"`, `label:"phase:1"` in each repository.
 
@@ -41,7 +43,9 @@ cheaply, and the P0/P1 issues are written with acceptance criteria that would fa
 Not run by anyone: Docker-dependent integration and e2e tests, niosys's native Kafka build, v2's own suite, anything
 against real providers (Twilio, SendGrid).
 
-## 3. The ten P0 findings
+## 3. The nine P0 findings
+
+BAR-001 (default credentials accepted; production guard inert) was P0 in the first pass and is now **P1** (D2: defaults are for local development and tests only, no deployment runs on them; the defect stands as a misconfiguration risk, #865).
 
 | ID | Repo | Finding | Issue |
 |---|---|---|---|
@@ -54,7 +58,6 @@ against real providers (Twilio, SendGrid).
 | UJU-008 | ujumbe | All API-created `Sms` share one id; only the first per process persists | #86 |
 | UJU-009 | ujumbe | Realistic Twilio response (`date_sent=None`) crashes after the provider accepted; redelivery re-sends | #89 |
 | UJU-035 | ujumbe | Provider call is non-transactional: no claim, lease, or reconcile | #93 |
-| BAR-001 | barua-pepe | Default shared credentials accepted; production validator ignores them (open relay with arbitrary From) | #865 |
 
 ## 4. Themes (by how many repos they hit)
 
@@ -74,8 +77,8 @@ against real providers (Twilio, SendGrid).
 
 ## 5. Assessment of the existing ujumbe issues and PRs
 
-The seven pre-existing issues (#67 to #73) are well evidenced (the ujumbe agent verified each against the code) but have
-no labels, assignees, milestone, comments, or epic, and several are scoped wrongly.
+The seven pre-existing issues (#67 to #73) are well evidenced (the ujumbe agent verified each against the code). They had
+no labels, assignees, milestone, comments, or epic; **labels and epic parents were applied on 2026-10-07** (not split or edited otherwise). Several are scoped wrongly, as below.
 
 | # | Assessment | Where it sits now |
 |---|---|---|
@@ -99,7 +102,7 @@ no labels, assignees, milestone, comments, or epic, and several are scoped wrong
 the repo-wide Lint check, which fails on every `develop` push.
 Both PRs were authored by automation (`codex/*` branches) with ticked checklists that are not true and no human
 review; the review bar needs to be written down (Q-UJU-11).
-Full detail is in `https://github.com/SanctumLabs/ujumbe/blob/claude/cool-hopper-zote46/docs/architecture/08-pr-review.md`. **I have not posted any of this to GitHub.**
+Full detail is in `https://github.com/SanctumLabs/ujumbe/blob/claude/cool-hopper-zote46/docs/architecture/08-pr-review.md`. Reviews were posted on PRs #74, #75 and #11 on 2026-10-07 at the maintainer's request, as `COMMENT` reviews (own-PR rule: no request-changes). Nothing was closed or merged. The #75 review additionally notes that, under the maintainer's policy that a missed message is worse than a duplicate, the loss window #75 leaves open until #70 makes #70 more urgent.
 
 ## 6. Corrections to agent output
 
@@ -112,7 +115,6 @@ Full detail is in `https://github.com/SanctumLabs/ujumbe/blob/claude/cool-hopper
 
 ## 7. Recommended order of attack (detail in `16-roadmap.md`)
 
-Hours to days: rotate the Nx token (#1362); decide whether ujumbe or barua-pepe are reachable from outside the cluster;
-land #86 and #89 (ujumbe P0 one-liners behind unit tests); land #865 (barua-pepe credentials/ENV); merge #1353 and PR #75
+Hours to days: move the Nx token to a CI secret and add a secret scanner (#1362, now P2); land #86 and #89 (ujumbe P0 one-liners behind unit tests); land #865 (barua-pepe production guard; now P1); merge #1353 and PR #75
 (after its test fix); close PR #11.
 Then restore CI and builds in all three repositories in parallel, because nothing else can be verified without it.

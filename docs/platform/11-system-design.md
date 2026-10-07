@@ -21,7 +21,7 @@ Non-functional (numbers are **assumptions** until Q-PLAT-06 is answered; they co
 peak and the per-service proposals)
 - N1. Accepted means durable. Every accepted notification reaches exactly one terminal state, provably.
 - N2. No duplicate sends on the happy path; duplicates only where a provider cannot be asked
-  (documented residual risk, per traffic class).
+  (documented residual risk). **A missed message is worse than a duplicate (D6): when in doubt, resend, bounded and counted.**
 - N3. Peak 200 notifications/s accepted at niosys, ~5M/day, up to 2 deliveries per notification. Gateways:
   SMS 100/s sustained and 1k/s burst, email 300/s sustained and 2k/s burst.
 - N4. Latency: OTP accepted-to-submitted p95 < 3 s per gateway hop; end-to-end OTP p95 < 10 s excluding carrier.
@@ -69,7 +69,7 @@ Two contracts, not one. This is the main structural decision.
 | Provider selection, failover, credentials | no | **owns** | **owns** |
 | Provider-level retries and ambiguity resolution | no | **owns** | **owns** |
 | Channel-level retry (gateway unreachable) | **owns, same idempotency key** | n/a | n/a |
-| Fallback to another channel | **owns, on terminal failure only** | n/a | n/a |
+| Fallback to another channel | **owns, on terminal failure or `UNKNOWN` past its deadline (D6)** | n/a | n/a |
 | Message-level state | derived projection | **authority** | **authority** |
 | Notification / delivery state | **authority** | n/a | n/a |
 | Compliance (10DLC, DLT, sender registration; SPF/DKIM/DMARC alignment) | no | **owns** | **owns** |
@@ -135,8 +135,9 @@ SUPPRESSED  EXPIRED   FAILED (provider reject or exhausted)  | CANCELED | REJECT
 ```
 - `SUBMITTED`: provider accepted (Twilio `queued`, SMTP `250`, SendGrid `202`). `SENT`: handed to carrier or
   relay, where the provider reports it; a gateway whose provider never reports it skips straight to `DELIVERED`.
-- `UNKNOWN`: the provider call may or may not have taken effect. It is not terminal, it never auto-resends,
-  and a reconciler resolves it by provider lookup using the client reference. `UNKNOWN_FINAL` is terminal and flagged.
+- `UNKNOWN`: the provider call may or may not have taken effect. It is not terminal. A reconciler resolves it by provider
+  lookup using the client reference; if the provider cannot confirm by the reconcile deadline the message is **resent (capped, counted)**
+  so it is never silently lost (D6). `UNKNOWN_FINAL` is terminal and flagged, reached only when the attempt cap is exhausted.
 - Post-delivery signals (`COMPLAINED`, `UNSUBSCRIBED`, `OPENED`, `CLICKED`, `READ`, inbound replies) are **not
   states**. They are `message.feedback` events on a message, so the state machine stays small and ordered.
   (ADR P-5; barua-pepe proposed complaint as a state, ujumbe as events. This picks events.)
@@ -190,15 +191,16 @@ One retry owner per hop. Two layers retrying the same provider call is how dupli
 |---|---|---|
 | caller to niosys | caller | Same `idempotency_key`. niosys dedupes. |
 | niosys to gateway | niosys relay | Retries only on transport failure or `5xx/429`, **always with the same `idempotency_key`**. A repeat can never create a second send. Never re-posts with a new key. |
-| gateway to provider | gateway | Claim with lease before the provider call; client reference `message_id:attempt` sent to the provider; ambiguous outcome moves to `UNKNOWN` and is reconciled by lookup. No provider failover on ambiguity. |
-| niosys channel fallback | niosys | Triggered by a gateway **terminal** failure event only, never by `UNKNOWN`/`SUBMITTED`, unless the traffic-class policy allows it. |
+| gateway to provider | gateway | Claim with lease before the provider call; client reference `message_id:attempt` sent to the provider; ambiguous outcome moves to `UNKNOWN` and is reconciled by lookup. No provider failover before reconciliation. If the provider cannot confirm by the reconcile deadline, **resend (capped, counted)**. |
+| niosys channel fallback | niosys | Triggered by a gateway **terminal** failure event, or by `UNKNOWN`/no receipt past its deadline (D6: a missed notification is worse than an extra one). At most one fallback per step; attempts capped. |
 
-Unknown-outcome policy is decided in niosys per traffic class and passed down as `expires_at` and policy hints;
-the gateway never invents policy:
-- `OTP`: no resend after `UNKNOWN`; hold, alert, let the user re-request. A duplicate OTP is worse than a miss.
-- `TRANSACTIONAL`: reconcile, then retry only if the provider confirms nothing was created.
-- `MARKETING`: drop on `UNKNOWN`.
-(Q-NIO-17 asks the business to ratify this.)
+Unknown-outcome policy (**revised by decision D6: a missed message is worse than a duplicate**). It now applies to every traffic class:
+1. Resolve by lookup (provider lookup in the gateway; same-key resubmission or `GET` in niosys).
+2. If the lookup confirms the message exists, record it; do not resend.
+3. If the lookup confirms nothing was created, resend.
+4. If nothing can be confirmed by the reconcile deadline, **resend, accepting a possible duplicate.** Never hold, never drop.
+5. Keep duplicates **bounded and visible**: capped attempts per message, a `resent_after_unknown` counter and alert, idempotency keys on every hop (so most resends create no duplicate), no provider failover before reconciliation.
+The earlier proposal (OTP holds, marketing drops) is withdrawn. The gateway still never invents policy; niosys passes `expires_at` and the attempt cap.
 
 This also dissolves niosys-side workaround M-1 (gateways lack idempotency): once both gateways implement the
 envelope above, niosys can retry submission safely. Until then niosys must not auto-retry after a timeout.
@@ -215,8 +217,11 @@ CHANNEL_SMS_ADAPTER=rest|queue|grpc|fake      CHANNEL_EMAIL_ADAPTER=rest|queue|g
 - **gRPC.** Same `.proto`; `Send`, `Get`, `Cancel`, `WatchEvents(stream)`.
 - **Broker.** `<gateway>.commands.v1` and `<gateway>.events.v1`, key `message_id`, publisher confirms, consumers ack
   after commit, poison messages to DLQ with origin headers. Events are the primary result route; `GET` stays
-  available for reconciliation. Which broker, and whether one broker serves the whole platform, is **open**
-  (section 12, ADR P-4, Q-PLAT-01). Today `ujumbe` uses Kafka, `barua-pepe` uses RabbitMQ, and niosys has clients for both.
+  available for reconciliation. **Decided (D5): Kafka is the production broker and the first binding in every service.** Each service reaches the broker only through a
+  broker port (publish with key, headers and delivery result; consume with explicit ack, nack and dead-letter), so RabbitMQ or another broker plugs in
+  by configuration with no change to application code. Every binding passes a shared broker conformance suite; an in-memory binding serves tests
+  (ADR P-4; ujumbe #111, niosys #1386, barua-pepe #878). Today `ujumbe` uses Kafka, `barua-pepe` uses RabbitMQ (it moves to a Kafka-first port),
+  and niosys has Kafka and RabbitMQ clients that do not work as they stand.
 - **Results back to niosys**, in order of preference: (1) events on the broker, (2) signed webhook to `POST /v1/receipts`
   (HMAC-SHA256 over `timestamp.body`, key id, 5-minute replay window, per-source secrets with rotation),
   (3) reconciliation by `GET` for any delivery older than its result timeout.
@@ -287,7 +292,7 @@ availability of accept path 99.9%.
 
 | # | Disagreement | Resolution here | Needs human decision |
 |---|---|---|---|
-| D-1 | Broker: ujumbe Kafka, barua-pepe RabbitMQ, niosys supports both; the niosys agent assumed "siblings ship RabbitMQ" (true only of barua-pepe; ujumbe's compose has Kafka, Zookeeper, schema registry, and its Celery code is dead, issue #85) | REST is the baseline binding; broker binding is built per gateway on its native broker first; adapter port stays broker-agnostic | **Yes, Q-PLAT-01** |
+| D-1 | Broker: ujumbe Kafka, barua-pepe RabbitMQ, niosys supports both; the niosys agent assumed "siblings ship RabbitMQ" (true only of barua-pepe; ujumbe's compose has Kafka, Zookeeper, schema registry, and its Celery code is dead, issue #85) | REST baseline; Kafka is the first broker binding everywhere, behind a broker port (D5) | Resolved (D5) |
 | D-2 | Idempotency retention 24 h vs 7 d | 7 days | no |
 | D-3 | Event shape: ujumbe one event type per state change group, barua-pepe CloudEvents `EmailStateChanged` | CloudEvents envelope, one `message.state_changed` plus `message.feedback` | confirm |
 | D-4 | Complaint/unsubscribe as state (barua-pepe) vs events (ujumbe) | feedback events, not states | confirm (ADR P-5) |
@@ -320,3 +325,15 @@ with dated notices.
 - No shared database and no shared runtime library between services; the only shared artifact is the schema repo.
 - No channel-specific logic in niosys's core (push and WhatsApp are more channels in the same tables; v2's WhatsApp branch contains no code).
 - No templating in the gateways unless Q-BAR-02 is answered otherwise.
+
+## 15. Deployability: each gateway is a self-contained unit (decision D1)
+
+Requirement: a system that needs SMS (or email) can deploy that gateway alone, supply configuration, and use it, with no dependency on
+niosys or any other platform service. This follows from F3 (gateways know nothing about niosys) and is now an explicit design constraint (ADR P-16).
+- **One image, several roles** (`api`, `workers`, `relay`, `migrate`, `check-config`), with an optional single-process mode for small deployments.
+- **Configuration only**: environment or a mounted file, validated against one schema at start-up; providers, credentials and the broker are all configuration.
+- **Minimal dependencies**: PostgreSQL plus one broker of choice (Kafka by default), or REST-only operation with the in-process relay when a broker is not wanted. Observability stacks are optional profiles.
+- **Safe by default**: production start-up refuses stub providers, default credentials, or missing authentication. A standalone auth mode (static API keys) and OIDC/JWT for platform use.
+- **Reference deployments** shipped with the repository: a `minimal` compose profile and a Kubernetes manifest or Helm chart, exercised in CI by sending a test message through a fake provider.
+- **Zero coupling**: no import or configuration reference to another platform service; the contract is the only interface.
+Tracked for ujumbe in #112. The same constraint is proposed for barua-pepe and niosys's adapters (not yet filed; it follows the answer to Q-PLAT-19).

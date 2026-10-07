@@ -23,7 +23,7 @@ Secrets rule: committed credentials are recorded by location and kind only.
 | NIO-011 | P1 | testing | `yarn test`, `nx test`, `nx lint`, `yarn lint`, `yarn build` all fail as shipped | `shared/*/jest.config.ts` preset paths; `libs/test-utils/project.json`; `package.json:21-22`; per-project `.eslintrc.json` | V | #1361 |
 | NIO-012 | P1 | tech-debt | CI cannot run: deprecated Actions, copy-pasted front-end workflows, missing labeler config | `.github/workflows/*`; job logs of PR #1353 | V | #1360 |
 | NIO-013 | P1 | security | Dockerfile is unbuildable and unsafe (node:14, root, wrong artefact, no lockfile, pm2 watch) | `Dockerfile:1,7,11`; `ecosystem.config.js:6,10-13` | V | #1364 |
-| NIO-014 | P1 | security | Nx Cloud read-write access token committed; dev default credentials baked into config | `nx.json:7`; `shared/config/src/lib/env/{db,redis,rabbitmq}.ts`; `docker/conf/redis/users.acl` | V | #1362 |
+| NIO-014 | P2 (was P1; repository never public, D3) | security | Nx Cloud read-write access token committed; dev default credentials baked into config | `nx.json:7`; `shared/config/src/lib/env/{db,redis,rabbitmq}.ts`; `docker/conf/redis/users.acl` | V | #1362 |
 | NIO-015 | P1 | security | Vulnerable and end-of-life dependencies | `yarn audit` (63 prod advisories, 3 critical); Node 14 image, TS 4.9, express 4/helmet 5/jsonwebtoken 8 | V | #1363 |
 | NIO-016 | P2 | reliability | Health always 200, no readiness, serve-before-connect, crashing connect handlers, no graceful shutdown | `apps/niosys-api/src/app.ts:25-55` | V | #1368 |
 | NIO-017 | P2 | tech-debt | Config: env names disagree with `.env.example`, string-truthy flags, malformed defaults, no start-up validation | `shared/config/src/lib/env/*`, `.env.example` | V | #1367 |

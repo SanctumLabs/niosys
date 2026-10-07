@@ -43,7 +43,7 @@ pinned by a test that asserts the bug. **Coverage percentage is not the target; 
 |---|---|---|
 | P-I1 | Accepted means durable: 202 returned only after the state row and outbox row commit in one transaction | kill -9 between commit and publish loses nothing; crash before commit returns no 202 |
 | P-I2 | Same `(tenant, idempotency_key)` yields one message under 50-way concurrency; same key with a different body yields 409 | concurrent identical and conflicting requests against real Postgres |
-| P-I3 | No duplicate provider submission when the outcome is unambiguous; ambiguous outcomes become `UNKNOWN` and are never auto-resent | provider fake returns timeout after accepting; assert one provider call and state `UNKNOWN` |
+| P-I3 | No duplicate provider submission when the outcome is unambiguous. Ambiguous outcomes become `UNKNOWN`, are reconciled, and are **resent after the reconcile deadline** (capped, counted), never held or dropped (D6) | provider fake times out after accepting and its lookup confirms: exactly one provider call; same fake whose lookup cannot confirm: exactly one capped resend, `resent_after_unknown` incremented, no message left unsent |
 | P-I4 | Every accepted message reaches exactly one terminal state within `expires_at`, or is visibly `UNKNOWN`/`DEAD` | soak run, then a SQL reconciliation query: accepted minus terminal equals in-flight |
 | P-I5 | State transitions are monotonic by rank and compare-and-set; a late or duplicate event never regresses state | property-based tests over event orderings (fast-check, Hypothesis) |
 | P-I6 | N relays or dispatchers claim each work item exactly once; an expired lease is reclaimed once | 10 workers x 100k events; kill workers mid-claim |
@@ -52,7 +52,7 @@ pinned by a test that asserts the bug. **Coverage percentage is not the target; 
 | P-I9 | Tenant identity comes only from credentials; cross-tenant access is impossible | authz matrix: wrong tenant, wrong scope, forged body `tenant_id` |
 | P-I10 | No PII (addresses, numbers, bodies, secrets) appears in logs, events, error text, or metrics labels | canary strings through every path, scan output |
 | P-I11 | Callbacks and receipts are authenticated (HMAC, timestamp, replay window) and idempotent | valid, expired, replayed, forged fixtures |
-| P-I12 | Fallback to another channel occurs only on terminal failure (or an explicit per-class policy), never on `UNKNOWN` | planner property tests plus an end-to-end case |
+| P-I12 | Fallback to another channel occurs on terminal failure, or on `UNKNOWN`/missing receipt past its deadline, at most once per step and with capped attempts (D6) | planner property tests plus an end-to-end case; bounded-duplicate assertion |
 
 niosys-v2's 14 production invariants (I-1 to I-14, `../architecture/09-v2-to-niosys-fold-in.md` section 5) map onto these and
 add domain-specific ones (CC/BCC semantics, template version pinning, scheduled messages not sent early, attachment validation).
@@ -167,7 +167,7 @@ docs and runbook updated; issue acceptance criteria checked off.
 4. A two-attachment HTML mail decodes byte-for-byte at an SMTP fake (BAR-009 to BAR-011).
 5. niosys `POST` of a notification returns 202 only after the row and outbox commit; the old "always success" path is gone (NIO-002).
 6. Replaying the same idempotency key 50 times concurrently creates one message (all three).
-7. Provider fake times out after accepting; assert state `UNKNOWN` and exactly one provider call (UJU-035/BAR-008/NIO delivery core).
+7. Provider fake times out after accepting; assert state `UNKNOWN`, one provider call when the lookup confirms, and a single capped resend when it cannot (UJU-035/BAR-008/NIO delivery core).
 8. 10 relays x 100k outbox events: each claimed once, none skipped (the v2 H-01/H-02 regression test).
 9. Conformance-kit smoke against the fake gateway, then against each gateway as it lands.
 10. Log-scan with canary phone, address, and body through accept, dispatch, failure, and webhook paths (UJU-015, BAR-005).

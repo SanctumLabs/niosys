@@ -25,7 +25,7 @@ Note on tooling: label auto-creation only worked on issues created without `pare
 |---|---|---|---|---|---|
 | 1360 | https://github.com/SanctumLabs/niosys/issues/1360 | 1354 | Repair GitHub Actions workflows so CI actually runs | P1 | NIO-012 |
 | 1361 | https://github.com/SanctumLabs/niosys/issues/1361 | 1354 | Fix build, Jest, ESLint and Nx configuration so build, test and lint pass | P1 | NIO-010, 011, 028, 029 |
-| 1362 | https://github.com/SanctumLabs/niosys/issues/1362 | 1354 | Rotate the committed Nx Cloud token and remove default credentials from config | P1 | NIO-014 |
+| 1362 | https://github.com/SanctumLabs/niosys/issues/1362 | 1354 | Rotate the committed Nx Cloud token and remove default credentials from config | P2 | NIO-014 |
 | 1363 | https://github.com/SanctumLabs/niosys/issues/1363 | 1354 | Upgrade runtime and dependencies and remediate production audit findings | P1 | NIO-015 |
 | 1364 | https://github.com/SanctumLabs/niosys/issues/1364 | 1354 | Rebuild Dockerfile and compose as secure multi-stage, non-root images | P1 | NIO-013 |
 | 1365 | https://github.com/SanctumLabs/niosys/issues/1365 | 1354 | Clean up repository hygiene: release config, git hooks, lockfiles, dead code and docs | P3 | NIO-023, 025, 026 |

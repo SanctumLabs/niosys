@@ -7,15 +7,35 @@ These need a human answer. Platform-level questions (Q-PLAT-NN) are deduplicated
 defaults. "Blocks" names the work that cannot start or finish without the answer. "Default" is what the plan assumes
 if nobody answers, so silence has a known consequence.
 
+## Answered on 2026-10-07 (details and consequences in `18-decision-log.md`)
+
+| ID | Answer | Residue |
+|---|---|---|
+| Q-PLAT-03 | ujumbe's REST API is not reachable outside the cluster; barua-pepe is not on default credentials (defaults are dev/test only) | Still unknown: whether any of the new services carries real traffic (Q-BAR-01, Q-UJU-10) |
+| Q-PLAT-14 | niosys was never public; the Nx token was never exposed | Rotation is hygiene (#1362, now P2) |
+| Q-PLAT-02 | niosys fully replaces niosys-v2, planned by end of October | **Conflicts with the roadmap: see Q-PLAT-18** |
+| Q-PLAT-01 | Production broker is Kafka; all three services must be broker-pluggable | Kafka client library for niosys; what v2 uses in production today (it has no Kafka dependency) |
+| Q-PLAT-07 | A missed message is worse than a duplicate | Ratify the cap on resends and the alert thresholds |
+| Q-PLAT-16 (part) | The September duplicate-delivery problem was real and probably lock contention | The record and a reproduction are still wanted |
+
+New questions from these answers:
+
+| ID | Question | Why it matters | Default if unanswered | Blocks |
+|---|---|---|---|---|
+| **Q-PLAT-18** | What does "niosys fully replaces niosys-v2 by end of October" mean in scope? Today is 2026-10-07, about 3.5 weeks away. Options: **(A) consolidation**: promote v2's production code into the niosys repository, retire the v2 repo, same behaviour, CI green, then rebuild the delivery core in place behind the characterisation suite; **(B) hold to the full plan** and move the date (roughly early 2027 on current estimates); **(C) full scope by October** (not credible, and would route traffic through unverified code) | The roadmap's entry gates and the date cannot both hold. A is the only reading that fits the date without lowering the bar for production traffic, but it ships none of the new platform (gateway integration, preferences, Kafka ingest, lease-based claim) | none; needs a decision | `16-roadmap.md` section 0, niosys epics #1354 to #1359 ordering |
+| **Q-PLAT-19** | Should the "self-contained deployable unit" principle apply to barua-pepe and to niosys's adapters as well, or only to ujumbe? | Filed only for ujumbe (#112) because that is what was asked | apply to both gateways; niosys is the orchestrator and keeps its own dependencies | barua-pepe packaging issue (not yet filed) |
+| **Q-PLAT-20** | Does anything use the current niosys `develop` (the prototype) in production or staging? | If not, replacing it with v2's code under option A has no migration cost | assume nothing depends on it | option A |
+| **Q-PLAT-21** | What does v2 use for ingestion and transport in production today? Its `develop` has RabbitMQ and Azure Service Bus dependencies and no Kafka | Decides whether Kafka is a new dependency for the niosys side as well | assume gRPC ingress plus database outbox, with no broker in the delivery path | #1386, #1378 |
+
 ## A. Answer within the week (they change what happens first)
 
 | ID | Question | Why it matters | Default if unanswered | Blocks |
 |---|---|---|---|---|
-| Q-PLAT-03 | Is any of the three new services, or anything built on them, running with real traffic today? Is the ujumbe REST API reachable from outside the cluster or VPC? Is barua-pepe deployed with the default API credentials? (Q-UJU-02, Q-UJU-10, Q-BAR-01) | Decides hotfix urgency: if ujumbe is public and unauthenticated it is a P0 incident (open SMS relay, cost, abuse); if barua-pepe runs on defaults it is an open mail relay | assume not public and low traffic, but add auth and rotate credentials regardless | #91, #865, rollout method for queue and schema changes |
-| Q-PLAT-14 | Was the repository (and so the Nx Cloud token in `nx.json:7`) ever public? Who rotates it, and do you want Nx Cloud at all? (Q-NIO-14) | The token has read-write scope; exposure is a credential incident, and rotation does not remove it from git history | rotate now, drop remote cache | #1362 |
-| Q-PLAT-02 | Does niosys fully replace niosys-v2 for all callers, by when, and is rollback required? (Q-NIO-01) | Decides whether wire compatibility with the v2 proto, shadow traffic and cut-over are mandatory | replace, per-tenant cut-over, v2 proto stays compatible until the last caller moves | niosys Phase 2 scope, #1371, #1390 |
-| Q-PLAT-01 | Which broker or brokers does production run, who operates them, and what does niosys-v2 use in production today? (Q-NIO-03, Q-NIO-06, Q-UJU-01, Q-BAR-04) Note: ujumbe is on Kafka, barua-pepe on RabbitMQ, v2's queue branch on RabbitMQ with an Azure Service Bus client present | Two brokers means two adapters and two ops models forever; the gateways' consumers are being rewritten now, so this is cheapest to settle now | REST baseline everywhere; broker bindings on each gateway's native broker | #1386, #878, #100 transport bindings |
-| Q-PLAT-07 | Per traffic class (OTP, transactional, marketing), is a duplicate worse than a miss? (Q-NIO-17) | Sets the unknown-outcome, retry and fallback policy; OTP duplicate versus OTP loss is a product decision | OTP: no resend after unknown; transactional: reconcile then retry; marketing: drop | #1380, #93, BAR-008 design |
+| ~~Q-PLAT-03~~ (answered, see above) | Is any of the three new services, or anything built on them, running with real traffic today? Is the ujumbe REST API reachable from outside the cluster or VPC? Is barua-pepe deployed with the default API credentials? (Q-UJU-02, Q-UJU-10, Q-BAR-01) | Decides hotfix urgency: if ujumbe is public and unauthenticated it is a P0 incident (open SMS relay, cost, abuse); if barua-pepe runs on defaults it is an open mail relay | assume not public and low traffic, but add auth and rotate credentials regardless | #91, #865, rollout method for queue and schema changes |
+| ~~Q-PLAT-14~~ (answered, see above) | Was the repository (and so the Nx Cloud token in `nx.json:7`) ever public? Who rotates it, and do you want Nx Cloud at all? (Q-NIO-14) | The token has read-write scope; exposure is a credential incident, and rotation does not remove it from git history | rotate now, drop remote cache | #1362 |
+| ~~Q-PLAT-02~~ (answered, see above) | Does niosys fully replace niosys-v2 for all callers, by when, and is rollback required? (Q-NIO-01) | Decides whether wire compatibility with the v2 proto, shadow traffic and cut-over are mandatory | replace, per-tenant cut-over, v2 proto stays compatible until the last caller moves | niosys Phase 2 scope, #1371, #1390 |
+| ~~Q-PLAT-01~~ (answered, see above) | Which broker or brokers does production run, who operates them, and what does niosys-v2 use in production today? (Q-NIO-03, Q-NIO-06, Q-UJU-01, Q-BAR-04) Note: ujumbe is on Kafka, barua-pepe on RabbitMQ, v2's queue branch on RabbitMQ with an Azure Service Bus client present | Two brokers means two adapters and two ops models forever; the gateways' consumers are being rewritten now, so this is cheapest to settle now | REST baseline everywhere; broker bindings on each gateway's native broker | #1386, #878, #100 transport bindings |
+| ~~Q-PLAT-07~~ (answered, see above) | Per traffic class (OTP, transactional, marketing), is a duplicate worse than a miss? (Q-NIO-17) | Sets the unknown-outcome, retry and fallback policy; OTP duplicate versus OTP loss is a product decision | OTP: no resend after unknown; transactional: reconcile then retry; marketing: drop | #1380, #93, BAR-008 design |
 
 ## B. Decide before the contract is frozen (Phase 1 to 2 of the plan)
 
@@ -49,4 +69,4 @@ if nobody answers, so silence has a known consequence.
 
 - Q-NIO-03 in the niosys log assumes the siblings ship RabbitMQ. Only barua-pepe does; ujumbe runs Kafka (see Q-PLAT-01).
 - The September "duplicate-delivery incident" in v2 is inferred from commit history; Q-PLAT-16 asks for the real record.
-- The default for Q-UJU-02 and Q-BAR-01 (not public, low traffic) is an assumption, not a fact; the answer changes severity.
+- ~~The default for Q-UJU-02 and Q-BAR-01 (not public, low traffic) is an assumption.~~ Answered 2026-10-07: ujumbe is internal-only and barua-pepe is not on default credentials. Whether either carries real traffic is still unknown.

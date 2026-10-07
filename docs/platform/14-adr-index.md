@@ -2,7 +2,7 @@
 
 # Architecture decision records: index and platform-level proposals
 
-All records are **Proposed**; none is accepted. Each needs a named owner to decide. Per-service ADRs (niosys ADR-1..,
+Records are **Proposed** unless marked **Decided**; P-4 and P-9 were decided by the maintainer on 2026-10-07 (`18-decision-log.md`). Each needs a named owner to decide. Per-service ADRs (niosys ADR-1..,
 ujumbe ADR-1..7, barua-pepe ADR-1..5) are in the `03-target-design.md` of each service; this index covers the
 decisions that span services or gate the plan. Format: context, options, recommendation, consequence, owner needed.
 
@@ -16,7 +16,7 @@ decisions that span services or gate the plan. Format: context, options, recomme
 ## P-2 One retry owner per hop; the idempotency key is the niosys delivery id
 - Context: v2 retries on every tick and in the HTTP client; each gateway proposes its own retry budget.
 - Recommendation: niosys retries submission to a gateway only with the same key; the gateway owns provider retries and
-  reconciliation; fallback to another channel only on terminal failure unless a traffic-class policy allows otherwise.
+  reconciliation; fallback to another channel on terminal failure, or on `UNKNOWN` past its deadline (superseded by D6: a missed message is worse than a duplicate).
 - Consequence: removes retry multiplication and the main duplicate-send path. Requires both gateways to implement
   idempotent acceptance first; until then niosys must not auto-retry after a timeout.
 
@@ -27,14 +27,14 @@ decisions that span services or gate the plan. Format: context, options, recomme
 - Consequence: a fourth repository to own and version; breaking changes become explicit majors with deprecation dates.
 - Owner needed: who hosts it, who approves changes (Q-PLAT-10).
 
-## P-4 Transport and broker strategy
-- Options: (a) REST baseline now, plus each gateway's broker binding on its native broker, niosys adapter port supports both (recommended
-  until decided); (b) one platform broker (RabbitMQ or Kafka) for commands and events; (c) gRPC everywhere.
-- Considerations: workload is task-queue shaped at 100 to 1k msg/s per gateway (RabbitMQ or a Postgres-backed queue fits natively; Kafka is heavy and ujumbe carries Zookeeper and a schema registry
-  for it); ujumbe's Kafka is entrenched in its consumers, which are being rewritten anyway (#69, #70, #93), so the migration cost is lowest now.
-  Unknown: what the production environment already operates (Azure Service Bus is present in v2; Q-PLAT-01).
-- Owner needed: platform owner, with ops input. Blocks niosys #1386 and barua-pepe #878.
-
+## P-4 Transport and broker strategy: **Decided (D5, 2026-10-07)**
+- Decision: **Kafka is the production broker and the first binding in every service.** Each service reaches the broker only through a broker port
+  (publish with key, headers and delivery result; consume with explicit ack, nack and dead-letter). RabbitMQ or another broker plugs in by configuration.
+  REST stays the baseline command binding; gRPC follows. A broker conformance suite that every binding must pass, plus an in-memory binding for tests.
+- Consequences: ujumbe is already on Kafka (adds the port: #111). barua-pepe moves from RabbitMQ/Celery to a Kafka-first port (#878 rescoped). niosys builds its
+  adapter and ingress on the same port (#1386 rescoped, #1378). niosys-v2's queue branch uses RabbitMQ and Azure Service Bus and has no Kafka dependency on any branch, so its consumer
+  shape can be reused but not its transport.
+- Open detail: the Kafka client library for the TypeScript service (niosys currently uses `node-rdkafka`, a native build that this review did not exercise).
 ## P-5 Unified state vocabulary; post-delivery signals are feedback events
 - Recommendation: shared lifecycle states (section 5.3 of the system design); complaint, unsubscribe, open, click, read, and inbound
   replies are `message.feedback` events, not states. Persist as text with a CHECK constraint.
@@ -55,16 +55,17 @@ decisions that span services or gate the plan. Format: context, options, recomme
   claim columns; barua-pepe gains Postgres (it has none).
 - Consequence: barua-pepe adds a database it never had (Q-BAR-04).
 
-## P-9 Unknown-outcome policy per traffic class
-- Recommendation: OTP never auto-resends after `UNKNOWN`; transactional reconciles then retries only if the provider confirms nothing was created; marketing drops.
-  Policy is business-owned and expressed in niosys; gateways report, never invent.
-- Owner needed: product (Q-PLAT-07).
-
+## P-9 Unknown-outcome policy: **Decided (D6, 2026-10-07), reverses the earlier proposal**
+- Decision: **a missed message is worse than a duplicate**, for every traffic class. Reconcile by lookup; if the lookup cannot confirm by the reconcile deadline, **resend**, capped and counted; never hold, never drop. Fallback may trigger on `UNKNOWN`.
+- Superseded proposal: OTP holds after unknown, marketing drops.
+- Guard: duplicates stay bounded and visible (capped attempts, `resent_after_unknown` counter and alert, idempotency keys on every hop, no provider failover before reconciliation). The v2 September duplicate storm shows why this matters.
+- Consequence: gateway designs and issues #93, #1380, #881 are amended (comments posted); test invariants P-I3 and P-I12 rewritten.
 ## P-10 Delivery core is rebuilt, not ported
 - Context: v2's outbox claim, advisory locks, revert-to-PENDING, and tick retries are the hazards behind its production incidents (H-01 to H-04, H-12).
 - Recommendation: lease-based claim with CAS transitions, backoff with jitter, reaper, DLQ with replay, and a concurrency and chaos harness; port the 14 invariants and the
   characterisation suite, not the code.
 - Consequence: the "fold-in" has a rewrite at its core; schedule and staffing must reflect that.
+- **Interaction with D4 (replace v2 by end of October):** the rewrite cannot fit before that date. See `16-roadmap.md` section 0: the recommended reading of "replace" for October is consolidation (promote v2's code into niosys) with the rebuild done in place afterwards.
 
 ## P-11 niosys stack: NestJS + Prisma + Postgres (niosys ADR-1 and ADR-3)
 - Recommended by the niosys agent for maximum reuse of v2. Condition I would attach: claim, lease, and reaper SQL are hand-written in a
@@ -81,7 +82,14 @@ decisions that span services or gate the plan. Format: context, options, recomme
 
 ## P-14 Strangler cut-over from v2, per tenant and channel, with shadow traffic and rollback to v2
 - Prerequisite: entry gates in `16-roadmap.md` section 4. niosys-v2 remains the production path until they pass.
+- **Open conflict (D4):** the maintainer's target is that niosys fully replaces v2 by the end of October 2026. Under these gates that is not achievable; see `16-roadmap.md` section 0 for options.
 
 ## P-15 Review and merge bar (process)
 - Bot-authored PRs need one human review and green CI; test quality (can the test fail if the bug returns?) is a review criterion; ticked checklists must be true.
   Evidence: PR #74 and #75.
+
+## P-16 Each gateway is a self-contained, configuration-driven deployable unit (proposed, from D1)
+- Context: a system that needs SMS should be able to deploy ujumbe alone, configure it, and use it, with no dependency on niosys or any other platform service. Today the repository does not support that (stale Dockerfile, a large mandatory Kafka stack, stub default, no readiness signal).
+- Recommendation: one image with roles (`api`, `workers`, `relay`, `migrate`, `check-config`), an optional single-process mode, configuration-only providers and broker, a `minimal` compose profile plus a Kubernetes manifest or Helm chart exercised in CI, refuse-to-start safety checks in production, no coupling to other platform services.
+- Scope: filed for ujumbe (#112). Applying it to barua-pepe and to niosys's adapters is proposed, not yet filed (Q-PLAT-19).
+- Detail: `11-system-design.md` section 15.

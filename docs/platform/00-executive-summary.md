@@ -11,19 +11,20 @@ branches) as the reference to be folded into `niosys`.
 1. **The architecture is right; the implementations do not deliver it.** An orchestrator that owns preferences and
    routing, plus two provider gateways that know nothing about it, is the correct decomposition. But the platform's core promise
    (an accepted notification is durable and reaches a provable terminal state without duplicate sends) is not kept by any of
-   the three services today. Review totals: 102 findings (10 P0, 46 P1, 39 P2, 7 P3), 109 GitHub issues filed.
+   the three services today. Review totals: 102 findings (9 P0, 46 P1, 40 P2, 7 P3), 111 GitHub issues filed (after the 2026-10-07 answers, see `18-decision-log.md`).
 2. **niosys-v2 stays production, and its delivery core must not be ported.** It works at scale, but its outbox claim, advisory
    locks, revert-to-PENDING and per-tick retries are patches around a design that cannot be correct (hazards H-01 to H-04).
    The fold-in is: port its domain model, schema, API and 14 production invariants; **rebuild** the delivery core on leases, a
    state machine and backoff; use a characterisation suite recorded against v2 as the safety net.
 3. **Nothing should route production traffic through the new stack until the gates in `16-roadmap.md` section 4 pass.**
-   Today niosys persists nothing and always replies "sent", ujumbe can lose and duplicate messages, and barua-pepe accepts default credentials.
+   Today niosys persists nothing and always replies "sent", ujumbe can lose and duplicate messages, and barua-pepe's production guard is inert (it reads `ENVIRONMENT`, the app uses `ENV`) and does not check its API credentials.
+**Update (D4): the maintainer's target is that niosys fully replaces niosys-v2 by the end of October. That conflicts with these gates; see `16-roadmap.md` section 0.**
 4. **The three services speak three dialects.** Identifiers, states, events, errors and idempotency retention differ, and the brokers differ
    (ujumbe Kafka, barua-pepe RabbitMQ). The design reconciles them into one Channel Gateway Contract v1 owned in a schemas-only repository,
    with REST as the baseline binding and broker bindings per deployment (`11-system-design.md`).
-5. **Several things need action this week**, independent of the larger plan (`16-roadmap.md` section 1): rotate the committed Nx token,
-   establish whether ujumbe and barua-pepe are externally reachable, and land the small P0 fixes (ujumbe shared id and Twilio `date_sent=None`,
-   barua-pepe default credentials).
+5. **Decisions recorded on 2026-10-07** (`18-decision-log.md`): Kafka is the production broker and every service must be broker-pluggable; **a missed message is worse than a duplicate**
+   (this reverses my earlier OTP default); ujumbe is internal-only and should become a self-contained deployable unit; barua-pepe's defaults are dev/test only; niosys was never public.
+   **One conflict remains open: niosys replacing v2 by end of October (Q-PLAT-18).** Small P0 fixes still stand alone: ujumbe shared id (#86) and Twilio `date_sent=None` (#89).
 
 ## What was done
 
@@ -41,23 +42,24 @@ branches) as the reference to be folded into `niosys`.
 | Consolidated open questions (17 platform questions, 43 per-service) | `15-open-questions.md` |
 | Roadmap, critical path, entry gates | `16-roadmap.md` |
 | Documentation standards | `17-documentation-standards.md` |
-| GitHub issues: 109 new across three repos, 19 epics, sub-issue linked, labelled by severity, type, area and phase; none on niosys-v2 | issues in `SanctumLabs/niosys` (#1354 to #1390), `SanctumLabs/ujumbe` (#76 to #109), `SanctumLabs/barua-pepe` (#858 to #895) |
+| Maintainer decisions and their consequences | `18-decision-log.md` |
+| GitHub issues: 111 new across three repos, 19 epics, sub-issue linked, labelled by severity, type, area and phase; none on niosys-v2 | issues in `SanctumLabs/niosys` (#1354 to #1390), `SanctumLabs/ujumbe` (#76 to #112, plus the existing #67 to #73), `SanctumLabs/barua-pepe` (#858 to #895) |
 
 ## Findings by repository
 
 | | niosys | ujumbe | barua-pepe |
 |---|---|---|---|
 | Real maturity | prototype: build, test and lint fail as shipped; the consumer app does not compile (48 TypeScript errors); SMS is a stub that throws | thin prototype around Twilio; pipeline loses and duplicates | small, tidy accept-and-send service; nothing persisted, no results reported |
-| Worst problems | no auth; send path persists nothing and always reports success; Kafka producer disconnects after one message; committed Nx token; 63 prod advisories | every API `Sms` shares one id; Twilio response without `date_sent` crashes after the provider accepted; double publish; Kafka auto-commit; no auth | default credentials accepted and validator blind to them; 5 s queue TTL expires accepted mail; SMTP attachments/HTML broken; no idempotency; no results |
-| Epics / issues | 6 / 37 | 6 / 34 (+7 pre-existing) | 7 / 38 |
+| Worst problems | no auth; send path persists nothing and always reports success; Kafka producer disconnects after one message; committed Nx token; 63 prod advisories | every API `Sms` shares one id; Twilio response without `date_sent` crashes after the provider accepted; double publish; Kafka auto-commit; no auth | production guard inert (ENV/ENVIRONMENT) and API credentials unchecked (dev defaults); 5 s queue TTL expires accepted mail; SMTP attachments/HTML broken; no idempotency; no results |
+| Epics / issues | 6 / 37 | 6 / 36 (+7 pre-existing, now labelled and parented) | 7 / 38 |
 
-## Decisions I need from you (the full list is `15-open-questions.md`)
+## Open decisions (full list `15-open-questions.md`)
 
-1. **Exposure and traffic (Q-PLAT-03).** Is ujumbe's API reachable from outside the cluster? Is barua-pepe running on default credentials? Is anything of the new stack taking real traffic? This decides whether two items are incidents rather than backlog.
-2. **The committed Nx token (Q-PLAT-14).** Was the repository ever public? Who rotates it?
-3. **Replace or coexist with niosys-v2 (Q-PLAT-02)**, and by when.
-4. **Broker strategy (Q-PLAT-01).** What production actually runs, and do you want one platform broker? ujumbe is on Kafka, barua-pepe on RabbitMQ; this is cheapest to settle before the gateway consumer rewrites.
-5. **Duplicate-versus-miss policy per traffic class (Q-PLAT-07).** In particular OTP.
+1. **End-of-October replacement (Q-PLAT-18).** About 3.5 weeks versus roughly 4 to 5 months to a verified platform. Recommended: consolidate v2's code into niosys by October, rebuild the delivery core in place afterwards (`16-roadmap.md` section 0). Needs your choice before the niosys plan is re-sequenced.
+2. **Does anything use the current niosys prototype (Q-PLAT-20)?** If not, replacing it with v2's code has no migration cost.
+3. **What v2 uses in production for transport (Q-PLAT-21),** since it has no Kafka dependency on any branch.
+4. **Should self-contained deployability also apply to barua-pepe and niosys's adapters (Q-PLAT-19)?**
+5. **Ratify the resend cap and alert thresholds** for the new "missed is worse than duplicate" policy, and supply the record of the September duplicate problem (Q-PLAT-16).
 
 ## Limits of this review
 - I independently verified 8 of the highest-impact claims (listed in `13-code-review-summary.md`); the other ~94 findings rest on the agents' cited evidence.
@@ -65,4 +67,4 @@ branches) as the reference to be folded into `niosys`.
 - The `/engineering:testing-strategy`, `/engineering:code-review`, `/engineering:architecture`, `/engineering:system-design` and `/engineering:documentation` skills are not installed in this session
   (`ListSkills` and `SearchSkills` returned nothing for them). The work follows the same disciplines directly, and does not claim their output format.
 - The GitLab MCP server requires authorisation and was not used.
-- Not done, because they are outward-facing: comments or reviews on PRs, closing PR #11, editing the pre-existing ujumbe issues, and merging anything.
+- Done at the maintainer's request on 2026-10-07: reviews posted on ujumbe PRs #74, #75 and #11; labels and epic parents applied to ujumbe #67 to #73. Not done: closing PR #11, merging anything, splitting #70 and #72.

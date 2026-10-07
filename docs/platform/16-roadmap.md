@@ -6,20 +6,33 @@ Indicative only. Elapsed time assumes one engineer per service plus a platform l
 per-service plans (S <= 3 days, M <= 2 weeks, L > 2 weeks). ujumbe's own plan sums to roughly 24 to 33 engineer-weeks; the niosys
 and barua-pepe plans are of the same order. Treat the totals as a range to be re-estimated after the Phase 0 baselines exist, not a commitment.
 
+## 0. Constraint from the maintainer: niosys fully replaces niosys-v2 by end of October 2026 (open conflict, Q-PLAT-18)
+
+Today is 2026-10-07: about 3.5 weeks. The plan below needs roughly 4 to 5 months to a verified integrated platform, with 2 more weeks of shadow traffic, because the
+delivery core is rebuilt (not ported), both gateways must implement the contract, and the entry gates in section 4 must pass before any traffic moves. Both cannot be true.
+
+| Option | What October delivers | What it does not | Risk |
+|---|---|---|---|
+| **A. Consolidate (recommended)**: promote niosys-v2's production code (domain, schema, gRPC API, tasks) into the niosys repository as the new baseline, retire the v2 repository and pipeline, keep behaviour identical, get CI, secrets and images green; then replace the delivery core **in place** (lease claim, state machine, backoff) behind the characterisation suite and the P-I invariants, and integrate gateways and Kafka afterwards | One repository and one pipeline; no behaviour change, so no new production risk from the move itself; the broken niosys prototype is gone | Gateway integration, preferences and routing, Kafka ingest, lease-based claim: all after October | The v2 hazards (H-01 to H-04, including the likely cause of the September duplicates) move with the code until the rebuild lands; mitigate with the cheapest safe fix first (transaction-scoped claim, one relay) |
+| B. Hold to the full plan, move the date | Everything in the gates, verified | The October date | Schedule |
+| C. Full scope by October | A claim of completion | Verification; the gates would be waived | High: unverified code on the production path (R1) |
+
+Option A changes the sequencing of the niosys epics: a "promote the v2 baseline" step comes first, and #1369 (Postgres schema from the v2 baseline) and #1371 (characterisation suite) become part of it or immediately follow. I have not filed or changed issues for this because it depends on your choice.
+
 ## 1. Do now (hours to days; low risk; each stands alone)
 
 | Action | Issue | Why now |
 |---|---|---|
-| Rotate the committed Nx Cloud token, remove default credentials from config | niosys #1362 | live credential in git |
-| Decide whether ujumbe and barua-pepe are externally reachable; if yes, restrict network access first | Q-PLAT-03, ujumbe #91, barua-pepe #865 | open relay risk, unknown exposure |
-| Reject default credentials and fix `ENV`/`ENVIRONMENT` in barua-pepe | #865 | P0, small |
+| Move the Nx Cloud token to a CI secret (or drop remote caching), rotate it, add a secret scanner | niosys #1362 (P2: repo never public) | hygiene; the value stays in git history |
+| ~~Decide whether ujumbe and barua-pepe are externally reachable~~ Answered: ujumbe internal-only; barua-pepe not on defaults. Keep authentication on ujumbe as P1 | ujumbe #91, barua-pepe #865 | latent, not live, exposure |
+| Reject default credentials and fix `ENV`/`ENVIRONMENT` in barua-pepe; document that defaults are dev/test only | #865 (P1) | the production guard is inert |
 | Fix shared `Sms` id and the `date_sent=None` crash in ujumbe, each with its own unit test | #86, #89 | P0, hour-scale fixes; the first loses messages |
 | Fix PR #75's test and merge it; apply the #74 changes and merge it | PRs #75, #74 | #75 stops duplicate provider sends and charges |
 | Close PR #11 as superseded by #71 (keep ideas in #71) | PR #11, #71 | stale, unmergeable |
 | Merge the safe dependabot bump; do not merge v2's nx bump | niosys #1353; v2 PR 1 | |
 | Add labels and an epic to ujumbe #67 to #73; split #70 and #72 | #67 to #73 | triage hygiene |
 
-These are recommendations; I have not done any of them. Closing or commenting on PRs and editing existing issues are outward-facing actions for you to approve.
+Done on 2026-10-07 at the maintainer's request: reviews posted on PRs #74, #75 and #11; labels and epic parents applied to ujumbe #67 to #73. Not done: closing PR #11, merging anything, splitting #70 and #72.
 
 ## 2. Tracks
 
