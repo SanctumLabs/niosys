@@ -1,5 +1,5 @@
 > **Status: Proposed. Discovery output dated 2026-10-07; not accepted architecture.** Describes the code as inspected on that date and a proposal for its replacement. Decisions are tracked in the ADR index and open-question log.
-
+>
 > **Answered on 2026-10-07 (see `../platform/18-decision-log.md`):** Q-NIO-01 niosys fully replaces v2, planned end of October (conflicts with the plan; Q-PLAT-18). Q-NIO-03 broker is Kafka, services broker-pluggable (and the premise "siblings ship RabbitMQ" was only true of barua-pepe). Q-NIO-14 repository was never public. Q-NIO-17 a missed message is worse than a duplicate (reverses this log's default). Q-NIO-12 the September duplicate problem was real, undocumented, probably lock contention. Q-NIO-06: Azure Service Bus was never used in v2 production (drop it); v2 uses no broker in production (API in, outbox worker out). Q-NIO-01: baseline by 2026-10-31, port and cleanup by 2026-12-31 (reading to confirm). Q-NIO-12 (partly): nothing uses the niosys prototype.
 
 # niosys: open questions (humans only)
