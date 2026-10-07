@@ -53,6 +53,7 @@ pinned by a test that asserts the bug. **Coverage percentage is not the target; 
 | P-I10 | No PII (addresses, numbers, bodies, secrets) appears in logs, events, error text, or metrics labels | canary strings through every path, scan output |
 | P-I11 | Callbacks and receipts are authenticated (HMAC, timestamp, replay window) and idempotent | valid, expired, replayed, forged fixtures |
 | P-I12 | Fallback to another channel occurs on terminal failure, or on `UNKNOWN`/missing receipt past its deadline, at most once per step and with capped attempts (D6) | planner property tests plus an end-to-end case; bounded-duplicate assertion |
+| P-I13 | No send attempt starts after `expires_at`; an elapsed delivery ends `EXPIRED` and is counted; an `UNKNOWN` delivery inside validity is resent once, capped (D12, proposed) | clock-controlled tests: claim skips elapsed deliveries; the same unknown before and after expiry |
 
 niosys-v2's 14 production invariants (I-1 to I-14, `../architecture/09-v2-to-niosys-fold-in.md` section 5) map onto these and
 add domain-specific ones (CC/BCC semantics, template version pinning, scheduled messages not sent early, attachment validation).

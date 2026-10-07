@@ -83,7 +83,7 @@ unchanged, invariant I-14). Reconciled points:
 - `tenant_id` is derived from the credential, never trusted from the body.
 - Result is `202` plus `notification_id`; replay with the same key and body returns the original (`200`/`202`);
   same key, different body, `409 IDEMPOTENCY_KEY_REUSED`.
-- Priority, `schedule`, and `expires_at` are honoured, not just stored (v2 stored priority and ignored it).
+- Priority, `schedule`, and validity (`valid_for` or `expires_at`, optional; section 6) are honoured, not just stored (v2 stored priority and ignored it). The proto field is additive, so v2 wire compatibility (I-14) holds.
 
 ## 5. South-bound contract: Channel Gateway Contract v1
 
@@ -201,6 +201,7 @@ Unknown-outcome policy (**revised by decision D6: a missed message is worse than
 4. If nothing can be confirmed by the reconcile deadline, **resend, accepting a possible duplicate.** Never hold, never drop.
 5. Keep duplicates **bounded and visible**: capped attempts per message, a `resent_after_unknown` counter and alert, idempotency keys on every hop (so most resends create no duplicate), no provider failover before reconciliation.
 The earlier proposal (OTP holds, marketing drops) is withdrawn. The gateway still never invents policy; niosys passes `expires_at` and the attempt cap.
+6. **Optional validity bound (proposed by the maintainer, D12; can be left out).** A caller may state how long a notification stays valuable (`valid_for`, an optional duration, or an absolute `expires_at`; for example an OTP valid for 5 minutes). **No new send attempt starts after `expires_at`**, whether or not a receipt has arrived; an attempt already in flight is not cancelled; an undelivered message ends `EXPIRED` (terminal) and is not resent, because it has lost its value. Resending after an unknown outcome (step 4) happens only **within** validity. When the caller sends nothing, a configurable default applies per priority/traffic class and tenant (initial proposal: 24 h generally, 5 min only for a declared OTP; Q-PLAT-24), so the rule does not apply to every notification. Expiry does not weaken the cap-and-alert guard: `EXPIRED` has its own counter and alert, and expiry caused by our own backlog is a higher-severity alert than expiry caused by a provider, because it is a miss we caused. Priority (which differs per notification) orders claiming and may set the cap and default validity.
 
 This also dissolves niosys-side workaround M-1 (gateways lack idempotency): once both gateways implement the
 envelope above, niosys can retry submission safely. Until then niosys must not auto-retry after a timeout.

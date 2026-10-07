@@ -12,13 +12,13 @@ PII, dependency health, tests that can actually fail) rather than that skill's t
 
 | Repo | Findings | P0 | P1 | P2 | P3 | Issues filed | Epics |
 |---|---|---|---|---|---|---|---|
-| niosys | 29 | 3 | 11 | 12 | 3 | 37 | #1354 to #1359 |
+| niosys | 29 | 3 | 11 | 12 | 3 | 43 (37 from the review, 6 for the consolidation plan, #1396 to #1401) | #1354 to #1359, #1396 |
 | ujumbe | 35 | 6 | 16 | 11 | 2 | 36 (+7 pre-existing, #67 to #73, now labelled and parented) | #76 to #81 |
 | barua-pepe | 38 | 0 | 19 | 17 | 2 | 38 | #858 to #864 |
-| **Total** | **102** | **9** | **46** | **40** | **7** | **111 new** | 19 |
+| **Total** | **102** | **9** | **46** | **40** | **7** | **117 new** | 20 |
 | niosys-v2 (reference, no issues by instruction) | 17 hazards (H-01 to H-17), 14 invariants (I-1 to I-14) | | | | | 0 | |
 
-Severity changes on 2026-10-07 from maintainer answers: BAR-001 P0 to P1 (default credentials are dev/test only, D2) and NIO-014 P1 to P2 (repository never public, D3). New issues from the answers: ujumbe #111 (broker port) and #112 (self-contained deployable unit).
+Severity changes on 2026-10-07 from maintainer answers: BAR-001 P0 to P1 (default credentials are dev/test only, D2) and NIO-014 P1 to P2 (repository never public, D3). New issues from the answers: ujumbe #111 (broker port) and #112 (self-contained deployable unit); niosys epic #1396 (Phase 0a) with #1397 to #1401 for the consolidation. The new niosys issues are plan items, not review findings, so the finding counts are unchanged.
 
 Browse by label: `is:issue label:"type:epic"`, `label:"severity:P0"`, `label:"phase:1"` in each repository.
 

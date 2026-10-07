@@ -1,5 +1,7 @@
 > **Status: Proposed. Discovery output dated 2026-10-07; not accepted architecture.** Describes the code as inspected on that date and a proposal for its replacement. Decisions are tracked in the ADR index and open-question log.
 
+> **Update 2026-10-07 (D8 to D11).** A new first step precedes Phase 0: **Phase 0a, epic #1396, target 2026-10-31**: import niosys-v2 `develop` as the baseline (the prototype is replaced; nothing uses it), port the pipeline, freeze and archive v2, add a release gate (nothing ships until the lock is built), reproduce the duplicate race. Phases 0 to 3 then apply to the baseline: #1361 and #1369 shrink, #1378 (broker ingress) is off the critical path because v2 callers use the API. Overall target for the incremental port and cleanup: 2026-12-31.
+
 # niosys: phased cleanup and fold-in plan
 
 Sizes: S <= 3 days, M <= 2 weeks, L > 2 weeks, for one engineer. Risk: L/M/H. Each phase maps to one GitHub Epic (numbers in `07-issues-filed.md`). Finding IDs refer to `02-findings.md`; ADRs to `03-target-design.md` section 12. Immediate non-phase action: merge PR #1353 (safe, see `01` section 11) at the maintainer's discretion.

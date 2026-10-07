@@ -2,7 +2,7 @@
 
 # Architecture analysis: niosys, ujumbe, barua-pepe (and niosys-v2 as reference)
 
-Evidence base: three independent code inspections (102 findings, 111 new GitHub issues), plus my own re-verification
+Evidence base: three independent code inspections (102 findings, 117 new GitHub issues), plus my own re-verification
 of eight high-impact claims (listed in `13-code-review-summary.md`). Findings are cited by ID; `path:line` evidence
 is in each service's `02-findings.md`.
 
@@ -29,9 +29,7 @@ Consequence for sequencing: **no production traffic should be routed through the
 gates in `16-roadmap.md` pass.** niosys-v2 remains production. The new stack is currently a design and a set of
 prototypes, and the plan should say so plainly.
 
-**Update (D4, 2026-10-07):** the maintainer's target is that niosys fully replaces niosys-v2 by the end of October 2026. That conflicts with the
-sequencing above (about 3.5 weeks versus roughly 4 to 5 months to a verified platform). `16-roadmap.md` section 0 sets out the options; consolidating v2's code into niosys
-by October and rebuilding the delivery core in place afterwards is the only reading that fits the date without lowering the bar for production traffic.
+**Update (D8 to D10, 2026-10-07):** the maintainer agreed the consolidate-first option. niosys becomes the v2 baseline by 2026-10-31 and the v2 repository is retired; the incremental port and cleanup target is 2026-12-31; the core is rebuilt and nothing ships from niosys until the lock is built. v2 stays the production deployment until the gates pass. `16-roadmap.md` section 0 states what fits by 2026-12-31 and what does not.
 
 ## 2. Current state by service
 
@@ -195,7 +193,7 @@ This is Q-NIO-02 and needs the owner's decision.
 ## 8. What I am less sure about
 
 - The September duplicate-delivery problem is confirmed by the maintainer but undocumented; lock contention is the maintainer's likely cause, and consistent with hazards H-01 and H-02, but I have not reproduced it.
-- niosys-v2 has no Kafka dependency on any branch, so the production transport of v2 is unclear (Q-PLAT-21).
+- v2 production uses no broker (API in, outbox worker out; Azure Service Bus never used), so Kafka is a new dependency on the niosys side.
 - Capacity numbers are assumptions (200/s, 5M/day) lifted from the v2 load test and per-service proposals; nobody has
   production telemetry. They set sizing and SLOs only provisionally (Q-PLAT-06).
 - Whether `ujumbe` and `barua-pepe` currently carry real production traffic is unknown (Q-BAR-01, Q-UJU-10). It changes

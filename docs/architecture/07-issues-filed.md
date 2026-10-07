@@ -57,3 +57,16 @@ Note on tooling: label auto-creation only worked on issues created without `pare
 
 ## Findings without a dedicated issue
 NIO-025 (docs) is part of #1365; NIO-029 is folded into #1361 and #1369 (moot when Mongo is removed). PR #1353 merge is a maintainer action noted in epic #1354.
+
+## Added on 2026-10-07 for the consolidation plan (Phase 0a)
+
+| # | Parent | Title | Sev |
+|---|---|---|---|
+| 1396 | (epic) | Epic: Phase 0a - Promote the niosys-v2 baseline into niosys and retire niosys-v2 (target 2026-10-31) | P1 |
+| 1397 | 1396 | Import niosys-v2 `develop` into niosys as the new baseline, preserving history, and remove the prototype code | P1 |
+| 1398 | 1396 | Port the v2 build and deployment pipeline to niosys without behaviour change, with rollback to the frozen v2 artifact | P1 |
+| 1399 | 1396 | Freeze and retire niosys-v2: tag the production commit, define the hotfix path, archive the repository | P1 |
+| 1400 | 1396 | Add a production release gate: nothing ships until the lease/lock invariants and concurrency tests pass | P1 |
+| 1401 | 1396 | Reproduce the duplicate-delivery race on the imported baseline as a failing test and register the known v2 hazards | P1 |
+
+Severity changes and re-scoping from the answers: #1362 P1 to P2 (repository never public); #1386 retitled (Kafka first, broker-pluggable). Comments recording decisions or re-sequencing were added on #1354, #1369, #1370, #1378, #1380, #1386.

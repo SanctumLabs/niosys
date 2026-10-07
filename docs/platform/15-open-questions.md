@@ -13,19 +13,28 @@ if nobody answers, so silence has a known consequence.
 |---|---|---|
 | Q-PLAT-03 | ujumbe's REST API is not reachable outside the cluster; barua-pepe is not on default credentials (defaults are dev/test only) | Still unknown: whether any of the new services carries real traffic (Q-BAR-01, Q-UJU-10) |
 | Q-PLAT-14 | niosys was never public; the Nx token was never exposed | Rotation is hygiene (#1362, now P2) |
-| Q-PLAT-02 | niosys fully replaces niosys-v2, planned by end of October | **Conflicts with the roadmap: see Q-PLAT-18** |
-| Q-PLAT-01 | Production broker is Kafka; all three services must be broker-pluggable | Kafka client library for niosys; what v2 uses in production today (it has no Kafka dependency) |
-| Q-PLAT-07 | A missed message is worse than a duplicate | Ratify the cap on resends and the alert thresholds |
+| Q-PLAT-02 | niosys fully replaces niosys-v2 (D8, D9): baseline by 2026-10-31, port and cleanup target 2026-12-31 | Confirm the reading of the two dates (Q-PLAT-18) |
+| Q-PLAT-01 | Production broker is Kafka; all three services must be broker-pluggable. v2 in production uses **no broker** (API in, outbox worker out); Azure Service Bus never used | Kafka client library for niosys |
+| Q-PLAT-07 | A missed message is worse than a duplicate; cap-and-alert guard confirmed; optional validity bound proposed (D12) | The cap and alert thresholds; expiry defaults (Q-PLAT-24) |
+| Q-PLAT-20 | Nothing uses the niosys prototype | none |
+| Q-PLAT-21 | v2 in production uses no transport; Azure Service Bus never used | none |
 | Q-PLAT-16 (part) | The September duplicate-delivery problem was real and probably lock contention | The record and a reproduction are still wanted |
 
 New questions from these answers:
 
 | ID | Question | Why it matters | Default if unanswered | Blocks |
 |---|---|---|---|---|
-| **Q-PLAT-18** | What does "niosys fully replaces niosys-v2 by end of October" mean in scope? Today is 2026-10-07, about 3.5 weeks away. Options: **(A) consolidation**: promote v2's production code into the niosys repository, retire the v2 repo, same behaviour, CI green, then rebuild the delivery core in place behind the characterisation suite; **(B) hold to the full plan** and move the date (roughly early 2027 on current estimates); **(C) full scope by October** (not credible, and would route traffic through unverified code) | The roadmap's entry gates and the date cannot both hold. A is the only reading that fits the date without lowering the bar for production traffic, but it ships none of the new platform (gateway integration, preferences, Kafka ingest, lease-based claim) | none; needs a decision | `16-roadmap.md` section 0, niosys epics #1354 to #1359 ordering |
+| **Q-PLAT-18** (partly answered) | Confirm the reading of the dates: **2026-10-31** = repository consolidation (niosys becomes the v2 baseline, v2 repo retired, no behaviour change); **2026-12-31** = target for the incremental port and cleanup. The answers said both "retire v2 by end of October" and "move the October date to end of December" | If the retirement itself moves to December, epic #1396's dates change and M1 becomes optional | the two-milestone reading | epic #1396 dates |
 | **Q-PLAT-19** | Should the "self-contained deployable unit" principle apply to barua-pepe and to niosys's adapters as well, or only to ujumbe? | Filed only for ujumbe (#112) because that is what was asked | apply to both gateways; niosys is the orchestrator and keeps its own dependencies | barua-pepe packaging issue (not yet filed) |
-| **Q-PLAT-20** | Does anything use the current niosys `develop` (the prototype) in production or staging? | If not, replacing it with v2's code under option A has no migration cost | assume nothing depends on it | option A |
-| **Q-PLAT-21** | What does v2 use for ingestion and transport in production today? Its `develop` has RabbitMQ and Azure Service Bus dependencies and no Kafka | Decides whether Kafka is a new dependency for the niosys side as well | assume gRPC ingress plus database outbox, with no broker in the delivery path | #1386, #1378 |
+
+New open questions after the second round of answers (details in the decision log):
+
+| ID | Question | Why it matters | Default if unanswered | Blocks |
+|---|---|---|---|---|
+| **Q-PLAT-22** | **Hotfix path during the freeze.** niosys-v2's repository is retired by 2026-10-31, but production runs the v2 build until niosys passes the release gate (around end of December or later) and "nothing ships" from niosys before then. If production needs an urgent fix in November, where is it made and who may release it? | An archived repository with no path forces either a break of the "no shipping" rule or an uncontrolled fix | emergency fixes on a branch cut from the `v2-final` tag in niosys, released only through the break-glass path with a named approver, and applied to the baseline too | niosys #1399, #1400 |
+| **Q-PLAT-23** | Pipeline platform: keep Azure Pipelines (v2 uses it) or move to GitHub Actions (niosys, ujumbe, barua-pepe use it)? | Decides the pipeline port (#1398) and where secrets live | GitHub Actions for all three, Azure kept only for deployment if that is where production deploys from | #1398 |
+| **Q-PLAT-24** | **Validity defaults.** If a request omits its validity, what default applies per priority and traffic class, and is expiry wanted for classes other than OTP? The proposal: callers may send `valid_for`; defaults are configurable per tenant and class (initial 24 h generally, 5 min only for declared OTP) | Expiry must not turn a missed message into a silent drop; defaults that are too short create misses, and the stated rule is that a miss is worse than a duplicate | 24 h general default; OTP 5 min only when declared; expiry optional | #1370, #1380, ujumbe #100/#93, barua-pepe #874/#881 |
+| **Q-PLAT-17** (still open) | Capacity: how many engineers per service and who is the platform owner? The M2 and M3 scope in `16-roadmap.md` assumes one engineer per service plus a platform lead | The end-of-December scope scales with this | the assumption | the roadmap |
 
 ## A. Answer within the week (they change what happens first)
 

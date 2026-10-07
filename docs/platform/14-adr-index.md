@@ -59,13 +59,14 @@ decisions that span services or gate the plan. Format: context, options, recomme
 - Decision: **a missed message is worse than a duplicate**, for every traffic class. Reconcile by lookup; if the lookup cannot confirm by the reconcile deadline, **resend**, capped and counted; never hold, never drop. Fallback may trigger on `UNKNOWN`.
 - Superseded proposal: OTP holds after unknown, marketing drops.
 - Guard: duplicates stay bounded and visible (capped attempts, `resent_after_unknown` counter and alert, idempotency keys on every hop, no provider failover before reconciliation). The v2 September duplicate storm shows why this matters.
-- Consequence: gateway designs and issues #93, #1380, #881 are amended (comments posted); test invariants P-I3 and P-I12 rewritten.
+- Refinement (D12, proposed, can be left out): an optional validity bound; no new attempt after `expires_at`; resend-after-unknown only within validity; `EXPIRED` is terminal, counted and alerted; defaults configurable (Q-PLAT-24).
+- Consequence: gateway designs and issues #93, #1380, #881 are amended (comments posted); test invariants P-I3 and P-I12 rewritten and P-I13 added.
 ## P-10 Delivery core is rebuilt, not ported
 - Context: v2's outbox claim, advisory locks, revert-to-PENDING, and tick retries are the hazards behind its production incidents (H-01 to H-04, H-12).
 - Recommendation: lease-based claim with CAS transitions, backoff with jitter, reaper, DLQ with replay, and a concurrency and chaos harness; port the 14 invariants and the
   characterisation suite, not the code.
 - Consequence: the "fold-in" has a rewrite at its core; schedule and staffing must reflect that.
-- **Interaction with D4 (replace v2 by end of October):** the rewrite cannot fit before that date. See `16-roadmap.md` section 0: the recommended reading of "replace" for October is consolidation (promote v2's code into niosys) with the rebuild done in place afterwards.
+- **Agreed (D10):** the core is rebuilt, not ported. Order: import the v2 baseline by 2026-10-31 (#1396), then rebuild the core in place by the 2026-12-31 target, behind the characterisation suite. **Nothing ships from niosys until the lock is built** (release gate, #1400).
 
 ## P-11 niosys stack: NestJS + Prisma + Postgres (niosys ADR-1 and ADR-3)
 - Recommended by the niosys agent for maximum reuse of v2. Condition I would attach: claim, lease, and reaper SQL are hand-written in a
@@ -82,7 +83,7 @@ decisions that span services or gate the plan. Format: context, options, recomme
 
 ## P-14 Strangler cut-over from v2, per tenant and channel, with shadow traffic and rollback to v2
 - Prerequisite: entry gates in `16-roadmap.md` section 4. niosys-v2 remains the production path until they pass.
-- **Open conflict (D4):** the maintainer's target is that niosys fully replaces v2 by the end of October 2026. Under these gates that is not achievable; see `16-roadmap.md` section 0 for options.
+- **Dates (D8, D9):** baseline by 2026-10-31, port and cleanup target 2026-12-31. The per-tenant cut-over from the v2 deployment still waits for these gates; I expect it after the end-of-December target (`16-roadmap.md` section 0).
 
 ## P-15 Review and merge bar (process)
 - Bot-authored PRs need one human review and green CI; test quality (can the test fail if the bug returns?) is a review criterion; ticked checklists must be true.

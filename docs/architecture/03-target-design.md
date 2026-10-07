@@ -4,7 +4,7 @@
 > 1. **Unknown outcome (sections 5.2, 5.5, Q-NIO-17):** the per-class policy (OTP hold, marketing drop) is withdrawn. A missed message is worse than a duplicate: reconcile, then resend after the deadline, capped and counted; fallback may trigger on `UNKNOWN`.
 > 2. **Broker (sections 2.3, 6.1, 13, Q-NIO-03):** Kafka is the production broker and the first binding, behind a broker port; RabbitMQ and others plug in by configuration. "REST first, AMQP second" becomes "REST first, Kafka second". The premise that the siblings ship RabbitMQ was only true of barua-pepe.
 > 3. **NIO-014 / Nx token:** the repository was never public; severity P2 (hygiene).
-> 4. **Replacement date:** niosys is to replace niosys-v2 by end of October 2026, which conflicts with the sequencing in `04-cleanup-plan.md`; see `../platform/16-roadmap.md` section 0.
+> 4. **Dates and baseline (D8 to D10):** niosys becomes the v2 baseline by 2026-10-31 (epic #1396) and the incremental port and cleanup target is 2026-12-31. v2 in production uses no broker, so broker ingest is off the critical path. Optional validity bound proposed (D12). See `../platform/16-roadmap.md` section 0.
 
 # niosys: target design
 
