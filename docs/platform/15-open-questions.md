@@ -20,20 +20,15 @@ if nobody answers, so silence has a known consequence.
 | Q-PLAT-21 | v2 in production uses no transport; Azure Service Bus never used | none |
 | Q-PLAT-16 (part) | The September duplicate-delivery problem was real and probably lock contention | The record and a reproduction are still wanted |
 | Q-PLAT-18 | **2026-10-31** = repository consolidation; **2026-12-31** = shadow traffic can be handled (D14, 2026-10-08) | What "handled" includes (Q-PLAT-25) |
+| Q-PLAT-27 | The mirrored traffic is exactly v2's; at egress the recipients are swapped for test accounts and the notifications are sent to them, so no duplicate reaches a real user (D23) | Fail-closed safeguards (P-I14); whether the load balancer mirrors gRPC; retention of the real data held by the shadow store (Q-PLAT-08); cost and reputation of production-volume sends to test accounts |
+| Q-PLAT-28 | GitHub Actions mirrors tags directly to GitLab, which does not handle release tags; GitLab builds and packages the container image itself (D24) | none |
 | Q-PLAT-19 | The self-contained deployable unit also applies to barua-pepe and to niosys's adapters, meaning separately packaged adapter libraries (D19, D22) | none |
 | Q-PLAT-22 | No hotfix path for v2 is needed for now (D15) | none; consequence recorded in the roadmap |
 | Q-PLAT-23 | GitHub Actions is the pipeline platform; each repository is mirrored to GitLab and Bitbucket and needs pipelines there (D16) | Mirror scope and where production deploys from (Q-PLAT-26) |
 | Q-PLAT-24 | Validity: 24 h general default; 5 min for OTP only when declared; expiry optional (D18) | none |
 | Q-PLAT-17 | One engineer for all services (D17) | The plan is re-scoped in `16-roadmap.md` section 0 |
-| Q-PLAT-25 | The 2026-12-31 reading is right: shadow-capable niosys only, gateways held to P0/P1 fixes; v2 requests are mirrored by a load balancer (D20) | Mirroring details (Q-PLAT-27) |
-| Q-PLAT-26 | Mirrors run the whole suite and do not deploy; GitLab packages (container and package registries), Bitbucket only runs pipelines; releases on the mirrors are similar to GitHub's (D21) | Release mechanics (Q-PLAT-28); where production deploys from is still unanswered |
-
-New questions from the 2026-10-08 answers:
-
-| ID | Question | Why it matters | Default if unanswered | Blocks |
-|---|---|---|---|---|
-| **Q-PLAT-27** | **Load-balancer mirroring.** Which load balancer fronts v2, and does it mirror gRPC (HTTP/2) traffic with the caller's authentication and headers intact? Is the mirroring fire-and-forget, so that niosys being slow or down cannot affect v2? How will v2's own records be read for comparison (a read replica, an export)? What may the shadow niosys store of the mirrored recipients and bodies (OTPs in particular), and for how long (Q-PLAT-08)? | v2 callers speak gRPC, mirroring support varies, and mirrored traffic is real personal data; the shadow system must be unable to send and must not become an unplanned copy of production data | shadow niosys has no provider credentials, records outcomes only, stores no OTP bodies, and purges within 24 h | #1390, #1371 |
-| **Q-PLAT-28** | **Release authority on the mirrors.** Are you content that the release (version, tag, changelog) is cut once on GitHub and the GitLab pipeline publishes that same tag to its container and package registries, instead of each platform running its own release tool? | Two release tools can compute different versions from the same history, and a one-way mirror can overwrite what a mirror creates | release once on GitHub; mirrors publish from the tag | ADR P-17, #1403, #1404 |
+| Q-PLAT-25 | The 2026-12-31 reading is right: shadow-capable niosys only, gateways held to P0/P1 fixes; v2 requests are mirrored by a load balancer (D20) | none |
+| Q-PLAT-26 | Mirrors run the whole suite and do not deploy; GitLab packages (container and package registries), Bitbucket only runs pipelines; releases on the mirrors are similar to GitHub's (D21) | Where production deploys from is still unanswered |
 
 ## A. Answer within the week (they change what happens first)
 

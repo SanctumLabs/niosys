@@ -314,7 +314,7 @@ niosys-v2 stays the production path until niosys passes its gates.
 4. Gateways implement contract v1 in their own phases (ujumbe #100, #93; barua-pepe #874 to #878).
 5. niosys adapters (REST first, #1383, #1384) once a gateway passes the conformance kit.
 6. Full compose end-to-end; soak and chaos; v2 characterisation parity.
-7. Shadow traffic to niosys with fake adapters, compare accept/reject and rendered output with v2 for 2 weeks.
+7. Shadow traffic to niosys (load-balancer mirror of v2 requests, recipients swapped for test accounts at egress, fail-closed, D23), compare accept/reject, rendered output and outcomes with v2 for 2 weeks; repeat after the gateway adapters exist, because the first round uses the baseline's direct senders.
 8. Per-tenant, per-channel cut-over with rollback = route back to v2.
 Expand/contract for every schema and queue change; consumers before producers; old routes and topics deprecated
 with dated notices.
