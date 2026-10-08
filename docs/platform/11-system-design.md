@@ -337,4 +337,4 @@ niosys or any other platform service. This follows from F3 (gateways know nothin
 - **Safe by default**: production start-up refuses stub providers, default credentials, or missing authentication. A standalone auth mode (static API keys) and OIDC/JWT for platform use.
 - **Reference deployments** shipped with the repository: a `minimal` compose profile and a Kubernetes manifest or Helm chart, exercised in CI by sending a test message through a fake provider.
 - **Zero coupling**: no import or configuration reference to another platform service; the contract is the only interface.
-Tracked in ujumbe #112, barua-pepe #897 and niosys #1402 (the adapters: separate package, own configuration schema, no import of niosys internals; reading to confirm in the issue).
+Tracked in ujumbe #112, barua-pepe #897 and niosys #1402 (the adapters are separately packaged libraries: own package and version, own configuration schema, no import of niosys internals; D22).

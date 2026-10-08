@@ -55,10 +55,11 @@ branches) as the reference to be folded into `niosys`.
 
 ## Open decisions (full list `15-open-questions.md`)
 
-1. **What "shadow traffic can be handled" includes (Q-PLAT-25).** My reading is niosys alone, gateways held to small P0/P1 fixes, capability rather than two weeks of shadow; and even that is at the limit for one engineer (`16-roadmap.md` section 0.2). How requests will be mirrored from a frozen v2 is unknown.
-2. **Mirror CI scope (Q-PLAT-26):** whether GitLab and Bitbucket run the full suite or the fast tier only, whether anything deploys from a mirror, and where production deploys from after v2's Azure Pipelines goes.
-3. The cap and alert thresholds for resends, and the record of the September duplicate problem (Q-PLAT-16).
-Answered on 2026-10-08 (D14 to D19): dates, no v2 hotfix path, GitHub Actions with GitLab and Bitbucket mirrors, one engineer, validity defaults, self-contained units for barua-pepe and the adapters.
+1. **Load-balancer mirroring of v2 (Q-PLAT-27):** which load balancer, whether it mirrors gRPC, and what the shadow system may store of real recipients and OTP bodies.
+2. **Release authority on the mirrors (Q-PLAT-28):** my recommendation is to release once on GitHub and have the GitLab pipeline publish that tag; the maintainer said mirror releases are "similar", which a one-way mirror cannot do if each platform decides for itself.
+3. Where production deploys from once v2's Azure Pipelines goes, the cap and alert thresholds for resends, and the record of the September duplicate problem (Q-PLAT-16).
+
+Answered on 2026-10-08 (D14 to D22): dates and the shadow-capable scope, no v2 hotfix path, GitHub Actions with GitLab and Bitbucket mirrors that run the whole suite, one engineer, validity defaults, self-contained units including separately packaged adapter libraries.
 
 ## Limits of this review
 - I independently verified 8 of the highest-impact claims (listed in `13-code-review-summary.md`); the other ~94 findings rest on the agents' cited evidence.

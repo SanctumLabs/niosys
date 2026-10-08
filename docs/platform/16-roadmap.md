@@ -14,7 +14,7 @@ Decisions: **consolidate first (option A).** niosys becomes the v2 baseline and 
 
 The plan sizes are S <= 3 days, M <= 2 weeks, L > 2 weeks. ujumbe's own plan sums to roughly 24 to 33 engineer-weeks, and the niosys and barua-pepe plans are of the same order, so the full three-service plan is roughly 70 to 100 engineer-weeks. From 2026-10-08 to 2026-12-31 there are 12 calendar weeks, of which about 3.5 go to M1 (Phase 0a). One engineer therefore has about **8 working weeks after M1**, against a plan that is six to eight times larger. The earlier version of this section assumed one engineer per service plus a platform lead; that assumption is gone, so the earlier M2 and M3 scopes are withdrawn, not merely delayed.
 
-On top of that, D16 adds pipelines for GitLab and Bitbucket in all three repositories (small if built as thin wrappers over shared task targets, ADR P-17, but not free), and D19 adds the self-contained-unit constraint to barua-pepe and the adapters (design rule from day one; packaging in Phase 5).
+On top of that, D16 and D21 add pipelines on GitLab and Bitbucket in all three repositories, **each running the whole test suite**, with GitLab also packaging (container and package registries) and publishing from the GitHub release tag (ADR P-17); small to write if they are thin wrappers over shared task targets, but running every suite three times multiplies CI time, cost and flaky-test noise, and D19 adds the self-contained-unit constraint to barua-pepe and the adapters (design rule from day one; packaging in Phase 5).
 
 ### 0.2 What M3 can mean for one engineer: shadow-capable niosys, gateways held back
 
@@ -24,7 +24,7 @@ Shadow traffic means copies of real v2 requests are processed by niosys, durably
 |---|---|---|---|
 | **M1** | 2026-10-31 | **niosys:** Phase 0a (#1396): v2 `develop` imported with history, prototype removed, GitHub Actions pipeline ported and green (#1398), v2 tagged and archived, release gate (#1400), hazard register and duplicate-race test (#1401). Nothing else | gateway work, mirror pipelines (#1403), anything on ujumbe or barua-pepe beyond what costs hours |
 | **M2** | 2026-11-30 | **niosys:** Phase 1 minimum (auth, validated config, health/readiness) and the start of Phase 2 (contract v0, Postgres schema from v2, durable accept, v2 characterisation suite #1371). **ujumbe / barua-pepe:** only the small stand-alone P0 fixes already listed in section 1 (ujumbe #86, #89, PRs #75 and #74; barua-pepe #865) | gateway phases 1 to 5 |
-| **M3** | 2026-12-31 | **niosys:** v2-compatible ingest, lease-based relay and delivery state machine with the chaos suite passing (so the release gate can open), a recording sink, and the tooling to compare shadow results with v2. **Capability** to handle shadow traffic, not two weeks of it | Gateways' reliable pipelines; real adapters; preferences and routing; per-tenant cut-over; mirror-pipeline tier 2 |
+| **M3** | 2026-12-31 (confirmed, D20) | **niosys:** v2-compatible ingest, lease-based relay and delivery state machine with the chaos suite passing (so the release gate can open), a recording sink, and the tooling to compare shadow results with v2. **Capability** to handle shadow traffic, not two weeks of it | Gateways' reliable pipelines; real adapters; preferences and routing; per-tenant cut-over; mirror-pipeline tier 2 |
 
 **Even this is at the limit.** niosys Phases 1, 2 and 3 are sized M, L and L, i.e. more than 6 weeks before the characterisation suite, the sink and the comparison tooling, against about 8 working weeks after M1, with a bus factor of one, no second reviewer, and no slack for the hazards the import will uncover (Phase 0a is itself estimated at 3.5 weeks without having built the pipeline). I would plan on shadow capability in **January to February 2027** and treat 31 December as a stretch target for the niosys-only slice. I will not state a probability; the evidence is the size bands, which are estimates from the agents' inspection, not measurements.
 
@@ -34,11 +34,15 @@ Shadow traffic means copies of real v2 requests are processed by niosys, durably
 - **Bus factor of one on a production replacement.** The runbooks (`17-documentation-standards.md`) are the mitigation, and they are cheap to write while the knowledge is fresh.
 - **Gateways stay as they are.** ujumbe and barua-pepe get no restructuring before M3. Their P0/P1 safety fixes (section 1) are cheap and stand alone; the reliable-pipeline rebuilds (ujumbe #78, barua-pepe #859) are 2027 work.
 
-### 0.4 Shadow traffic needs a way to mirror requests (open, Q-PLAT-25)
+### 0.4 How shadow traffic reaches niosys (decided D20; details open, Q-PLAT-27)
 
-Callers talk to v2 today. v2 is frozen, with no hotfix path (D15), so it cannot be changed to tee its requests. Mirroring would have to happen at the network or proxy layer (load balancer mirror, service mesh, a sidecar) or in the callers. I have not looked at the deployment, so I do not know whether any of these is available.
+Callers talk to v2, which is frozen with no hotfix path (D15), so v2 itself cannot tee requests. **The load balancer in front of v2 will mirror requests to niosys** (maintainer, 2026-10-08). Consequences I see:
+- v2 callers speak gRPC (`notification.v1.proto`), so the load balancer must mirror HTTP/2 gRPC traffic, which not every load balancer or mirroring feature does. I have not seen which one is in use.
+- A load balancer discards the mirror's response, and niosys never sees v2's response. Comparison therefore reads v2's own records (its notification and outbox rows, keyed by the request's identifiers) and niosys's recorded outcome, not the two responses.
+- Mirrored traffic is real production data, including recipients and message bodies, possibly OTPs. The shadow niosys must hold **no provider credentials** and use only the recording sink, so that it cannot send; and what it may store, and for how long, must follow the body-retention decision (Q-PLAT-08) before the first mirrored request.
+- Mirroring must not be able to slow or fail v2: it has to be fire-and-forget at the load balancer, with niosys being down or slow having no effect on production traffic.
 
-Risks specific to this plan: the v2 pipeline (Azure Pipelines) has not been analysed in depth, and where production deploys from after the move to GitHub Actions is not yet decided (Q-PLAT-26); the end-of-October milestone leaves production on the hazardous baseline for two more months and there is no sanctioned fix path in that time (D15); one engineer is a single point of failure for both the date and the review.
+Risks specific to this plan: the v2 pipeline (Azure Pipelines) has not been analysed in depth, and where production deploys from after the move to GitHub Actions is not yet decided (Q-PLAT-27); the end-of-October milestone leaves production on the hazardous baseline for two more months and there is no sanctioned fix path in that time (D15); one engineer is a single point of failure for both the date and the review.
 
 ## 1. Do now (hours to days; low risk; each stands alone)
 

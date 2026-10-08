@@ -70,5 +70,6 @@ NIO-025 (docs) is part of #1365; NIO-029 is folded into #1361 and #1369 (moot wh
 | 1401 | 1396 | Reproduce the duplicate-delivery race on the imported baseline as a failing test and register the known v2 hazards | P1 |
 | 1402 | 1358 | Make each niosys channel adapter a self-contained, configuration-driven unit with no dependency on the rest of niosys | P2 |
 | 1403 | 1354 | Provide GitLab CI and Bitbucket Pipelines for the mirrored repository from the same task entry points as GitHub Actions | P2 |
+| 1404 | 1359 | Publish the adapter libraries and application images from the GitLab mirror's tag pipeline (package and container registries) | P2 |
 
 Severity changes and re-scoping from the answers: #1362 P1 to P2 (repository never public); #1386 retitled (Kafka first, broker-pluggable). Comments recording decisions or re-sequencing were added on #1354, #1369, #1370, #1378, #1380, #1386.
