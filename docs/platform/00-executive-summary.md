@@ -11,20 +11,20 @@ branches) as the reference to be folded into `niosys`.
 1. **The architecture is right; the implementations do not deliver it.** An orchestrator that owns preferences and
    routing, plus two provider gateways that know nothing about it, is the correct decomposition. But the platform's core promise
    (an accepted notification is durable and reaches a provable terminal state without duplicate sends) is not kept by any of
-   the three services today. Review totals: 102 findings (9 P0, 46 P1, 40 P2, 7 P3), 117 GitHub issues filed (after the 2026-10-07 answers, see `18-decision-log.md`).
+   the three services today. Review totals: 102 findings (9 P0, 46 P1, 40 P2, 7 P3), 122 GitHub issues filed (after the 2026-10-07 answers, see `18-decision-log.md`).
 2. **niosys-v2 stays production, and its delivery core must not be ported.** It works at scale, but its outbox claim, advisory
    locks, revert-to-PENDING and per-tick retries are patches around a design that cannot be correct (hazards H-01 to H-04).
    The fold-in is: port its domain model, schema, API and 14 production invariants; **rebuild** the delivery core on leases, a
    state machine and backoff; use a characterisation suite recorded against v2 as the safety net.
 3. **Nothing should route production traffic through the new stack until the gates in `16-roadmap.md` section 4 pass.**
    Today niosys persists nothing and always replies "sent", ujumbe can lose and duplicate messages, and barua-pepe's production guard is inert (it reads `ENVIRONMENT`, the app uses `ENV`) and does not check its API credentials.
-**Decided (D8 to D10): niosys becomes the v2 baseline by 2026-10-31 (v2 repo retired), the incremental port and cleanup target is 2026-12-31, and nothing ships from niosys until the lock/lease core is built. See `16-roadmap.md` section 0 for what fits by then.**
+**Decided (D8 to D10): niosys becomes the v2 baseline by 2026-10-31 (v2 repo retired), shadow traffic can be handled by 2026-12-31 (D14), and nothing ships from niosys until the lock/lease core is built. See `16-roadmap.md` section 0 for what fits by then.**
 4. **The three services speak three dialects.** Identifiers, states, events, errors and idempotency retention differ, and the brokers differ
    (ujumbe Kafka, barua-pepe RabbitMQ). The design reconciles them into one Channel Gateway Contract v1 owned in a schemas-only repository,
    with REST as the baseline binding and broker bindings per deployment (`11-system-design.md`).
 5. **Decisions recorded on 2026-10-07** (`18-decision-log.md`): Kafka is the production broker and every service must be broker-pluggable; **a missed message is worse than a duplicate**
    (this reverses my earlier OTP default); ujumbe is internal-only and should become a self-contained deployable unit; barua-pepe's defaults are dev/test only; niosys was never public.
-   **Dates settled: baseline by 2026-10-31, port and cleanup target 2026-12-31 (reading to confirm, Q-PLAT-18).** A cap-and-alert guard bounds resends, and an optional validity bound is proposed. Small P0 fixes still stand alone: ujumbe shared id (#86) and Twilio `date_sent=None` (#89).
+   **Dates confirmed on 2026-10-08: baseline by 2026-10-31; shadow traffic can be handled by 2026-12-31 (D14).** The maintainer is the only engineer (D17), which does not fit the original scope: see `16-roadmap.md` section 0. A cap-and-alert guard bounds resends, and an optional validity bound has decided defaults (24 h; 5 min for declared OTP). Small P0 fixes still stand alone: ujumbe shared id (#86) and Twilio `date_sent=None` (#89).
 
 ## What was done
 
@@ -38,7 +38,7 @@ branches) as the reference to be folded into `niosys`.
 | System design with the reconciled contract | `11-system-design.md` |
 | Platform test strategy and standards | `12-test-strategy.md` |
 | Consolidated code review and what I verified independently | `13-code-review-summary.md` |
-| ADR index (15 proposed decisions) | `14-adr-index.md` |
+| ADR index (17 decisions, proposed or decided) | `14-adr-index.md` |
 | Consolidated open questions (17 platform questions, 43 per-service) | `15-open-questions.md` |
 | Roadmap, critical path, entry gates | `16-roadmap.md` |
 | Documentation standards | `17-documentation-standards.md` |
@@ -51,15 +51,14 @@ branches) as the reference to be folded into `niosys`.
 |---|---|---|---|
 | Real maturity | prototype: build, test and lint fail as shipped; the consumer app does not compile (48 TypeScript errors); SMS is a stub that throws | thin prototype around Twilio; pipeline loses and duplicates | small, tidy accept-and-send service; nothing persisted, no results reported |
 | Worst problems | no auth; send path persists nothing and always reports success; Kafka producer disconnects after one message; committed Nx token; 63 prod advisories | every API `Sms` shares one id; Twilio response without `date_sent` crashes after the provider accepted; double publish; Kafka auto-commit; no auth | production guard inert (ENV/ENVIRONMENT) and API credentials unchecked (dev defaults); 5 s queue TTL expires accepted mail; SMTP attachments/HTML broken; no idempotency; no results |
-| Epics / issues | 7 / 43 | 6 / 36 (+7 pre-existing, now labelled and parented) | 7 / 38 |
+| Epics / issues | 7 / 45 | 6 / 37 (+7 pre-existing, now labelled and parented) | 7 / 40 |
 
 ## Open decisions (full list `15-open-questions.md`)
 
-1. **Confirm the date reading (Q-PLAT-18):** 2026-10-31 is repository consolidation, 2026-12-31 is the port-and-cleanup target.
-2. **Hotfix path during the freeze (Q-PLAT-22).** v2's repository is retired in October, production keeps the v2 build until the gate passes, and nothing ships before then.
-3. **Pipeline platform (Q-PLAT-23)** and **capacity (Q-PLAT-17).** The end-of-December scope assumes one engineer per service plus a platform lead.
-4. **Validity defaults (Q-PLAT-24)** if the optional expiry rule is kept.
-5. **Should self-contained deployability also apply to barua-pepe and niosys's adapters (Q-PLAT-19)?** And the record of the September duplicate problem (Q-PLAT-16).
+1. **What "shadow traffic can be handled" includes (Q-PLAT-25).** My reading is niosys alone, gateways held to small P0/P1 fixes, capability rather than two weeks of shadow; and even that is at the limit for one engineer (`16-roadmap.md` section 0.2). How requests will be mirrored from a frozen v2 is unknown.
+2. **Mirror CI scope (Q-PLAT-26):** whether GitLab and Bitbucket run the full suite or the fast tier only, whether anything deploys from a mirror, and where production deploys from after v2's Azure Pipelines goes.
+3. The cap and alert thresholds for resends, and the record of the September duplicate problem (Q-PLAT-16).
+Answered on 2026-10-08 (D14 to D19): dates, no v2 hotfix path, GitHub Actions with GitLab and Bitbucket mirrors, one engineer, validity defaults, self-contained units for barua-pepe and the adapters.
 
 ## Limits of this review
 - I independently verified 8 of the highest-impact claims (listed in `13-code-review-summary.md`); the other ~94 findings rest on the agents' cited evidence.

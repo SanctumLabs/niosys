@@ -2,7 +2,7 @@
 
 # Architecture analysis: niosys, ujumbe, barua-pepe (and niosys-v2 as reference)
 
-Evidence base: three independent code inspections (102 findings, 117 new GitHub issues), plus my own re-verification
+Evidence base: three independent code inspections (102 findings, 122 new GitHub issues), plus my own re-verification
 of eight high-impact claims (listed in `13-code-review-summary.md`). Findings are cited by ID; `path:line` evidence
 is in each service's `02-findings.md`.
 
@@ -29,7 +29,7 @@ Consequence for sequencing: **no production traffic should be routed through the
 gates in `16-roadmap.md` pass.** niosys-v2 remains production. The new stack is currently a design and a set of
 prototypes, and the plan should say so plainly.
 
-**Update (D8 to D10, 2026-10-07):** the maintainer agreed the consolidate-first option. niosys becomes the v2 baseline by 2026-10-31 and the v2 repository is retired; the incremental port and cleanup target is 2026-12-31; the core is rebuilt and nothing ships from niosys until the lock is built. v2 stays the production deployment until the gates pass. `16-roadmap.md` section 0 states what fits by 2026-12-31 and what does not.
+**Update (D8 to D10, 2026-10-07):** the maintainer agreed the consolidate-first option. niosys becomes the v2 baseline by 2026-10-31 and the v2 repository is retired; the 2026-12-31 milestone was redefined on 2026-10-08 (D14) to mean that shadow traffic can be handled, and the maintainer is the only engineer (D17), so the scope in section 0 of the roadmap is niosys alone; the core is rebuilt and nothing ships from niosys until the lock is built. v2 stays the production deployment until the gates pass. `16-roadmap.md` section 0 states what fits by 2026-12-31 and what does not.
 
 ## 2. Current state by service
 

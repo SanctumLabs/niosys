@@ -59,14 +59,14 @@ decisions that span services or gate the plan. Format: context, options, recomme
 - Decision: **a missed message is worse than a duplicate**, for every traffic class. Reconcile by lookup; if the lookup cannot confirm by the reconcile deadline, **resend**, capped and counted; never hold, never drop. Fallback may trigger on `UNKNOWN`.
 - Superseded proposal: OTP holds after unknown, marketing drops.
 - Guard: duplicates stay bounded and visible (capped attempts, `resent_after_unknown` counter and alert, idempotency keys on every hop, no provider failover before reconciliation). The v2 September duplicate storm shows why this matters.
-- Refinement (D12, proposed, can be left out): an optional validity bound; no new attempt after `expires_at`; resend-after-unknown only within validity; `EXPIRED` is terminal, counted and alerted; defaults configurable (Q-PLAT-24).
+- Refinement (D12, defaults decided in D18 on 2026-10-08; the feature stays optional): an optional validity bound; no new attempt after `expires_at`; resend-after-unknown only within validity; `EXPIRED` is terminal, counted and alerted; defaults configurable per tenant and class: **24 h general default, 5 min for OTP only when the caller declares it**, and expiry may be switched off.
 - Consequence: gateway designs and issues #93, #1380, #881 are amended (comments posted); test invariants P-I3 and P-I12 rewritten and P-I13 added.
 ## P-10 Delivery core is rebuilt, not ported
 - Context: v2's outbox claim, advisory locks, revert-to-PENDING, and tick retries are the hazards behind its production incidents (H-01 to H-04, H-12).
 - Recommendation: lease-based claim with CAS transitions, backoff with jitter, reaper, DLQ with replay, and a concurrency and chaos harness; port the 14 invariants and the
   characterisation suite, not the code.
 - Consequence: the "fold-in" has a rewrite at its core; schedule and staffing must reflect that.
-- **Agreed (D10):** the core is rebuilt, not ported. Order: import the v2 baseline by 2026-10-31 (#1396), then rebuild the core in place by the 2026-12-31 target, behind the characterisation suite. **Nothing ships from niosys until the lock is built** (release gate, #1400).
+- **Agreed (D10):** the core is rebuilt, not ported. Order: import the v2 baseline by 2026-10-31 (#1396), then rebuild the core in place toward the 2026-12-31 milestone (shadow-capable niosys, D14), behind the characterisation suite. **Nothing ships from niosys until the lock is built** (release gate, #1400).
 
 ## P-11 niosys stack: NestJS + Prisma + Postgres (niosys ADR-1 and ADR-3)
 - Recommended by the niosys agent for maximum reuse of v2. Condition I would attach: claim, lease, and reaper SQL are hand-written in a
@@ -83,14 +83,22 @@ decisions that span services or gate the plan. Format: context, options, recomme
 
 ## P-14 Strangler cut-over from v2, per tenant and channel, with shadow traffic and rollback to v2
 - Prerequisite: entry gates in `16-roadmap.md` section 4. niosys-v2 remains the production path until they pass.
-- **Dates (D8, D9):** baseline by 2026-10-31, port and cleanup target 2026-12-31. The per-tenant cut-over from the v2 deployment still waits for these gates; I expect it after the end-of-December target (`16-roadmap.md` section 0).
+- **Dates (D8, D9):** baseline by 2026-10-31; 2026-12-31 means shadow traffic can be handled (D14). The per-tenant cut-over from the v2 deployment still waits for these gates; I expect it after the end-of-December target (`16-roadmap.md` section 0).
 
 ## P-15 Review and merge bar (process)
 - Bot-authored PRs need one human review and green CI; test quality (can the test fail if the bug returns?) is a review criterion; ticked checklists must be true.
   Evidence: PR #74 and #75.
 
-## P-16 Each gateway is a self-contained, configuration-driven deployable unit (proposed, from D1)
+## P-16 Each gateway and each channel adapter is a self-contained, configuration-driven deployable unit (decided for all three, D1 and D19)
 - Context: a system that needs SMS should be able to deploy ujumbe alone, configure it, and use it, with no dependency on niosys or any other platform service. Today the repository does not support that (stale Dockerfile, a large mandatory Kafka stack, stub default, no readiness signal).
 - Recommendation: one image with roles (`api`, `workers`, `relay`, `migrate`, `check-config`), an optional single-process mode, configuration-only providers and broker, a `minimal` compose profile plus a Kubernetes manifest or Helm chart exercised in CI, refuse-to-start safety checks in production, no coupling to other platform services.
-- Scope: filed for ujumbe (#112). Applying it to barua-pepe and to niosys's adapters is proposed, not yet filed (Q-PLAT-19).
+- Scope (D19, 2026-10-08): ujumbe (#112), barua-pepe (#897) and niosys's channel adapters (#1402). My reading of "adapters" is stated in #1402 and is to confirm. The boundary rule (no import of another platform service's internals) applies from the first commit; packaging is Phase 5 work.
 - Detail: `11-system-design.md` section 15.
+
+## P-17 One pipeline definition, three CI platforms (proposed, from D16)
+- Context: GitHub Actions is the pipeline platform, and each repository is mirrored to GitLab and Bitbucket, so pipelines are needed on all three. Written independently, nine pipeline definitions (three repositories on three platforms) drift apart; the maintainer is the only engineer (D17), so drift is unreviewed.
+- Recommendation: (1) all logic lives in repository-local task entry points (`make ci-*` or Nx targets) run in one pinned builder image; the three YAML files only call them. (2) GitHub is canonical; mirrors are one-way push mirrors with no merges, releases, deployments or secrets unless decided otherwise. (3) Tier the checks: tier 1 (lint, unit, build, image build, dependency audit, secret scan, contract checks) on all platforms; tier 2 (Testcontainers integration, chaos, soak, load) on GitHub unless a mirror's runners are shown to support them. (4) A GitHub check fails when the wrappers call different tier-1 target lists.
+- Consequences: the mirror pipelines add small, bounded work if the wrappers stay thin; they add unbounded work if logic is copied into three YAML dialects. Sequencing: after the GitHub Actions baseline is green (niosys #1398), not before M1.
+- Observed in the repositories (2026-10-08): niosys and barua-pepe each have `gitlab_sync.yml` and `bitbucket_sync.yml` GitHub workflows that push to the mirrors on every push to **`main`** only, through the third-party action `wangchucheng/git-repo-sync@v0.1.0` (pinned to a tag, not a commit) with GitLab and Bitbucket access tokens held as GitHub secrets, using `actions/checkout@v2`. The default branch of both is `develop`, so unless `main` is also pushed the mirrors would not receive `develop`; I have not looked at the mirrors to see whether they are current. ujumbe has only `lint.yml` in `.github/workflows`, so I found no mirroring mechanism there. So the mirrors are already one-way push targets driven from GitHub, which is the shape this ADR recommends; the sync should become a plain `git push --mirror` step (no third-party action holding write tokens) on the default branch and tags.
+- Not verified: the mirrors themselves (the GitLab MCP server is not authorised in this session) and the runners' Docker and memory limits on GitLab and Bitbucket.
+- Issues: niosys #1403, ujumbe #113, barua-pepe #898. Open: Q-PLAT-26.

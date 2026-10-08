@@ -2,28 +2,43 @@
 
 # Cross-service roadmap and gates
 
-Indicative only. Elapsed time assumes one engineer per service plus a platform lead (Q-PLAT-17); sizes come from the
+Indicative only. Elapsed time in sections 2 and 3 was written assuming one engineer per service plus a platform lead; the maintainer is the only engineer (D17), so those totals are lower bounds on calendar time and section 0 states what fits. Sizes come from the
 per-service plans (S <= 3 days, M <= 2 weeks, L > 2 weeks). ujumbe's own plan sums to roughly 24 to 33 engineer-weeks; the niosys
 and barua-pepe plans are of the same order. Treat the totals as a range to be re-estimated after the Phase 0 baselines exist, not a commitment.
 
-## 0. Dates, milestones and what fits (decided 2026-10-07; reading to confirm, Q-PLAT-18)
+## 0. Dates, milestones and what fits (confirmed 2026-10-08)
 
-Decisions: **consolidate first (option A).** niosys becomes the v2 baseline and the v2 repository is retired by **2026-10-31 (M1)**; the incremental port and cleanup of all three code bases targets **2026-12-31 (M3)**.
-The core is rebuilt, and **nothing ships to production from niosys until the lock/lease core is built** (release gate, niosys #1400). "Retire" means the repository: production keeps running the v2 build until niosys passes the gates in section 4. A consequence the maintainer accepted: v2's lock hazards (including the likely cause of the September duplicate storms) stay in production until then.
+Decisions: **consolidate first (option A).** niosys becomes the v2 baseline and the v2 repository is retired by **2026-10-31 (M1)**. **2026-12-31 (M3) means shadow traffic can be handled** (D14). Staffing is **one engineer for all services** (D17). The core is rebuilt, and **nothing ships to production from niosys until the lock/lease core is built** (release gate, niosys #1400). "Retire" means the repository: production keeps running the v2 build until niosys passes the gates in section 4, with no hotfix path for v2 for now (D15). A consequence the maintainer accepted: v2's lock hazards (including the likely cause of the September duplicate storms) stay in production until then.
 
-Assumption (unconfirmed, Q-PLAT-17): one engineer per service plus a platform lead. Sizes are the per-service plan bands (S <= 3 days, M <= 2 weeks, L > 2 weeks). About 12 weeks remain to M3; 3.5 weeks to M1.
+### 0.1 Capacity arithmetic (why I do not think the earlier scope fits)
 
-| Milestone | Date | Expected to be in | Not expected by then |
+The plan sizes are S <= 3 days, M <= 2 weeks, L > 2 weeks. ujumbe's own plan sums to roughly 24 to 33 engineer-weeks, and the niosys and barua-pepe plans are of the same order, so the full three-service plan is roughly 70 to 100 engineer-weeks. From 2026-10-08 to 2026-12-31 there are 12 calendar weeks, of which about 3.5 go to M1 (Phase 0a). One engineer therefore has about **8 working weeks after M1**, against a plan that is six to eight times larger. The earlier version of this section assumed one engineer per service plus a platform lead; that assumption is gone, so the earlier M2 and M3 scopes are withdrawn, not merely delayed.
+
+On top of that, D16 adds pipelines for GitLab and Bitbucket in all three repositories (small if built as thin wrappers over shared task targets, ADR P-17, but not free), and D19 adds the self-contained-unit constraint to barua-pepe and the adapters (design rule from day one; packaging in Phase 5).
+
+### 0.2 What M3 can mean for one engineer: shadow-capable niosys, gateways held back
+
+Shadow traffic means copies of real v2 requests are processed by niosys, durably and idempotently, with the outcome compared against v2 and nothing really sent. That needs niosys only, plus a recording (dry-run) delivery sink. It does **not** need ujumbe or barua-pepe to be rebuilt, because v2 in production uses no broker and delivers from its own outbox worker (D11), so a niosys that records instead of sending can be compared with it without the gateways; the gateways join at Phase 4. (I have not inspected how v2's worker reaches providers.) So my proposed reading of M3, **to confirm in Q-PLAT-25**:
+
+| Milestone | Date | Expected to be in | Not in |
 |---|---|---|---|
-| **M1** | 2026-10-31 | **niosys:** Phase 0a (#1396): v2 `develop` imported with history, prototype removed, pipeline ported and green, v2 tagged and archived, release gate in place, hazard register and duplicate-race test started. **ujumbe:** Phase 0 baseline plus the small P0 fixes (#86, #89, #75 merged, #74 after changes). **barua-pepe:** Phase 0 hotfixes (#865 guard, #866, #867 to #872). **Platform:** open decisions closed, contract v0 drafted | niosys security foundations, durable accept, gateway integration |
-| **M2** | 2026-11-30 | **niosys:** Phase 1 security foundations; Phase 3 started (lease relay, state machine, chaos harness #1379, #1380, #1382). **ujumbe:** Phase 1 complete; Phase 2 started (#70 split, broker port #111). **barua-pepe:** Phase 0 complete, Phase 1 started (contract, state store). **Platform:** contract v1 frozen; fake gateway and conformance kit | any gateway passing the conformance kit |
-| **M3** | 2026-12-31 | **niosys:** lease core, state machine and chaos suite passing, which is what **unlocks shipping** (#1400); tenant-aware schema changes (#1369 remainder); REST adapters against the fake gateway; validity/expiry rule implemented. **ujumbe:** Phase 2 done (outbox, claim and lease, idempotent accept, state machine, broker port). **barua-pepe:** Phase 1 done (contract, idempotent accept, state, outbox), Phase 2 started | see next paragraph |
+| **M1** | 2026-10-31 | **niosys:** Phase 0a (#1396): v2 `develop` imported with history, prototype removed, GitHub Actions pipeline ported and green (#1398), v2 tagged and archived, release gate (#1400), hazard register and duplicate-race test (#1401). Nothing else | gateway work, mirror pipelines (#1403), anything on ujumbe or barua-pepe beyond what costs hours |
+| **M2** | 2026-11-30 | **niosys:** Phase 1 minimum (auth, validated config, health/readiness) and the start of Phase 2 (contract v0, Postgres schema from v2, durable accept, v2 characterisation suite #1371). **ujumbe / barua-pepe:** only the small stand-alone P0 fixes already listed in section 1 (ujumbe #86, #89, PRs #75 and #74; barua-pepe #865) | gateway phases 1 to 5 |
+| **M3** | 2026-12-31 | **niosys:** v2-compatible ingest, lease-based relay and delivery state machine with the chaos suite passing (so the release gate can open), a recording sink, and the tooling to compare shadow results with v2. **Capability** to handle shadow traffic, not two weeks of it | Gateways' reliable pipelines; real adapters; preferences and routing; per-tenant cut-over; mirror-pipeline tier 2 |
 
-**What does not fit before 2026-12-31 (estimate, not a commitment).** ujumbe's own plan sums to roughly 24 to 33 engineer-weeks; Phases 0 to 2 are about 9 to 13 of them, so they fit only at the optimistic end and Phases 3 to 5 do not. barua-pepe Phases 0 and 1 are realistic, Phase 2 is partial. niosys needs about 3.5 weeks for Phase 0a, leaving about 8.5 weeks for security, the lease core and the chaos suite, which is tight but plausible; Phase 4 (preferences, routing, fallback, gateway results) and Phase 5 (limits, templates, observability, load, cut-over) are 2027 work. Also **not** in the end-of-December scope: the integrated three-service end-to-end, 2 weeks of shadow traffic, and per-tenant cut-over from the v2 deployment to niosys, which I expect in Q1 2027.
+**Even this is at the limit.** niosys Phases 1, 2 and 3 are sized M, L and L, i.e. more than 6 weeks before the characterisation suite, the sink and the comparison tooling, against about 8 working weeks after M1, with a bus factor of one, no second reviewer, and no slack for the hazards the import will uncover (Phase 0a is itself estimated at 3.5 weeks without having built the pipeline). I would plan on shadow capability in **January to February 2027** and treat 31 December as a stretch target for the niosys-only slice. I will not state a probability; the evidence is the size bands, which are estimates from the agents' inspection, not measurements.
 
-So end of December is enough for the port-and-cleanup foundations and the lock, and it is **not** enough for a verified, integrated platform with preferences and routing. It is also only as good as the staffing assumption. Options to pull more into M3, in order of cost to scope: drop marketing, push and WhatsApp from the first release; keep one provider per gateway (provider failover later); REST adapters only (broker bindings later; v2 callers need none); defer per-tenant quotas to Phase 5. Not recommended: skipping Phase 0a's release gate, or shipping before the chaos suite passes.
+### 0.3 Things that follow from one engineer
 
-Risks specific to this plan: the v2 pipeline (Azure Pipelines) has not been analysed in depth; the freeze/hotfix path is undefined (Q-PLAT-22); the end-of-October milestone leaves production on the hazardous baseline for 2 more months; nothing in the plan reduces that exposure.
+- **No second reviewer.** ADR P-15 asks for one human review on every PR. With one engineer, bots (CodeRabbit, Danger) and CI are the only independent check, so the **release gate (#1400) must be mechanical and not waivable by the person who owns the date.** That is the main reason to keep it as a CI-enforced check rather than a convention.
+- **Bus factor of one on a production replacement.** The runbooks (`17-documentation-standards.md`) are the mitigation, and they are cheap to write while the knowledge is fresh.
+- **Gateways stay as they are.** ujumbe and barua-pepe get no restructuring before M3. Their P0/P1 safety fixes (section 1) are cheap and stand alone; the reliable-pipeline rebuilds (ujumbe #78, barua-pepe #859) are 2027 work.
+
+### 0.4 Shadow traffic needs a way to mirror requests (open, Q-PLAT-25)
+
+Callers talk to v2 today. v2 is frozen, with no hotfix path (D15), so it cannot be changed to tee its requests. Mirroring would have to happen at the network or proxy layer (load balancer mirror, service mesh, a sidecar) or in the callers. I have not looked at the deployment, so I do not know whether any of these is available.
+
+Risks specific to this plan: the v2 pipeline (Azure Pipelines) has not been analysed in depth, and where production deploys from after the move to GitHub Actions is not yet decided (Q-PLAT-26); the end-of-October milestone leaves production on the hazardous baseline for two more months and there is no sanctioned fix path in that time (D15); one engineer is a single point of failure for both the date and the review.
 
 ## 1. Do now (hours to days; low risk; each stands alone)
 
@@ -60,6 +75,7 @@ Track V  v2 characterisation (parallel, needs only v2 + Docker): recorded fixtur
 | 5 Hardening | #1359 (L): limits, templates, observability, load, cut-over | #81: PII, runtime upgrade, load | #863/#864: ops, tests, debt | SLOs, soak, shadow, cut-over |
 
 ## 3. Critical path
+
 1. Decisions Q-PLAT-01, 04, 05, 07, 10 (days to weeks; owner time, not engineering time).
 2. Phase 0 in all three repositories (parallel), because nothing else can be verified without CI.
 3. Contract v0 (schemas, examples, fake-gateway, conformance kit): about 2 weeks of platform work, parallel with Phase 0.
@@ -84,8 +100,11 @@ All must hold, per tenant and channel:
 7. Runbooks, dashboards, alerts, and a rehearsed rollback to v2.
 
 ## 5. Risks to the schedule
+
 - Decisions not made (section 2 of `15-open-questions.md`): the broker and tenancy decisions gate the contract freeze.
 - The delivery-core rebuild is larger than "port v2" implies (ADR P-10).
 - barua-pepe gains a database it never had; ujumbe's consumer rewrite touches every worker.
 - Compliance work (sender registration, DLT, 10DLC) has external lead times that engineering cannot shorten.
+- One engineer for all three services (D17): the section 3 range is calendar time with a team; for one person it is a multiple of that, and there is no second reviewer.
+- Three CI platforms (D16): without the shared-task-target rule (ADR P-17) the pipelines drift and cost more than they protect.
 - Re-estimation after Phase 0: the as-shipped state of niosys (build and tests do not run) may hide further work until the baseline is green.

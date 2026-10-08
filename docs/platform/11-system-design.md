@@ -201,7 +201,7 @@ Unknown-outcome policy (**revised by decision D6: a missed message is worse than
 4. If nothing can be confirmed by the reconcile deadline, **resend, accepting a possible duplicate.** Never hold, never drop.
 5. Keep duplicates **bounded and visible**: capped attempts per message, a `resent_after_unknown` counter and alert, idempotency keys on every hop (so most resends create no duplicate), no provider failover before reconciliation.
 The earlier proposal (OTP holds, marketing drops) is withdrawn. The gateway still never invents policy; niosys passes `expires_at` and the attempt cap.
-6. **Optional validity bound (proposed by the maintainer, D12; can be left out).** A caller may state how long a notification stays valuable (`valid_for`, an optional duration, or an absolute `expires_at`; for example an OTP valid for 5 minutes). **No new send attempt starts after `expires_at`**, whether or not a receipt has arrived; an attempt already in flight is not cancelled; an undelivered message ends `EXPIRED` (terminal) and is not resent, because it has lost its value. Resending after an unknown outcome (step 4) happens only **within** validity. When the caller sends nothing, a configurable default applies per priority/traffic class and tenant (initial proposal: 24 h generally, 5 min only for a declared OTP; Q-PLAT-24), so the rule does not apply to every notification. Expiry does not weaken the cap-and-alert guard: `EXPIRED` has its own counter and alert, and expiry caused by our own backlog is a higher-severity alert than expiry caused by a provider, because it is a miss we caused. Priority (which differs per notification) orders claiming and may set the cap and default validity.
+6. **Optional validity bound (proposed by the maintainer, D12; defaults decided in D18; the feature stays optional).** A caller may state how long a notification stays valuable (`valid_for`, an optional duration, or an absolute `expires_at`; for example an OTP valid for 5 minutes). **No new send attempt starts after `expires_at`**, whether or not a receipt has arrived; an attempt already in flight is not cancelled; an undelivered message ends `EXPIRED` (terminal) and is not resent, because it has lost its value. Resending after an unknown outcome (step 4) happens only **within** validity. When the caller sends nothing, a configurable default applies per priority/traffic class and tenant (decided: 24 h generally, 5 min only for a declared OTP; D18), so the rule does not apply to every notification. Expiry does not weaken the cap-and-alert guard: `EXPIRED` has its own counter and alert, and expiry caused by our own backlog is a higher-severity alert than expiry caused by a provider, because it is a miss we caused. Priority (which differs per notification) orders claiming and may set the cap and default validity.
 
 This also dissolves niosys-side workaround M-1 (gateways lack idempotency): once both gateways implement the
 envelope above, niosys can retry submission safely. Until then niosys must not auto-retry after a timeout.
@@ -327,7 +327,7 @@ with dated notices.
 - No channel-specific logic in niosys's core (push and WhatsApp are more channels in the same tables; v2's WhatsApp branch contains no code).
 - No templating in the gateways unless Q-BAR-02 is answered otherwise.
 
-## 15. Deployability: each gateway is a self-contained unit (decision D1)
+## 15. Deployability: each gateway and channel adapter is a self-contained unit (decisions D1 and D19)
 
 Requirement: a system that needs SMS (or email) can deploy that gateway alone, supply configuration, and use it, with no dependency on
 niosys or any other platform service. This follows from F3 (gateways know nothing about niosys) and is now an explicit design constraint (ADR P-16).
@@ -337,4 +337,4 @@ niosys or any other platform service. This follows from F3 (gateways know nothin
 - **Safe by default**: production start-up refuses stub providers, default credentials, or missing authentication. A standalone auth mode (static API keys) and OIDC/JWT for platform use.
 - **Reference deployments** shipped with the repository: a `minimal` compose profile and a Kubernetes manifest or Helm chart, exercised in CI by sending a test message through a fake provider.
 - **Zero coupling**: no import or configuration reference to another platform service; the contract is the only interface.
-Tracked for ujumbe in #112. The same constraint is proposed for barua-pepe and niosys's adapters (not yet filed; it follows the answer to Q-PLAT-19).
+Tracked in ujumbe #112, barua-pepe #897 and niosys #1402 (the adapters: separate package, own configuration schema, no import of niosys internals; reading to confirm in the issue).

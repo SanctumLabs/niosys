@@ -18,7 +18,7 @@ Start with [00-executive-summary.md](00-executive-summary.md).
 | [15-open-questions.md](15-open-questions.md) | Consolidated questions for humans, with defaults |
 | [16-roadmap.md](16-roadmap.md) | Sequencing, critical path, entry gates for production traffic |
 | [17-documentation-standards.md](17-documentation-standards.md) | Documentation standard for all repositories |
-| [18-decision-log.md](18-decision-log.md) | Maintainer decisions of 2026-10-07 and what each one changes |
+| [18-decision-log.md](18-decision-log.md) | Maintainer decisions of 2026-10-07 and 2026-10-08 and what each one changes |
 
 Per-service documents: [niosys](../architecture/README.md),
 [ujumbe](https://github.com/SanctumLabs/ujumbe/blob/claude/cool-hopper-zote46/docs/architecture/README.md),

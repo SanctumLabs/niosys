@@ -7,34 +7,31 @@ These need a human answer. Platform-level questions (Q-PLAT-NN) are deduplicated
 defaults. "Blocks" names the work that cannot start or finish without the answer. "Default" is what the plan assumes
 if nobody answers, so silence has a known consequence.
 
-## Answered on 2026-10-07 (details and consequences in `18-decision-log.md`)
+## Answered on 2026-10-07 and 2026-10-08 (details and consequences in `18-decision-log.md`)
 
 | ID | Answer | Residue |
 |---|---|---|
 | Q-PLAT-03 | ujumbe's REST API is not reachable outside the cluster; barua-pepe is not on default credentials (defaults are dev/test only) | Still unknown: whether any of the new services carries real traffic (Q-BAR-01, Q-UJU-10) |
 | Q-PLAT-14 | niosys was never public; the Nx token was never exposed | Rotation is hygiene (#1362, now P2) |
-| Q-PLAT-02 | niosys fully replaces niosys-v2 (D8, D9): baseline by 2026-10-31, port and cleanup target 2026-12-31 | Confirm the reading of the two dates (Q-PLAT-18) |
+| Q-PLAT-02 | niosys fully replaces niosys-v2 (D8, D9, D14): baseline by 2026-10-31; 2026-12-31 means shadow traffic can be handled | What M3 contains for one engineer (Q-PLAT-25) |
 | Q-PLAT-01 | Production broker is Kafka; all three services must be broker-pluggable. v2 in production uses **no broker** (API in, outbox worker out); Azure Service Bus never used | Kafka client library for niosys |
-| Q-PLAT-07 | A missed message is worse than a duplicate; cap-and-alert guard confirmed; optional validity bound proposed (D12) | The cap and alert thresholds; expiry defaults (Q-PLAT-24) |
+| Q-PLAT-07 | A missed message is worse than a duplicate; cap-and-alert guard confirmed; optional validity bound with defaults decided (D12, D18) | The cap and alert thresholds |
 | Q-PLAT-20 | Nothing uses the niosys prototype | none |
 | Q-PLAT-21 | v2 in production uses no transport; Azure Service Bus never used | none |
 | Q-PLAT-16 (part) | The September duplicate-delivery problem was real and probably lock contention | The record and a reproduction are still wanted |
+| Q-PLAT-18 | **2026-10-31** = repository consolidation; **2026-12-31** = shadow traffic can be handled (D14, 2026-10-08) | What "handled" includes (Q-PLAT-25) |
+| Q-PLAT-19 | The self-contained deployable unit also applies to barua-pepe and to niosys's adapters (D19) | My reading of "niosys's adapters" (niosys #1402) |
+| Q-PLAT-22 | No hotfix path for v2 is needed for now (D15) | none; consequence recorded in the roadmap |
+| Q-PLAT-23 | GitHub Actions is the pipeline platform; each repository is mirrored to GitLab and Bitbucket and needs pipelines there (D16) | Mirror scope and where production deploys from (Q-PLAT-26) |
+| Q-PLAT-24 | Validity: 24 h general default; 5 min for OTP only when declared; expiry optional (D18) | none |
+| Q-PLAT-17 | One engineer for all services (D17) | The plan is re-scoped in `16-roadmap.md` section 0; see Q-PLAT-25 |
 
-New questions from these answers:
+New questions from the 2026-10-08 answers:
 
 | ID | Question | Why it matters | Default if unanswered | Blocks |
 |---|---|---|---|---|
-| **Q-PLAT-18** (partly answered) | Confirm the reading of the dates: **2026-10-31** = repository consolidation (niosys becomes the v2 baseline, v2 repo retired, no behaviour change); **2026-12-31** = target for the incremental port and cleanup. The answers said both "retire v2 by end of October" and "move the October date to end of December" | If the retirement itself moves to December, epic #1396's dates change and M1 becomes optional | the two-milestone reading | epic #1396 dates |
-| **Q-PLAT-19** | Should the "self-contained deployable unit" principle apply to barua-pepe and to niosys's adapters as well, or only to ujumbe? | Filed only for ujumbe (#112) because that is what was asked | apply to both gateways; niosys is the orchestrator and keeps its own dependencies | barua-pepe packaging issue (not yet filed) |
-
-New open questions after the second round of answers (details in the decision log):
-
-| ID | Question | Why it matters | Default if unanswered | Blocks |
-|---|---|---|---|---|
-| **Q-PLAT-22** | **Hotfix path during the freeze.** niosys-v2's repository is retired by 2026-10-31, but production runs the v2 build until niosys passes the release gate (around end of December or later) and "nothing ships" from niosys before then. If production needs an urgent fix in November, where is it made and who may release it? | An archived repository with no path forces either a break of the "no shipping" rule or an uncontrolled fix | emergency fixes on a branch cut from the `v2-final` tag in niosys, released only through the break-glass path with a named approver, and applied to the baseline too | niosys #1399, #1400 |
-| **Q-PLAT-23** | Pipeline platform: keep Azure Pipelines (v2 uses it) or move to GitHub Actions (niosys, ujumbe, barua-pepe use it)? | Decides the pipeline port (#1398) and where secrets live | GitHub Actions for all three, Azure kept only for deployment if that is where production deploys from | #1398 |
-| **Q-PLAT-24** | **Validity defaults.** If a request omits its validity, what default applies per priority and traffic class, and is expiry wanted for classes other than OTP? The proposal: callers may send `valid_for`; defaults are configurable per tenant and class (initial 24 h generally, 5 min only for declared OTP) | Expiry must not turn a missed message into a silent drop; defaults that are too short create misses, and the stated rule is that a miss is worse than a duplicate | 24 h general default; OTP 5 min only when declared; expiry optional | #1370, #1380, ujumbe #100/#93, barua-pepe #874/#881 |
-| **Q-PLAT-17** (still open) | Capacity: how many engineers per service and who is the platform owner? The M2 and M3 scope in `16-roadmap.md` assumes one engineer per service plus a platform lead | The end-of-December scope scales with this | the assumption | the roadmap |
+| **Q-PLAT-25** | **What does "shadow traffic can be handled" include on 2026-12-31?** My reading: niosys alone (v2-compatible ingest, durable accept, lease relay, state machine, chaos suite, a recording sink, comparison tooling), the gateways held to their small P0/P1 fixes, and *capability* rather than two weeks of observed shadow. Is that right? And how will requests be mirrored from v2 (load balancer, mesh, callers), given v2 cannot be changed? | With one engineer (D17) the earlier scope is six to eight times larger than the capacity (`16-roadmap.md` section 0.1). The reading decides what is built in November and December | the reading in the roadmap | the plan for M2 and M3, #1371, #1396 |
+| **Q-PLAT-26** | **Mirror CI scope.** (Evidence: niosys and barua-pepe already mirror on pushes to `main` via GitHub workflows; ujumbe has none that I found; see ADR P-17.) Must the GitLab and Bitbucket mirrors run the whole test suite, or the fast tier only (lint, unit, build, audit, contract checks)? Are the mirrors read-only copies (no merges, no releases, no secrets), or does anything deploy from them? Where does production deploy from after v2's Azure Pipelines is retired? | The heavy suites (10 relays x 100k events, kill -9, soak, k6) need Docker and memory that mirror runners may not give; secrets in three places triple the exposure | mirrors are one-way, tier 1 only on mirrors, tier 2 on GitHub; deployment stays where it is today until #1398 shows otherwise | ADR P-17, #1403, ujumbe #113, barua-pepe #898, #1398 |
 
 ## A. Answer within the week (they change what happens first)
 
@@ -66,7 +63,7 @@ New open questions after the second round of answers (details in the decision lo
 | Q-PLAT-15 | Where does this run (cloud, orchestration, existing observability stack, secrets manager, CI platform)? v2 has Azure pipelines and an Azure Service Bus client; the other repos use GitHub Actions. | unknown; deployment design stays platform-neutral | needed for runbooks, image policy, autoscaling signals |
 | Q-PLAT-16 | v2 data and history: migrate, archive, or ignore? Can we get an anonymised v2 snapshot, recorded gRPC traffic, and the real record of the September duplicate-delivery work, for the characterisation suite? (Q-NIO-12) | none migrated; read-only archive if audit requires; request an anonymised sample | #1371 depends on it |
 | Q-PLAT-13 | Process: should bot-authored PRs require a human review and green CI? Who may merge dependabot PRs? Is `develop` protected, and what is the release flow (niosys `.releaserc` says `main`; default is `develop`)? (Q-UJU-11, Q-NIO-15, Q-BAR-14) | one human review plus green CI; protect `develop`; trunk-based with tags | PR #74, #75 |
-| Q-PLAT-17 | Capacity and ownership: how many engineers per service, who is the platform owner, and what is the target date for the first integrated end-to-end? | assumed one engineer per service plus a platform lead | the roadmap's elapsed time scales with this |
+| ~~Q-PLAT-17~~ (answered 2026-10-08: one engineer, all services) | Capacity and ownership: how many engineers per service, who is the platform owner, and what is the target date for the first integrated end-to-end? | assumed one engineer per service plus a platform lead (no longer valid) | the roadmap's elapsed time scales with this |
 
 ## D. Service-specific questions with real consequences (full lists in the per-service files)
 

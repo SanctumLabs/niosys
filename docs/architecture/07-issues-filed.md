@@ -68,5 +68,7 @@ NIO-025 (docs) is part of #1365; NIO-029 is folded into #1361 and #1369 (moot wh
 | 1399 | 1396 | Freeze and retire niosys-v2: tag the production commit, define the hotfix path, archive the repository | P1 |
 | 1400 | 1396 | Add a production release gate: nothing ships until the lease/lock invariants and concurrency tests pass | P1 |
 | 1401 | 1396 | Reproduce the duplicate-delivery race on the imported baseline as a failing test and register the known v2 hazards | P1 |
+| 1402 | 1358 | Make each niosys channel adapter a self-contained, configuration-driven unit with no dependency on the rest of niosys | P2 |
+| 1403 | 1354 | Provide GitLab CI and Bitbucket Pipelines for the mirrored repository from the same task entry points as GitHub Actions | P2 |
 
 Severity changes and re-scoping from the answers: #1362 P1 to P2 (repository never public); #1386 retitled (Kafka first, broker-pluggable). Comments recording decisions or re-sequencing were added on #1354, #1369, #1370, #1378, #1380, #1386.
