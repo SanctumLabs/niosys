@@ -73,7 +73,7 @@ Honest framing: niosys is a prototype whose send path, SMS channel, workers, per
 | Prisma (v2) vs TypeORM (niosys) | Prisma for schema/migrations/queries, raw SQL for claim queries (ADR-3) | 11 production migrations already exist in Prisma format; typed client; raw SQL isolated in one module with integration tests |
 | In-process SMTP/SMS vendor (v2) vs gateway services | gateways (ujumbe/barua-pepe) (ADR-5) | the platform split is the stated goal |
 | bun (v2) vs yarn (niosys) | pick one package manager (recommend pnpm or npm with lockfile) | two lockfiles today (NIO-026) |
-| Azure Pipelines vs GitHub Actions | GitHub Actions | niosys lives on GitHub |
+| Azure Pipelines vs GitHub Actions | GitHub Actions; Azure Pipelines is not folded in (D25) | niosys lives on GitHub; production no longer deploys from Azure Pipelines (maintainer, 2026-10-08) |
 | Azure Service Bus client in v2 | drop unless required | unused path (`azure-service-bus.client.ts`), Q-NIO-06 |
 
 ## 4. v2 behaviours that are production scar tissue: do **not** port as-is

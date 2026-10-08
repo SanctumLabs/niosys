@@ -22,7 +22,7 @@ Shadow traffic means copies of real v2 requests are processed by niosys, durably
 
 | Milestone | Date | Expected to be in | Not in |
 |---|---|---|---|
-| **M1** | 2026-10-31 | **niosys:** Phase 0a (#1396): v2 `develop` imported with history, prototype removed, GitHub Actions pipeline ported and green (#1398), v2 tagged and archived, release gate (#1400), hazard register and duplicate-race test (#1401). Nothing else | gateway work, mirror pipelines (#1403), anything on ujumbe or barua-pepe beyond what costs hours |
+| **M1** | 2026-10-31 | **niosys:** Phase 0a (#1396): v2 `develop` imported with history, prototype removed, GitHub Actions build, test and image pipeline green (#1398; no deployment pipeline is ported, D25), v2 tagged and archived, release gate (#1400), hazard register and duplicate-race test (#1401). Nothing else | gateway work, mirror pipelines (#1403), anything on ujumbe or barua-pepe beyond what costs hours |
 | **M2** | 2026-11-30 | **niosys:** Phase 1 minimum (auth, validated config, health/readiness) and the start of Phase 2 (contract v0, Postgres schema from v2, durable accept, v2 characterisation suite #1371). **ujumbe / barua-pepe:** only the small stand-alone P0 fixes already listed in section 1 (ujumbe #86, #89, PRs #75 and #74; barua-pepe #865) | gateway phases 1 to 5 |
 | **M3** | 2026-12-31 (confirmed, D20) | **niosys:** v2-compatible ingest, lease-based relay and delivery state machine with the chaos suite passing (so the release gate can open), an egress swap to test accounts that fails closed (P-I14), and the tooling to compare shadow results with v2. **Capability** to handle shadow traffic, not two weeks of it | Gateways' reliable pipelines; real adapters; preferences and routing; per-tenant cut-over; mirror-pipeline tier 2 |
 
@@ -39,14 +39,14 @@ Shadow traffic means copies of real v2 requests are processed by niosys, durably
 ### 0.4 How shadow traffic reaches niosys and leaves it (decided D20 and D23)
 
 Callers talk to v2, which is frozen with no hotfix path (D15), so v2 itself cannot tee requests. **The load balancer in front of v2 mirrors requests to niosys**, and the mirrored traffic is exactly v2's (maintainer, 2026-10-08). At egress the recipient data is swapped for test accounts and the notifications are sent there, to validate that everything works. Points that remain:
-- v2 callers speak gRPC (`notification.v1.proto`), so the load balancer must mirror HTTP/2 gRPC traffic, which not every load balancer or mirroring feature does. I have not seen which one is in use.
+- v2 callers speak gRPC (`notification.v1.proto`), and the load balancer mirrors gRPC (confirmed, D26).
 - A load balancer discards the mirror's response, and niosys never sees v2's response. Comparison therefore reads v2's own records (its notification and outbox rows, keyed by the request's identifiers) and niosys's recorded outcome, not the two responses.
 - **"No duplicate will ever reach a real user" depends entirely on the egress swap.** Duplicate notifications are exactly the failure v2 had in September, so the swap is safety-critical code and has to fail closed: an allowlist of test recipients enforced at the last hop before the provider (not only where the swap is applied), a start-up refusal in shadow mode without the allowlist, coverage of every path that can carry a recipient (fallback channels, cc/bcc, reply-to, recipients inside templates and payloads), and a test that a real-looking recipient never reaches a provider (invariant P-I14). The shadow environment should use its own provider credentials and sender identities so its traffic is distinguishable and revocable.
 - Sending production volume to a few test accounts has real costs: SMS fees at production volume, sender reputation and throttling for email (a separate sending domain is safer), and provider rate limits. These are residuals to size, not blockers.
-- The swap happens at egress, so the shadow store holds real recipients and bodies (OTPs included). Their retention follows the decision in Q-PLAT-08, which is still open.
+- The shadow environment keeps real recipients for a configurable window, 7 days at present, and **no dedicated shadow store will be built** (D27). Retention for shadow data is therefore not worked on; it would be throwaway. (Q-PLAT-08 still governs the production design.)
 - Mirroring must be fire-and-forget: niosys being slow or down must not affect v2.
 
-Risks specific to this plan: the v2 pipeline (Azure Pipelines) has not been analysed in depth, and where production deploys from after the move to GitHub Actions is not yet decided (Q-PLAT-26); the end-of-October milestone leaves production on the hazardous baseline for two more months and there is no sanctioned fix path in that time (D15); one engineer is a single point of failure for both the date and the review.
+Risks specific to this plan: Azure Pipelines is not ported (D25) and what deploys niosys to production is not stated (Q-PLAT-29), so the release gate has no known enforcement point; the end-of-October milestone leaves production on the hazardous baseline for two more months and there is no sanctioned fix path in that time (D15); one engineer is a single point of failure for both the date and the review.
 
 ## 1. Do now (hours to days; low risk; each stands alone)
 

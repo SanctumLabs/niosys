@@ -64,8 +64,8 @@ NIO-025 (docs) is part of #1365; NIO-029 is folded into #1361 and #1369 (moot wh
 |---|---|---|---|
 | 1396 | (epic) | Epic: Phase 0a - Promote the niosys-v2 baseline into niosys and retire niosys-v2 (target 2026-10-31) | P1 |
 | 1397 | 1396 | Import niosys-v2 `develop` into niosys as the new baseline, preserving history, and remove the prototype code | P1 |
-| 1398 | 1396 | Port the v2 build and deployment pipeline to niosys without behaviour change, with rollback to the frozen v2 artifact | P1 |
-| 1399 | 1396 | Freeze and retire niosys-v2: tag the production commit, define the hotfix path, archive the repository | P1 |
+| 1398 | 1396 | Build, lint, test and image pipeline on GitHub Actions for the v2 baseline (no Azure Pipelines port, no deployment pipeline), keeping the frozen v2 image | P1 |
+| 1399 | 1396 | Freeze and retire niosys-v2: tag the production commit, keep the production image, archive the repository | P1 |
 | 1400 | 1396 | Add a production release gate: nothing ships until the lease/lock invariants and concurrency tests pass | P1 |
 | 1401 | 1396 | Reproduce the duplicate-delivery race on the imported baseline as a failing test and register the known v2 hazards | P1 |
 | 1402 | 1358 | Make each niosys channel adapter a self-contained, configuration-driven unit with no dependency on the rest of niosys | P2 |

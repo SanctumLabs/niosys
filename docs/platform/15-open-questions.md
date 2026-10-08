@@ -20,15 +20,21 @@ if nobody answers, so silence has a known consequence.
 | Q-PLAT-21 | v2 in production uses no transport; Azure Service Bus never used | none |
 | Q-PLAT-16 (part) | The September duplicate-delivery problem was real and probably lock contention | The record and a reproduction are still wanted |
 | Q-PLAT-18 | **2026-10-31** = repository consolidation; **2026-12-31** = shadow traffic can be handled (D14, 2026-10-08) | What "handled" includes (Q-PLAT-25) |
-| Q-PLAT-27 | The mirrored traffic is exactly v2's; at egress the recipients are swapped for test accounts and the notifications are sent to them, so no duplicate reaches a real user (D23) | Fail-closed safeguards (P-I14); whether the load balancer mirrors gRPC; retention of the real data held by the shadow store (Q-PLAT-08); cost and reputation of production-volume sends to test accounts |
+| Q-PLAT-27 | The mirrored traffic is exactly v2's; at egress the recipients are swapped for test accounts and the notifications are sent to them, so no duplicate reaches a real user (D23) | Fail-closed safeguards (P-I14); cost and reputation of production-volume sends to test accounts. The load balancer mirrors gRPC (D26); the shadow environment keeps real recipients for a configurable window, 7 days now, and no shadow store is built (D27) |
 | Q-PLAT-28 | GitHub Actions mirrors tags directly to GitLab, which does not handle release tags; GitLab builds and packages the container image itself (D24) | none |
 | Q-PLAT-19 | The self-contained deployable unit also applies to barua-pepe and to niosys's adapters, meaning separately packaged adapter libraries (D19, D22) | none |
 | Q-PLAT-22 | No hotfix path for v2 is needed for now (D15) | none; consequence recorded in the roadmap |
-| Q-PLAT-23 | GitHub Actions is the pipeline platform; each repository is mirrored to GitLab and Bitbucket and needs pipelines there (D16) | Mirror scope and where production deploys from (Q-PLAT-26) |
+| Q-PLAT-23 | GitHub Actions is the pipeline platform; each repository is mirrored to GitLab and Bitbucket and needs pipelines there (D16) | Mirror scope (answered, Q-PLAT-26) and what deploys production (Q-PLAT-29) |
 | Q-PLAT-24 | Validity: 24 h general default; 5 min for OTP only when declared; expiry optional (D18) | none |
 | Q-PLAT-17 | One engineer for all services (D17) | The plan is re-scoped in `16-roadmap.md` section 0 |
 | Q-PLAT-25 | The 2026-12-31 reading is right: shadow-capable niosys only, gateways held to P0/P1 fixes; v2 requests are mirrored by a load balancer (D20) | none |
-| Q-PLAT-26 | Mirrors run the whole suite and do not deploy; GitLab packages (container and package registries), Bitbucket only runs pipelines; releases on the mirrors are similar to GitHub's (D21) | Where production deploys from is still unanswered |
+| Q-PLAT-26 | Mirrors run the whole suite and do not deploy; GitLab packages (container and package registries), Bitbucket only runs pipelines; releases on the mirrors are similar to GitHub's (D21) | What deploys production is still unanswered (Q-PLAT-29) |
+
+New question from the 2026-10-08 answers:
+
+| ID | Question | Why it matters | Default if unanswered | Blocks |
+|---|---|---|---|---|
+| **Q-PLAT-29** | **What deploys niosys to production, and how is the release gate enforced there?** Azure Pipelines is gone and is not ported (D25); GitHub Actions builds and tests; GitLab and Bitbucket never deploy (D21). Something else must move an image to production, and it is not stated | D10 says nothing ships until the lock is built (#1400). With no deployment pipeline in the repository, that rule is a convention unless the deployer can only take artifacts that passed the gate | the gate is a required check on the release tag, and only images pushed after it passes can be deployed | #1400, the production cut-over |
 
 ## A. Answer within the week (they change what happens first)
 
@@ -57,7 +63,7 @@ if nobody answers, so silence has a known consequence.
 | ID | Question | Default | Notes |
 |---|---|---|---|
 | Q-PLAT-12 | Template ownership (niosys renders, or the email gateway?), marketing mail in scope, WhatsApp and push in scope? (Q-BAR-02, Q-BAR-11, Q-NIO-09, Q-NIO-13) | niosys renders; transactional now with marketing in the contract; WhatsApp and push out of the first release | `feat/whatsapp-integration` in v2 contains no code |
-| Q-PLAT-15 | Where does this run (cloud, orchestration, existing observability stack, secrets manager, CI platform)? v2 has Azure pipelines and an Azure Service Bus client; the other repos use GitHub Actions. | unknown; deployment design stays platform-neutral | needed for runbooks, image policy, autoscaling signals |
+| Q-PLAT-15 | Where does this run (cloud, orchestration, existing observability stack, secrets manager, CI platform)? v2 had Azure pipelines (no longer used and not ported, D25) and an Azure Service Bus client (never used); the other repos use GitHub Actions. | unknown; deployment design stays platform-neutral | needed for runbooks, image policy, autoscaling signals |
 | Q-PLAT-16 | v2 data and history: migrate, archive, or ignore? Can we get an anonymised v2 snapshot, recorded gRPC traffic, and the real record of the September duplicate-delivery work, for the characterisation suite? (Q-NIO-12) | none migrated; read-only archive if audit requires; request an anonymised sample | #1371 depends on it |
 | Q-PLAT-13 | Process: should bot-authored PRs require a human review and green CI? Who may merge dependabot PRs? Is `develop` protected, and what is the release flow (niosys `.releaserc` says `main`; default is `develop`)? (Q-UJU-11, Q-NIO-15, Q-BAR-14) | one human review plus green CI; protect `develop`; trunk-based with tags | PR #74, #75 |
 | ~~Q-PLAT-17~~ (answered 2026-10-08: one engineer, all services) | Capacity and ownership: how many engineers per service, who is the platform owner, and what is the target date for the first integrated end-to-end? | assumed one engineer per service plus a platform lead (no longer valid) | the roadmap's elapsed time scales with this |

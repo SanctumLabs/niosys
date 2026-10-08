@@ -55,11 +55,11 @@ branches) as the reference to be folded into `niosys`.
 
 ## Open decisions (full list `15-open-questions.md`)
 
-1. **Shadow safety (D23).** The maintainer's design sends mirrored traffic to test accounts by swapping recipients at egress. Everything that keeps real users from getting a second message rests on that swap, so it must fail closed (invariant P-I14). Also open: whether the load balancer mirrors gRPC, and the retention of the real data the shadow store holds (Q-PLAT-08).
+1. **Shadow safety (D23).** The maintainer's design sends mirrored traffic to test accounts by swapping recipients at egress. Everything that keeps real users from getting a second message rests on that swap, so it must fail closed (invariant P-I14). The load balancer mirrors gRPC (D26), and the shadow environment keeps real recipients for a configurable window, 7 days now, with no shadow store built (D27).
 2. Shadow at M3 validates the baseline's own senders, not the end-state path through ujumbe and barua-pepe, so a second shadow round is needed after Phase 4 before any cut-over.
-3. Where production deploys from once v2's Azure Pipelines goes, the cap and alert thresholds for resends, and the record of the September duplicate problem (Q-PLAT-16).
+3. **What deploys niosys to production (Q-PLAT-29).** Azure Pipelines is gone and not ported (D25), so the release gate that stops anything shipping before the lock is built has no known place to be enforced. Also open: the cap and alert thresholds for resends, and the record of the September duplicate problem (Q-PLAT-16).
 
-Answered on 2026-10-08 (D14 to D22): dates and the shadow-capable scope, no v2 hotfix path, GitHub Actions with GitLab and Bitbucket mirrors that run the whole suite, one engineer, validity defaults, self-contained units including separately packaged adapter libraries.
+Answered on 2026-10-08 (D14 to D27): dates and the shadow-capable scope, no v2 hotfix path, GitHub Actions with GitLab and Bitbucket mirrors that run the whole suite, one engineer, validity defaults, self-contained units including separately packaged adapter libraries.
 
 ## Limits of this review
 - I independently verified 8 of the highest-impact claims (listed in `13-code-review-summary.md`); the other ~94 findings rest on the agents' cited evidence.
