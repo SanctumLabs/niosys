@@ -4550,9 +4550,9 @@ buildcheck@0.0.3:
   integrity sha512-pziaA+p/wdVImfcbsZLNF32EiWyujlQLwolMqUQE8xpKNOH7KmZQaY8sXN7DGOEzPAElo9QTaeNRfGnf3iOJbA==
 
 bun-types@^1.0.1:
-  version "1.4.4"
-  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.4.4.tgz#ab6503f57158cc6208fb86c7f438b48636e211df"
-  integrity sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ==
+  version "1.4.5"
+  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.4.5.tgz#61ea56d313ebfa4a399334c6ddc34cd79dc54488"
+  integrity sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg==
   dependencies:
     "@types/node" "*"
     undici-types "*"
