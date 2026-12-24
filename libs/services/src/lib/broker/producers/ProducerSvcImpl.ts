@@ -33,7 +33,8 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
         this.partition,
         messageBuffer,
         null,
-        publishedAt.getUTCDate(),
+        // Kafka timestamps are milliseconds since the epoch. Not every message carries publishedAt.
+        publishedAt ? new Date(publishedAt).getTime() : Date.now(),
       );
       return;
     } catch (error) {

@@ -51,8 +51,8 @@ export default class KafkaProducerClient {
     opaque?: unknown,
   ) {
     try {
+      // The producer is shared by every request: keep it connected after producing.
       this.producer.produce(topic, partition, message, key, timestamp, opaque, headers);
-      this.producer.flush(1000, () => this.disconnect());
     } catch (error) {
       const errMsg = `KafkaBrokerProducer failed to produce message ${message} to ${topic}`;
       logger.error(errMsg, error);
