@@ -1,4 +1,3 @@
-import { string } from "@hapi/joi";
 
 /**
  * Email configuration Used when configuring delivery of emails. For example, setting a from delivery address.

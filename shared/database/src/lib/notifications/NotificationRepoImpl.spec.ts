@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
 import { createMockNotification } from '@testUtils';
 import logger from '@logger';
@@ -18,6 +17,7 @@ describe('NotificationRepository', () => {
   const notificationRepository = new NotificationRepositoryImpl(mockDocumentRepository);
 
   beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
   });
 
@@ -168,6 +168,7 @@ describe('NotificationRepository', () => {
       });
 
       it('should successfully return notifications', async () => {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         mockDocumentRepository.find.mockResolvedValue({
           toArray() {           
@@ -199,6 +200,7 @@ describe('NotificationRepository', () => {
       });
 
       it('should successfully return notifications', async () => {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         mockDocumentRepository.find.mockResolvedValue({
           toArray() {           
@@ -403,66 +405,6 @@ describe('NotificationRepository', () => {
 
   describe('delete notification', () => {
     const mockNotification = createMockNotification({});
-
-    const {
-      id,
-      type,
-      userId,
-      createdOn,
-      updatedOn,
-      attempts,
-      email: mockEmail,
-      sms: mockSms,
-      push: mockPush,
-    } = mockNotification;
-
-    const mockEmailNotificationModel = createMockEmailNotificationModel({
-      id: mockEmail.id,
-      subject: mockEmail.subject,
-      message: mockEmail.message,
-      to: mockEmail.recipientEmail,
-      recipientName: mockEmail.recipientName,
-      from: mockEmail.senderEmail,
-      senderName: mockEmail.senderName,
-      createdOn: mockEmail.createdOn,
-      updatedOn: mockEmail.updatedOn,
-      attachments: mockEmail.attachments?.map(({ filename, content, type }) => ({
-        filename, content, type
-      })),
-      status: mockEmail.status,
-    });
-
-    const mockSmsNotificationModel = createMockSmsNotificationModel({
-      id: mockSms?.id,
-      createdOn: mockSms?.createdOn,
-      updatedOn: mockSms?.updatedOn,
-      message: mockSms?.message,
-      sender: mockSms?.sender,
-      phoneNumber: mockSms?.recipient,
-      status: mockSms?.status,
-    });
-
-    const mockPushNotificationModel = createMockPushNotificationModel({
-      id: mockPush?.id,
-      title: mockPush?.title,
-      message: mockPush?.message,
-      deviceToken: mockPush?.token,
-      status: mockPush?.status,
-      createdOn: mockPush?.createdOn,
-      updatedOn: mockPush?.updatedOn,
-    });
-
-    const mockNotificationModel = createMockNotificationModel({
-      id: id.toValue(),
-      type,
-      uid: userId,
-      createdOn,
-      updatedOn,
-      attempts,
-      email: mockEmailNotificationModel,
-      sms: mockSmsNotificationModel,
-      push: mockPushNotificationModel,
-    });
 
     it('should throw error when there is a failure to remove record', async () => {
       mockDocumentRepository.delete.mockRejectedValue(

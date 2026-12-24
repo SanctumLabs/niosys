@@ -5,14 +5,16 @@ import { createMockDevice, createMockUser } from '@testUtils';
 import logger from '@logger';
 import DeviceRepositoryImpl from './DeviceRepositoryImpl';
 import { createMockDeviceDatabaseEntity, createMockUserDatabaseEntity } from '../test/utils';
-import DeviceDatabaseRepository from './DeviceDatabaseRepo';
+import DatabaseRepository from '../DatabaseRepository';
+import DeviceModel from './Device.model';
 
 describe('DeviceRepository', () => {
   const mockUserRepo = mock<UserRepository>();
-  const mockDatabaseRepo = mock<DeviceDatabaseRepository>();
+  const mockDatabaseRepo = mock<DatabaseRepository<DeviceModel>>();
   const deviceRepository = new DeviceRepositoryImpl(mockUserRepo, mockDatabaseRepo);
 
   beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
   });
 

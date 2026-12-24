@@ -1,7 +1,7 @@
 /* eslint-disable */
 export default {
   displayName: 'database',
-  preset: '../jest.preset.js',
+  preset: '../../jest.preset.js',
   transform: {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
@@ -10,5 +10,5 @@ export default {
     "/node_modules/",
     ".(integration.spec|integration.test).[tj]s"
   ],
-  setupFiles: ['../scripts/tests/setup-tests.ts'],
+  setupFiles: ['../../scripts/tests/setup-tests.ts'],
 };

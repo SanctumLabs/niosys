@@ -13,6 +13,7 @@ describe('UserPrefsRepository', () => {
   const userPrefsRepository = new UserPreferencesRepositoryImpl(mockDocumentRepository);
 
   beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
   });
 

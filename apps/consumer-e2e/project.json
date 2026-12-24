@@ -1,6 +1,6 @@
 {
   "name": "consumer-e2e",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "implicitDependencies": ["consumer"],
   "targets": {
     "e2e": {
@@ -15,7 +15,7 @@
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["consumer-e2e/**/*.{js,ts}"]
+        "lintFilePatterns": ["apps/consumer-e2e/**/*.{js,ts}"]
       }
     }
   }

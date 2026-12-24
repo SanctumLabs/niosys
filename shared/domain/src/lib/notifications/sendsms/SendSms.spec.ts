@@ -23,20 +23,20 @@ describe('SendSms', () => {
   it('should throw exception when there is a failure sending sms', async () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
-    const recipients = [faker.phone.number('+48 91 ### ## ##')];
+    const recipient = faker.phone.number('+48 91 ### ## ##');
     const smsRequest = new SendSmsRequest({
       sender,
       message,
-      recipients,
+      recipient,
     });
 
     const smsSender = SmsParticipant.create(sender);
     const smsMessage = SmsMessage.create(message);
-    const smsRecipients = recipients.map((recipient) => SmsParticipant.create(recipient));
+    const smsRecipient = SmsParticipant.create(recipient);
     const sms = Sms.create({
       sender: smsSender,
       message: smsMessage,
-      recipients: smsRecipients,
+      recipient: smsRecipient,
     });
 
     const expectedError = `Failed to send sms`;
@@ -51,26 +51,26 @@ describe('SendSms', () => {
   it('should not throw exception when there is a success sending sms & return response', async () => {
     const message = faker.lorem.words(10);
     const sender = faker.phone.number('+48 91 ### ## ##');
-    const recipients = [faker.phone.number('+48 91 ### ## ##')];
+    const recipient = faker.phone.number('+48 91 ### ## ##');
     const smsRequest = new SendSmsRequest({
       sender,
       message,
-      recipients,
+      recipient,
     });
     const smsSender = SmsParticipant.create(sender);
     const smsMessage = SmsMessage.create(message);
-    const smsRecipients = recipients.map((recipient) => SmsParticipant.create(recipient));
+    const smsRecipient = SmsParticipant.create(recipient);
     const sms = Sms.create({
       sender: smsSender,
       message: smsMessage,
-      recipients: smsRecipients,
+      recipient: smsRecipient,
     });
 
     mockSmsSvc.publish.mockResolvedValue({});
 
     const expectedResponse: SendSmsResponse = {
       status: true,
-      message: `Successfully sent sms to ${recipients}`,
+      message: `Successfully sent sms to ${recipient}`,
     };
 
     await expect(sendSms.execute(smsRequest)).resolves.toEqual(expectedResponse);

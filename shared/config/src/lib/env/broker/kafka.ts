@@ -4,6 +4,7 @@ const kafkaSecurityProtocols = ["plaintext","ssl", "sasl_plaintext" , "sasl_ssl"
 type KafkaSecurityProtocols = (typeof kafkaSecurityProtocols)[number];
 
 const KafkaSecurityProtocol = (securityProtocol: string | undefined) : "plaintext" | "ssl" | "sasl_plaintext" | "sasl_ssl" | undefined => {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   if (!kafkaSecurityProtocols.includes(securityProtocol)) {
     throw new Error(`Kafka security protocol provided: ${securityProtocol} must be one of ${kafkaSecurityProtocols}`)
@@ -14,6 +15,7 @@ const KafkaSecurityProtocol = (securityProtocol: string | undefined) : "plaintex
 const kafkaOffsetResets = ['smallest', 'earliest', 'beginning', 'largest', 'latest', 'end', 'error'] as const;
 
 const KafkaAutoOffSetReset = (offsetReset: string | undefined) : ConsumerTopicConfig['auto.offset.reset'] => {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   if (!kafkaOffsetResets.includes(offsetReset)) {
     throw new Error(`Kafka auto offset reset provided: ${offsetReset} must be one of ${kafkaOffsetResets}`)

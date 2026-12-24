@@ -7,7 +7,7 @@ import PhoneModel from './Phone.model';
 import DeviceModel from '../devices/Device.model';
 
 export const mapFromUserToUserModel = (user: User): UserModel => {
-  const { id, firstName, middleName, lastName, emails, phoneNumbers, devices, preferences } = user;
+  const { id, firstName, middleName, lastName, emails, phoneNumbers, devices } = user;
 
   const userEntity = new UserModel();
   userEntity.uid = id.toValue();

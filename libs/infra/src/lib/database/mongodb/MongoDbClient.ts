@@ -1,4 +1,4 @@
-import { injectable } from 'inversify';
+import { injectable, unmanaged } from 'inversify';
 import { AuthMechanism, Collection, Document, MongoClient, MongoClientOptions, Db } from 'mongodb';
 import envConfig from '@envConfig';
 import logger from '@logger';
@@ -36,7 +36,7 @@ export default class MongoDbClient {
   private db: Db;
 
   constructor(
-    config: MongoDbClientConfig = {
+    @unmanaged() config: MongoDbClientConfig = {
       url: url,
       host,
       port: port as number,
