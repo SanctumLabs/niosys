@@ -31,14 +31,15 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
 
   async execute(request: SendEmailRequest): Promise<SendEmailResponse> {
     try {
-      const { userId, subject, message, attachments } = request;
+      const { userId, email: recipientEmail, subject, message, attachments } = request;
 
       const user = await this.getUserById.execute(userId);
 
       const { emails, fullName } = user;
       const primaryEmail = emails.find((email) => email.isPrimary);
+      const recipientAddress = recipientEmail || primaryEmail?.value;
 
-      if (!primaryEmail) {
+      if (!recipientAddress) {
         throw new SendEmailException({
           name: 'VALIDATION_EXCEPTION',
           cause: new Error('Missing primary email'),
@@ -47,7 +48,7 @@ export default class SendEmail implements UseCase<SendEmailRequest, Promise<Send
       }
 
       const emailParticipant = EmailParticipant.create({
-        email: primaryEmail.value,
+        email: recipientAddress,
         name: fullName,
       });
       const emailSubject = EmailSubject.create(subject);

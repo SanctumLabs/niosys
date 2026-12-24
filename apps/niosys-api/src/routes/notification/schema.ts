@@ -5,10 +5,11 @@ import { smsRequestSchema } from './sms/schema';
 
 export default Joi.object().keys({
   userId: Joi.string().required(),
-  notificationType: Joi.string(),
+  notificationType: Joi.string().required(),
   channels: Joi.object()
     .keys({
-      email: emailRequestSchema,
+      // userId is given at the top level of a notification request, not per channel
+      email: emailRequestSchema.fork(['userId'], (schema) => schema.optional()),
       sms: smsRequestSchema,
       push: pushNotificationSchema,
     })

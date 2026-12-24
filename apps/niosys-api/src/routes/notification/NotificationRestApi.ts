@@ -39,9 +39,9 @@ export default class NotificationRestApi extends BaseRestApi {
         notificationType,
       };
 
-      await this.sendNotificationSvc.execute(request);
+      const { status, message } = await this.sendNotificationSvc.execute(request);
 
-      res.status(200).json({ message: 'Notification sent' });
+      res.status(200).json({ sent: status, message });
       return;
     } catch (error) {
       const err = error as Error;

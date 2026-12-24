@@ -68,7 +68,7 @@ export const mapFromSmsModelToEntity = (model: SmsNotificationModel): Sms => {
 
   return Sms.create(
     {
-      sender: SmsParticipant.create(sender),
+      sender: sender ? SmsParticipant.create(sender) : undefined,
       recipient: SmsParticipant.create(phoneNumber),
       message: SmsMessage.create(message),
       status,

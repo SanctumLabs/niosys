@@ -3,6 +3,7 @@ import Joi from '@hapi/joi';
 const emailAttachmentSchema = Joi.object().keys({
   filename: Joi.string().required(),
   content: Joi.string().required(),
+  type: Joi.string().required(),
 });
 
 export const emailRequestSchema = Joi.object().keys({

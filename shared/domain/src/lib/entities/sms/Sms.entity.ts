@@ -4,7 +4,7 @@ import SmsMessage from './SmsMessage';
 import { DeliveryStatus } from '../notification';
 
 type SmsProps = {
-  sender: SmsParticipant;
+  sender?: SmsParticipant;
   recipient: SmsParticipant;
   message: SmsMessage;
   createdOn?: Date;
@@ -36,8 +36,8 @@ export default class Sms extends Entity<SmsProps> {
     return this._id.toValue();
   }
 
-  get sender(): string {
-    return this.entity.sender.number;
+  get sender(): string | undefined {
+    return this.entity.sender?.number;
   }
 
   get recipient(): string {

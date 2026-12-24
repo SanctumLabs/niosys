@@ -6,6 +6,8 @@ type EmailAttachmentProps = {
 
 type SendEmailRequestProps = {
   userId: string;
+  /** Recipient address. Defaults to the user's primary email when omitted. */
+  email?: string;
   subject: string;
   message: string;
   attachments?: EmailAttachmentProps[] | null | undefined;
@@ -13,12 +15,13 @@ type SendEmailRequestProps = {
 
 export default class SendEmailRequest {
   userId: string;
+  email?: string;
   subject: string;
   message: string;
   attachments?: EmailAttachmentProps[] | null | undefined;
 
   constructor(props: SendEmailRequestProps) {
-    const { userId, subject, message, attachments } = props;
+    const { userId, email, subject, message, attachments } = props;
 
     if (!userId) {
       throw new Error(`UserId ${userId} is invalid`);
@@ -49,6 +52,7 @@ export default class SendEmailRequest {
     }
 
     this.userId = userId;
+    this.email = email;
     this.subject = subject;
     this.message = message;
     this.attachments = attachments;

@@ -20,7 +20,7 @@ export default class SendSms implements UseCase<SendSmsRequest, Promise<SendSmsR
     try {
       const { sender, message, recipient } = request;
 
-      const smsSender = SmsParticipant.create(sender);
+      const smsSender = sender ? SmsParticipant.create(sender) : undefined;
       const smsMessage = SmsMessage.create(message);
       const smsRecipient = SmsParticipant.create(recipient);
       const sms = Sms.create({

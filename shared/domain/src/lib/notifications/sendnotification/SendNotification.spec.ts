@@ -1,143 +1,136 @@
-// TODO: SendNotification tests
-// import { faker } from '@faker-js/faker';
-// import { createMockUser, createMockUserPrefs } from '@testUtils';
-// import { mock, MockProxy } from 'jest-mock-extended';
-// import { UserRepository, GetUserPrefs } from '@domain';
-// import logger from '@logger';
-// import { SendNotification } from '../../notifications/sendnotification';
+import { faker } from '@faker-js/faker';
+import { mock } from 'jest-mock-extended';
+import { createMockUser, createMockUserPrefs } from '@testUtils';
+import logger from '@logger';
+import SendNotification from './SendNotification';
+import SendEmail from '../sendemail';
+import SendSms from '../sendsms';
+import { SendAndroidPushNotification, SendIosPushNotification } from '../sendpushnotification';
+import UserRepository from '../../users/UserRepository';
+import GetUserPrefs from '../../users/preferences/getUserPrefs';
 
 describe('SendNotification', () => {
-  it('', () => {
-    expect(true).toBe(true);
+  const mockSendEmail = mock<SendEmail>();
+  const mockSendSms = mock<SendSms>();
+  const mockSendAndroidPn = mock<SendAndroidPushNotification>();
+  const mockSendIosPn = mock<SendIosPushNotification>();
+  const mockUserRepo = mock<UserRepository>();
+  const mockGetUserPrefs = mock<GetUserPrefs>();
+
+  const sendNotification = new SendNotification(
+    mockSendEmail,
+    mockSendSms,
+    mockSendAndroidPn,
+    mockSendIosPn,
+    mockUserRepo,
+    mockGetUserPrefs,
+  );
+
+  const userId = faker.datatype.uuid();
+  const notificationType = 'ALERT';
+  const email = { subject: faker.lorem.word(), message: faker.lorem.words() };
+  const sms = { message: faker.lorem.words() };
+  const phoneNumber = faker.phone.number('+48 91 ### ## ##');
+
+  const prefs = (overrides: Parameters<typeof createMockUserPrefs>[0] = {}) =>
+    createMockUserPrefs({
+      userId,
+      emailPrefs: [],
+      smsPrefs: [],
+      pushPrefs: [],
+      ...overrides,
+    });
+
+  beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
+    jest.spyOn(logger, 'error').mockImplementation((): any => {});
+    mockUserRepo.findById.mockResolvedValue(createMockUser({ id: userId }));
+    mockSendEmail.execute.mockResolvedValue({ status: true, message: 'sent' });
+    mockSendSms.execute.mockResolvedValue({ status: true, message: 'sent' });
   });
 
-  // let mockNotificationSvc: MockProxy<NotificationSvc>;
-  // let mockUserRepo: MockProxy<UserRepository>;
-  // let mockGetPrefs: MockProxy<GetUserPrefs>;
-  // let sendNotification: SendNotification;
-  // beforeAll(() => {
-  //   mockNotificationSvc = mock<NotificationSvc>();
-  //   mockUserRepo = mock<UserRepository>();
-  //   mockGetPrefs = mock<GetUserPrefs>();
-  //   sendNotification = new SendNotification(mockNotificationSvc, mockUserRepo, mockGetPrefs);
-  //   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  //   // @ts-ignore
-  //   // eslint-disable-next-line @typescript-eslint/no-empty-function
-  //   jest.spyOn(logger, 'error').mockImplementation((): void => {});
-  // });
-  // it('should throw exception when user does not exist', async () => {
-  //   const userID = faker.datatype.uuid();
-  //   const emailRequest = {
-  //     email: faker.internet.email(),
-  //     subject: faker.lorem.word(5),
-  //     message: faker.lorem.words(),
-  //     attachments: [
-  //       {
-  //         filename: faker.lorem.word(),
-  //         content: faker.image.dataUri(),
-  //         type: faker.lorem.word(),
-  //       },
-  //     ],
-  //   };
-  //   const smsRequestRequest = {
-  //     message: faker.lorem.words(),
-  //   };
-  //   const pushRequest = {
-  //     title: faker.lorem.word(),
-  //     message: faker.lorem.word(),
-  //   };
-  //   const sendNotificationRequest: SendNotificationRequest = {
-  //     notificationType: 'alert',
-  //     userId: userID,
-  //     channels: {
-  //       email: emailRequest,
-  //       sms: smsRequestRequest,
-  //       push: pushRequest,
-  //     },
-  //   };
-  //   mockUserRepo.findById.mockResolvedValue(null);
-  //   await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrowError();
-  //   mockUserRepo.findById.calledWith(userID);
-  // });
-  // it('should throw exception when there is a failure sending notification for an existing user', async () => {
-  //   const userID = faker.datatype.uuid();
-  //   const emailRequest = {
-  //     email: faker.internet.email(),
-  //     subject: faker.lorem.word(5),
-  //     message: faker.lorem.words(),
-  //     attachments: [
-  //       {
-  //         filename: faker.lorem.word(),
-  //         content: faker.image.dataUri(),
-  //         type: faker.lorem.word(),
-  //       },
-  //     ],
-  //   };
-  //   const smsRequestRequest = {
-  //     message: faker.lorem.words(),
-  //   };
-  //   const pushRequest = {
-  //     title: faker.lorem.word(),
-  //     message: faker.lorem.word(),
-  //   };
-  //   const sendNotificationRequest: SendNotificationRequest = {
-  //     notificationType: 'alert',
-  //     userId: userID,
-  //     channels: {
-  //       email: emailRequest,
-  //       sms: smsRequestRequest,
-  //       push: pushRequest,
-  //     },
-  //   };
-  //   const mockUser = createMockUser({ id: userID });
-  //   mockUserRepo.findById.mockResolvedValue(mockUser);
-  //   const error = new Error(`Failed to send notification`);
-  //   mockNotificationSvc.sendNotification.mockRejectedValue(error);
-  //   await expect(sendNotification.execute(sendNotificationRequest)).rejects.toThrowError();
-  //   mockUserRepo.findById.calledWith(userID);
-  // });
-  // it('should not throw exceptions when there is a success sending out a notification to an existing user', async () => {
-  //   const userID = faker.datatype.uuid();
-  //   const emailRequest = {
-  //     email: faker.internet.email(),
-  //     subject: faker.lorem.word(5),
-  //     message: faker.lorem.words(),
-  //     attachments: [
-  //       {
-  //         filename: faker.lorem.word(),
-  //         content: faker.image.dataUri(),
-  //         type: faker.lorem.word(),
-  //       },
-  //     ],
-  //   };
-  //   const smsRequestRequest = {
-  //     message: faker.lorem.words(),
-  //   };
-  //   const pushRequest = {
-  //     title: faker.lorem.word(),
-  //     message: faker.lorem.word(),
-  //   };
-  //   const sendNotificationRequest: SendNotificationRequest = {
-  //     notificationType: 'alert',
-  //     userId: userID,
-  //     channels: {
-  //       email: emailRequest,
-  //       sms: smsRequestRequest,
-  //       push: pushRequest,
-  //     },
-  //   };
-  //   const mockUser = createMockUser({ id: userID });
-  //   const mockUserPrefs = createMockUserPrefs({ id: userID });
-  //   mockUserRepo.findById.mockResolvedValue(mockUser);
-  //   mockGetPrefs.execute.mockResolvedValue(mockUserPrefs);
-  //   mockNotificationSvc.sendNotification.mockResolvedValue();
-  //   const expectedResponse = {
-  //     status: true,
-  //     message: `Successfully sent out notification to ${userID}`,
-  //   };
-  //   await expect(sendNotification.execute(sendNotificationRequest)).resolves.toEqual(
-  //     expectedResponse,
-  //   );
-  //   mockUserRepo.findById.calledWith(userID);
-  // });
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it('throws when the user does not exist', async () => {
+    mockUserRepo.findById.mockResolvedValue(null);
+
+    await expect(
+      sendNotification.execute({ userId, notificationType, channels: { email } }),
+    ).rejects.toThrowError();
+  });
+
+  it('sends one email to each distinct enabled address matching the notification type', async () => {
+    const first = faker.internet.email();
+    const second = faker.internet.email();
+    mockGetUserPrefs.execute.mockResolvedValue(
+      prefs({
+        emailPrefs: [
+          { email: first, enabled: true, notificationType },
+          { email: first, enabled: true, notificationType },
+          { email: second, enabled: true, notificationType },
+          { email: faker.internet.email(), enabled: false, notificationType },
+          { email: faker.internet.email(), enabled: true, notificationType: 'OTHER' },
+        ],
+      }),
+    );
+
+    const response = await sendNotification.execute({ userId, notificationType, channels: { email } });
+
+    expect(response.status).toBe(true);
+    expect(mockSendEmail.execute).toBeCalledTimes(2);
+    const recipients = mockSendEmail.execute.mock.calls.map(([request]) => request.email);
+    expect(recipients).toEqual([first, second]);
+  });
+
+  it('sends an SMS without a sender to an enabled phone number', async () => {
+    mockGetUserPrefs.execute.mockResolvedValue(
+      prefs({ smsPrefs: [{ phoneNumber, enabled: true, notificationType }] }),
+    );
+
+    await sendNotification.execute({ userId, notificationType, channels: { sms } });
+
+    expect(mockSendSms.execute).toBeCalledTimes(1);
+    const [request] = mockSendSms.execute.mock.calls[0];
+    expect(request.recipient).toEqual(phoneNumber);
+    expect(request.sender).toBeUndefined();
+  });
+
+  it('does not fail when the email channel is omitted but the user has email preferences', async () => {
+    mockGetUserPrefs.execute.mockResolvedValue(
+      prefs({
+        emailPrefs: [{ email: faker.internet.email(), enabled: true, notificationType }],
+        smsPrefs: [{ phoneNumber, enabled: true, notificationType }],
+      }),
+    );
+
+    const response = await sendNotification.execute({ userId, notificationType, channels: { sms } });
+
+    expect(response.status).toBe(true);
+    expect(mockSendEmail.execute).toBeCalledTimes(0);
+    expect(mockSendSms.execute).toBeCalledTimes(1);
+  });
+
+  it('reports that nothing was sent when no enabled preference matches', async () => {
+    mockGetUserPrefs.execute.mockResolvedValue(
+      prefs({ emailPrefs: [{ email: faker.internet.email(), enabled: false, notificationType }] }),
+    );
+
+    const response = await sendNotification.execute({ userId, notificationType, channels: { email } });
+
+    expect(response.status).toBe(false);
+    expect(mockSendEmail.execute).toBeCalledTimes(0);
+  });
+
+  it('rejects instead of reporting success when a channel fails to publish', async () => {
+    mockGetUserPrefs.execute.mockResolvedValue(
+      prefs({ emailPrefs: [{ email: faker.internet.email(), enabled: true, notificationType }] }),
+    );
+    mockSendEmail.execute.mockRejectedValue(new Error('broker unavailable'));
+
+    await expect(
+      sendNotification.execute({ userId, notificationType, channels: { email } }),
+    ).rejects.toThrowError();
+  });
 });
