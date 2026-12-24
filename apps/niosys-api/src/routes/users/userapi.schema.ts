@@ -6,6 +6,7 @@ const userDeviceSchema = Joi.object().keys({
 });
 
 export const userRegistrationRequestSchema = Joi.object().keys({
+  userId: Joi.string().required(),
   email: Joi.string().email().required(),
   phoneNumber: Joi.string(),
   firstName: Joi.string().required(),

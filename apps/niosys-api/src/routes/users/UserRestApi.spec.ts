@@ -1,50 +1,60 @@
 import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
-import { cleanUpMetadata } from 'inversify-express-utils';
-import { GetUserById, RegisterUser, RegisterUserRequest } from '@domain';
+import container from '@di/container';
+import types from '@di/modules';
+import { GetUserById, RegisterUser } from '@domain';
+import { createMockUser } from '@testUtils';
 import logger from '@logger';
-import UserRestApi from './UserRestApi';
 import { agent } from '../../test/supertest.utils';
 
 describe('UserRestApi', () => {
   const mockRegisterUser = mock<RegisterUser>();
   const mockGetUserById = mock<GetUserById>();
-  const userRestApi = new UserRestApi(mockRegisterUser, mockGetUserById);
+
+  beforeAll(() => {
+    container.rebind<RegisterUser>(types.RegisterUser).toConstantValue(mockRegisterUser);
+    container.rebind<GetUserById>(types.GetUserById).toConstantValue(mockGetUserById);
+  });
 
   beforeEach(() => {
     // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
-    cleanUpMetadata();
   });
 
   afterEach(() => {
     jest.resetAllMocks();
   });
 
-  describe('Register a user', () => {
-    const fakeUserId = faker.datatype.uuid();
-    const fakeFirstName = faker.name.firstName();
-    const fakeMiddleName = faker.name.middleName();
-    const fakeLastName = faker.name.lastName();
-    const fakeEmail = faker.internet.email();
-    const fakePhoneNumber = faker.phone.number('+48 91 ### ## ##');
+  describe('POST /api/users/register', () => {
+    const payload = {
+      userId: faker.datatype.uuid(),
+      firstName: faker.name.firstName(),
+      lastName: faker.name.lastName(),
+      email: faker.internet.email(),
+    };
 
-    describe('should throw an error for an invalid payload request', () => {
-      it('if email is missing', async (done) => {
-        const userRegistrationRequest: UserRegistrationRequestDto = {
-          userId: fakeUserId,
-          firstName: fakeFirstName,
-          middleName: fakeMiddleName,
-          lastName: fakeLastName,
-          email: fakeEmail,
-        };
+    it('returns 400 and does not register the user if email is missing', async () => {
+      const withoutEmail = { ...payload, email: undefined };
 
-        agent.post('/users').send(userRegistrationRequest).expect(400, done);
+      await agent.post('/api/users/register').send(withoutEmail).expect(400);
 
-        // await expect(userRestApi.registerUser(userRegistrationRequest, {})).rejects.toThrowError();
+      expect(mockRegisterUser.execute).toBeCalledTimes(0);
+    });
 
-        expect(mockRegisterUser.execute).toBeCalledTimes(0);
-      });
+    it('returns 400 and does not register the user if userId is missing', async () => {
+      const withoutUserId = { ...payload, userId: undefined };
+
+      await agent.post('/api/users/register').send(withoutUserId).expect(400);
+
+      expect(mockRegisterUser.execute).toBeCalledTimes(0);
+    });
+
+    it('returns 200 and registers the user for a valid payload', async () => {
+      mockRegisterUser.execute.mockResolvedValue(createMockUser({ id: payload.userId }));
+
+      await agent.post('/api/users/register').send(payload).expect(200);
+
+      expect(mockRegisterUser.execute).toBeCalledTimes(1);
     });
   });
 });

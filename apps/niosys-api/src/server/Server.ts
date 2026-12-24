@@ -11,7 +11,6 @@ import { configureSentry } from '../middleware/monitoring';
 import "../routes/users";
 import "../routes/devices";
 import "../routes/notification";
-import "../routes/notification";
 
 const app = express();
 configureSentry(app);
@@ -31,4 +30,4 @@ const router = express.Router({
     strict: false
 });
 
-export default new InversifyExpressServer(container, router, { rootPath: 'api/' }, app);
+export default new InversifyExpressServer(container, router, { rootPath: '/api' }, app);
