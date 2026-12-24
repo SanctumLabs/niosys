@@ -67,9 +67,9 @@ container.bind<SendSms>(modules.SendSms).to(SendSms);
 container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
 container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
-container.bind<DatabaseClient>(modules.PostgresDbClient).to(PostgresDbClient);
-container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient);
-container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient);
+container.bind<DatabaseClient>(modules.PostgresDbClient).to(PostgresDbClient).inSingletonScope();
+container.bind<MongoDbClient>(modules.MongoDbClient).to(MongoDbClient).inSingletonScope();
+container.bind<KvDbClient>(modules.KvDbClient).to(KvDbClient).inSingletonScope();
 container.bind<DatabaseRepository<UserModel>>(modules.UserDatabaseRepository).to(DatabaseRepository);
 container.bind<DocumentRepository<UserPreferenceModel>>(modules.UserPrefsDatabaseRepository).to(DocumentRepository);
 container.bind<DocumentRepository<NotificationModel>>(modules.NotificationDatabaseRepository).to(DocumentRepository);
@@ -84,7 +84,7 @@ container.bind<RegisterDevice>(modules.RegisterDevice).to(RegisterDevice);
 container.bind<GetDeviceById>(modules.GetDeviceById).to(GetDeviceById);
 container.bind<UpdateUserPrefs>(modules.UpdateUserPrefs).to(UpdateUserPrefs);
 container.bind<GetUserPrefs>(modules.GetUserPrefs).to(GetUserPrefs);
-container.bind<RabbitMqClient>(modules.RabbitMqClient).to(RabbitMqClient);
+container.bind<RabbitMqClient>(modules.RabbitMqClient).to(RabbitMqClient).inSingletonScope();
 container.bind<ProducerSvc>(modules.AndroidPnProducer).to(AndroidPnProducer);
 container.bind<ProducerSvc>(modules.IosPnProducer).to(IosPnProducer);
 container.bind<ProducerSvc>(modules.EmailProducer).to(EmailProducerSvcImpl);
@@ -102,9 +102,9 @@ container
   .bind<ApnPushNotificationClient>(modules.ApnPushNotificationClient)
   .to(ApnPushNotificationClient);
 container.bind<PushNotificationSvc>(modules.ApnNotificationSvc).to(ApnNotificationSvcImpl);
-container.bind<PushNotificationSvc>(modules.FCMPushNotificationClient).to(FcmNotificationSvcImpl);
-container.bind<RedisClient>(modules.RedisClient).to(RedisClient);
-container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient);
-container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient);
+container.bind<PushNotificationSvc>(modules.FcmNotificationSvc).to(FcmNotificationSvcImpl);
+container.bind<RedisClient>(modules.RedisClient).to(RedisClient).inSingletonScope();
+container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient).inSingletonScope();
+container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient).inSingletonScope();
 
 export default container;
