@@ -1,7 +1,7 @@
 {
   "name": "consumer",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "consumer/src",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/consumer/src",
   "projectType": "application",
   "targets": {
     "build": {
@@ -10,12 +10,12 @@
       "defaultConfiguration": "production",
       "options": {
         "platform": "node",
-        "outputPath": "dist/consumer",
+        "outputPath": "dist/apps/consumer",
         "format": ["cjs"],
         "bundle": false,
-        "main": "consumer/src/main.ts",
-        "tsConfig": "consumer/tsconfig.app.json",
-        "assets": ["consumer/src/assets"],
+        "main": "apps/consumer/src/index.ts",
+        "tsConfig": "apps/consumer/tsconfig.app.json",
+        "assets": ["apps/consumer/src/assets"],
         "esbuildOptions": {
           "sourcemap": true,
           "outExtension": {
@@ -54,7 +54,7 @@
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["consumer/**/*.ts"]
+        "lintFilePatterns": ["apps/consumer/**/*.ts"]
       }
     },
     "test": {

@@ -21,7 +21,6 @@ export const createMockUserDatabaseEntity = ({
       updatedOn: new Date(),
     },
   ],
-  phoneNumbers = [faker.phone.number('+48 91 ### ## ##')],
   devices = [
     {
       id: parseInt(faker.random.numeric()),

@@ -1,4 +1,4 @@
-import { injectable } from 'inversify';
+import { injectable, unmanaged } from 'inversify';
 import { UserModel, PhoneModel, EmailModel, DeviceModel } from '@database';
 import env from '@envConfig';
 import configureDataSource from '../Datasource';
@@ -21,7 +21,7 @@ type PostgresDbClientConfig = {
 @injectable()
 export default class PostgresDbClient extends DatabaseClient {
   constructor(
-    config: PostgresDbClientConfig = {
+    @unmanaged() config: PostgresDbClientConfig = {
       host,
       port: port as number,
       database: name,

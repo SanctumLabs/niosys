@@ -3,7 +3,7 @@ import {
   DeleteResult,
   FindOneOptions,
   FindOptionsWhere,
-  ObjectID,
+  ObjectId,
   Repository,
   UpdateResult,
   ObjectLiteral,
@@ -56,11 +56,11 @@ export default class DatabaseRepository<Entity extends ObjectLiteral> {
       | number
       | FindOptionsWhere<Entity>
       | Date
-      | ObjectID
+      | ObjectId
       | string[]
       | number[]
       | Date[]
-      | ObjectID[],
+      | ObjectId[],
     partialEntity: QueryDeepPartialEntity<Entity>,
   ): Promise<UpdateResult> {
     return await this.repo.update(criteria, partialEntity);
@@ -72,11 +72,11 @@ export default class DatabaseRepository<Entity extends ObjectLiteral> {
       | number
       | FindOptionsWhere<Entity>
       | Date
-      | ObjectID
+      | ObjectId
       | string[]
       | number[]
       | Date[]
-      | ObjectID[],
+      | ObjectId[],
   ): Promise<DeleteResult> {
     return await this.repo.delete(criteria);
   }

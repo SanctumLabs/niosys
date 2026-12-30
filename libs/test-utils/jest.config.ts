@@ -1,10 +1,10 @@
 /* eslint-disable */
 export default {
   displayName: 'test-utils',
-  preset: '../../../jest.preset.js',
+  preset: '../../jest.preset.js',
   transform: {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../../../coverage/libs/shared/test-utils',
+  coverageDirectory: '../../coverage/libs/test-utils',
 };

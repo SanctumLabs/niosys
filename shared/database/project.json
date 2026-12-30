@@ -1,6 +1,6 @@
 {
   "name": "database",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "shared/database/src",
   "projectType": "library",
   "targets": {
@@ -18,7 +18,7 @@
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["database/**/*.ts"]
+        "lintFilePatterns": ["shared/database/**/*.ts"]
       }
     },
     "test": {

@@ -4,9 +4,8 @@ import Name from './Name';
 describe('Name', () => {
   it('should raise error when value is invalid has 0 characters', () => {
     const value = '';
-    const result = Name.create(value);
 
-    expect(result).toBeTruthy();
+    expect(() => Name.create(value)).toThrow();
   });
 
   it('should not raise error when value is valid', () => {

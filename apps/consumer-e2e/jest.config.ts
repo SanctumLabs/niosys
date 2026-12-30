@@ -15,5 +15,5 @@ export default {
     '^.+\\.[tj]s$': 'ts-jest',
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../coverage/consumer-e2e',
+  coverageDirectory: '../../coverage/apps/consumer-e2e',
 };

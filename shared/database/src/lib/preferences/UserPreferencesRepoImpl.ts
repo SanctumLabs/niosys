@@ -61,7 +61,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
         pushPreferences: existingPushPrefs,
       } = existingUserPreference;
 
-      const { emailPreferences, pushPreferences, smsPreferences, createdOn, updatedOn } = userPrefs;
+      const { emailPreferences, pushPreferences, smsPreferences } = userPrefs;
 
       const updatedEmailPrefs = emailPreferences.map(({ email, notificationType, enabled }) => {
         const existingEmailPref = existingEmailPrefs[email]

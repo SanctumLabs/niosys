@@ -38,7 +38,7 @@ export default class UserRestApi extends BaseRestApi {
     try {
       schemaValidator(userRegistrationRequestSchema, payload);
     } catch (error) {
-      this.badRequest((error as Error).message);
+      return res.status(400).json({ message: (error as Error).message });
     }
 
     const { userId, firstName, middleName, lastName, email, phoneNumber, devices } = payload;

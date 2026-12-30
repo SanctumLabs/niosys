@@ -52,7 +52,7 @@ export default class DomainEvents {
   }
 
   public static register(callback: (e: DomainEvent) => void, eventClassName: string): void {
-    if (!this.handlersMap.hasOwnProperty(eventClassName)) {
+    if (!Object.prototype.hasOwnProperty.call(this.handlersMap, eventClassName)) {
       this.handlersMap[eventClassName] = [];
     }
     this.handlersMap[eventClassName].push(callback);
@@ -69,7 +69,7 @@ export default class DomainEvents {
   private static dispatch(event: DomainEvent): void {
     const eventClassName: string = event.constructor.name;
 
-    if (this.handlersMap.hasOwnProperty(eventClassName)) {
+    if (Object.prototype.hasOwnProperty.call(this.handlersMap, eventClassName)) {
       const handlers: ((e: DomainEvent) => void)[] = this.handlersMap[eventClassName];
       for (const handler of handlers) {
         handler(event);

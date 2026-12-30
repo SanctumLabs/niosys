@@ -15,5 +15,5 @@ export default {
     '^.+\\.[tj]s$': 'ts-jest',
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../../coverage/niosys-api-e2e',
+  coverageDirectory: '../../coverage/apps/niosys-api-e2e',
 };

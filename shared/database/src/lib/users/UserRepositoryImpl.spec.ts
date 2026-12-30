@@ -12,6 +12,7 @@ describe('UserRepository', () => {
   const userRepository = new UserRepositoryImpl(mockDatabaseRepo);
 
   beforeEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
     jest.spyOn(logger, 'error').mockImplementation((): any => {});
   });
 
@@ -313,7 +314,6 @@ describe('UserRepository', () => {
   describe('update user', () => {
     const uid = faker.datatype.uuid();
     const email = faker.internet.email();
-    const phoneNumber = faker.phone.number('+48 91 ### ## ##')
     const mockEmails = [email, faker.internet.email()];
     const mockUser = createMockUser({ id: uid, emails: mockEmails, primaryEmail: email });
     const { firstName, middleName, lastName, phoneNumbers, createdOn, updatedOn, devices, emails: userEmails } =

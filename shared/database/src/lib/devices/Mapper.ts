@@ -5,7 +5,7 @@ import DeviceModel from './Device.model';
 export const mapDeviceModelToUserDevice = (model: DeviceModel, userId?: string): UserDevice => {
   const { deviceId, token, type, user, lastLoggedInAt, createdOn, updatedOn } = model;
 
-  let userIdentifier = user ? user.uid : userId;
+  const userIdentifier = user ? user.uid : userId;
   const device = UserDevice.create(
     {
       userId: userIdentifier!,

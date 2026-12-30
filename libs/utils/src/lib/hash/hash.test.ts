@@ -1,4 +1,4 @@
-import { hashFn } from './hash';
+import hashFn from './hash';
 
 describe('Hash', () => {
   describe('hashFn', () => {

@@ -1,11 +1,11 @@
 /* eslint-disable */
 export default {
   displayName: 'domain',
-  preset: '../../../jest.preset.js',
+  preset: '../../jest.preset.js',
   transform: {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../../../coverage/libs/shared/domain',
-  setupFiles: ['../../../scripts/tests/setup-tests.ts'],
+  coverageDirectory: '../../coverage/shared/domain',
+  setupFiles: ['../../scripts/tests/setup-tests.ts'],
 };
