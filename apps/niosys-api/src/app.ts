@@ -6,16 +6,20 @@ import 'module-alias/register';
 import { Request, Response } from 'express';
 import server from './server';
 import config from '@envConfig';
+import container from '@di/container';
+import types from '@di/modules';
 import PostgresDatabaseClient from '@postgresDbClient';
 import RedisClient from '@redisClient';
 import MongoDbClient from '@mongoDbClient';
 import logger from '@logger';
 import KafkaProducerClient from '@kafkaProducerClient';
 
-const postgresDb = new PostgresDatabaseClient();
-const redisClient = new RedisClient();
-const mongodb = new MongoDbClient();
-const kafkaProducerClient = new KafkaProducerClient();
+// Resolve the clients from the container so that the instances connected here are the ones
+// injected into repositories and producers.
+const postgresDb = container.get<PostgresDatabaseClient>(types.PostgresDbClient);
+const redisClient = container.get<RedisClient>(types.RedisClient);
+const mongodb = container.get<MongoDbClient>(types.MongoDbClient);
+const kafkaProducerClient = container.get<KafkaProducerClient>(types.KafkaProducerClient);
 
 const {
   env: { port },
@@ -24,9 +28,9 @@ const {
 server.setConfig((app) => {
   app.use('/health', (request: Request, response: Response) => {
     if (postgresDb.isConnected()) {
-      return response.json({ status: 'I am OK! :)' }).status(200);
+      return response.status(200).json({ status: 'I am OK! :)' });
     }
-    return response.json({ status: 'I am not OK! :(' }).status(500);
+    return response.status(500).json({ status: 'I am not OK! :(' });
   });
 });
 
