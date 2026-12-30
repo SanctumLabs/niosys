@@ -27,7 +27,7 @@ export type SendNotificationRequest = {
   userId: string;
   notificationType: string;
   channels: {
-    email: SendEmailNotificationRequest;
+    email?: SendEmailNotificationRequest;
     sms?: SendSmsNotificationRequest;
     push?: SendPushNotificationRequest;
   };

@@ -60,12 +60,20 @@ export default class SendNotification
 
       const { email: emailChannel, sms: smsChannel, push: pushChannel } = channels;
 
-      emailPreferences.forEach((emailPref) => {
-        const { enabled } = emailPref;
+      const dispatches: Promise<unknown>[] = [];
+
+      if (emailChannel) {
         const { subject, message, attachments } = emailChannel;
-        if (enabled && emailPref.notificationType === notificationType) {
+        const emailAddresses = new Set(
+          emailPreferences
+            .filter((pref) => pref.enabled && pref.notificationType === notificationType)
+            .map((pref) => pref.email),
+        );
+
+        emailAddresses.forEach((email) => {
           const emailRequest = new SendEmailRequest({
             userId,
+            email,
             subject,
             message,
             attachments: attachments
@@ -77,9 +85,9 @@ export default class SendNotification
               : [],
           });
 
-          this.sendEmail.execute(emailRequest);
-        }
-      });
+          dispatches.push(this.sendEmail.execute(emailRequest));
+        });
+      }
 
       if (smsPreferences && smsChannel) {
         smsPreferences.forEach((smsPref) => {
@@ -88,12 +96,11 @@ export default class SendNotification
 
           if (enabled && prefNotificationType === notificationType) {
             const smsRequest = new SendSmsRequest({
-              sender: '',
               recipient: phoneNumber,
               message,
             });
 
-            this.sendSms.execute(smsRequest);
+            dispatches.push(this.sendSms.execute(smsRequest));
           }
         });
       }
@@ -104,20 +111,33 @@ export default class SendNotification
           const { title, message } = pushChannel;
 
           if (enabled && prefNotificationType === notificationType) {
-            this.sendAndroidPn.execute({
-              token: deviceToken,
-              title,
-              message,
-            });
+            dispatches.push(
+              this.sendAndroidPn.execute({
+                token: deviceToken,
+                title,
+                message,
+              }),
+            );
 
-            this.sendIosPn.execute({
-              token: deviceToken,
-              title,
-              message,
-            });
+            dispatches.push(
+              this.sendIosPn.execute({
+                token: deviceToken,
+                title,
+                message,
+              }),
+            );
           }
         });
       }
+
+      if (dispatches.length === 0) {
+        return {
+          status: false,
+          message: `No enabled preference of user ${userId} matches notification type ${notificationType}; nothing was sent`,
+        };
+      }
+
+      await Promise.all(dispatches);
 
       return {
         status: true,

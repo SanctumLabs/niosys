@@ -1,20 +1,21 @@
 import { isPhoneValid } from '@utils';
 
 type SendSmsRequestProps = {
-  sender: string;
+  /** Optional: when omitted the SMS gateway uses its default sender. */
+  sender?: string;
   recipient: string;
   message: string;
 };
 
 export default class SendSmsRequest {
-  sender: string;
+  sender?: string;
   recipient: string;
   message: string;
 
   constructor(props: SendSmsRequestProps) {
     const { sender, recipient, message } = props;
 
-    if (!isPhoneValid(sender)) {
+    if (sender !== undefined && !isPhoneValid(sender)) {
       throw new Error(`Sender ${sender} is invalid`);
     }
 
