@@ -3,6 +3,8 @@ const mockProducer = {
   disconnect: jest.fn(),
   produce: jest.fn(),
   flush: jest.fn((_timeout: number, callback?: () => void) => callback && callback()),
+  setPollInterval: jest.fn(),
+  on: jest.fn(),
 };
 
 jest.mock('node-rdkafka', () => ({
@@ -22,5 +24,30 @@ describe('KafkaProducerClient', () => {
 
     expect(mockProducer.produce).toBeCalledTimes(2);
     expect(mockProducer.disconnect).not.toBeCalled();
+  });
+
+  describe('produceAndAwait', () => {
+    const deliveryReport = () =>
+      mockProducer.on.mock.calls.find(([event]) => event === 'delivery-report')[1];
+
+    it('resolves when the broker acknowledges the message', async () => {
+      const client = new KafkaProducerClient();
+      mockProducer.produce.mockImplementation((...args: unknown[]) =>
+        deliveryReport()(null, { opaque: args[5] }),
+      );
+
+      await expect(client.produceAndAwait('dlt', -1, Buffer.from('{}'))).resolves.toBeUndefined();
+    });
+
+    it('rejects when delivery fails', async () => {
+      const client = new KafkaProducerClient();
+      mockProducer.produce.mockImplementation((...args: unknown[]) =>
+        deliveryReport()(new Error('Broker: Message size too large'), { opaque: args[5] }),
+      );
+
+      await expect(client.produceAndAwait('dlt', -1, Buffer.from('{}'))).rejects.toThrow(
+        'Message size too large',
+      );
+    });
   });
 });

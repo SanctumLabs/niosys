@@ -35,7 +35,13 @@ async function main() {
     androidPushSvc: container.get<PushNotificationSvc>(types.FcmNotificationSvc),
     iosPushSvc: container.get<PushNotificationSvc>(types.ApnNotificationSvc),
     deadLetter: (topic, message) =>
-      producer.produce(topic, -1, message.value || Buffer.from(''), message.key, Date.now()),
+      producer.produceAndAwait(
+        topic,
+        -1,
+        message.value || Buffer.from(''),
+        message.key,
+        Date.now(),
+      ),
   });
 
   const consumer = container.get<KafkaConsumerClient>(types.KafkaConsumerClient);
