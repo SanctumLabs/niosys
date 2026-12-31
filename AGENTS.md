@@ -47,8 +47,9 @@ yarn start:workers               # node dist/apps/consumer/index.js
 
 The consumer (consumer group `KAFKA_CONSUMER_GROUP_ID`, default `niosys-consumer`) handles one message at a
 time and commits its offset only after it was handled. A message that can't be parsed or delivered is
-published to the topic's dead-letter topic (for example `email-dead-letter-topic`) and then committed. There
-are no retries. Each channel's delivery is set separately and defaults to `log`, which logs the message
+published to the topic's dead-letter topic (for example `email-dead-letter-topic`), and committed only once the
+broker has acknowledged that write. There are no retries. A new consumer group starts from the earliest offset
+(`KAFKA_CONSUMER_TOPIC_OFFSET_RESET`), so messages published before the consumer first runs are still handled. Each channel's delivery is set separately and defaults to `log`, which logs the message
 instead of calling a provider:
 
 | Variable | `log` (default) | `provider` |

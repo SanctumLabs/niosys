@@ -5,9 +5,9 @@ import { EmailMessage, PushMessage, SmsMessage } from '@services';
 /** The parts of a Kafka message the consumer reads */
 export type ConsumedMessage = { topic: string; value: Buffer | null; key?: Buffer | string | null };
 
-/** Publishes a message that could not be handled to a dead-letter topic */
+/** Publishes a message that could not be handled to a dead-letter topic; resolves once the broker has it */
 // eslint-disable-next-line no-unused-vars -- parameter names in a function type
-export type DeadLetterPublisher = (topic: string, message: ConsumedMessage) => void;
+export type DeadLetterPublisher = (topic: string, message: ConsumedMessage) => Promise<void>;
 
 export type Topic = { name: string; deadLetterTopic: string };
 
@@ -25,8 +25,9 @@ type Route = { deadLetterTopic: string; deliver: (payload: never) => Promise<voi
 
 /**
  * Routes each message from the notification topics to its channel's delivery service. A message that
- * cannot be parsed or delivered is published to the topic's dead-letter topic; handle() resolves either way,
- * so the caller can commit the offset and move on.
+ * cannot be parsed or delivered is published to the topic's dead-letter topic, and handle() resolves once that
+ * write is acknowledged, so the caller can commit the offset. If the dead-letter write fails, handle() rejects
+ * and the offset must not be committed.
  */
 export default class NotificationConsumer {
   private readonly routes: Record<string, Route>;
@@ -86,12 +87,15 @@ export default class NotificationConsumer {
     let payload: { id?: string };
     try {
       payload = JSON.parse((message.value || '').toString());
+      if (typeof payload !== 'object' || payload === null) {
+        throw new Error('message is not a JSON object');
+      }
     } catch (error) {
       logger.error(
         `Unreadable message on ${message.topic}, sending it to ${route.deadLetterTopic}`,
         error,
       );
-      this.deadLetter(route.deadLetterTopic, message);
+      await this.deadLetter(route.deadLetterTopic, message);
       return;
     }
 
@@ -103,7 +107,7 @@ export default class NotificationConsumer {
         `Failed to deliver ${message.topic} message ${payload.id}, sending it to ${route.deadLetterTopic}`,
         error,
       );
-      this.deadLetter(route.deadLetterTopic, message);
+      await this.deadLetter(route.deadLetterTopic, message);
     }
   }
 }

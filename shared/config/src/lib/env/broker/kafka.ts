@@ -66,6 +66,7 @@ export default {
     },
     consumer: {
       groupId: process.env.KAFKA_CONSUMER_GROUP_ID || 'niosys-consumer',
-      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'latest')
+      // earliest: a new consumer group also reads notifications published before it first started
+      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'earliest')
     }
 }

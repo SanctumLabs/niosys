@@ -123,4 +123,24 @@ describe('NotificationConsumer', () => {
     expect(deadLetter).not.toBeCalled();
     expect(androidPushSvc.pushNotification).not.toBeCalled();
   });
+
+  it('sends a JSON null payload to the dead-letter topic', async () => {
+    const nullPayload = message('email-topic', 'null');
+
+    await expect(consumer.handle(nullPayload)).resolves.toBeUndefined();
+
+    expect(emailSvc.sendEmail).not.toBeCalled();
+    expect(deadLetter).toBeCalledWith('email-dlt', nullPayload);
+  });
+
+  it('rejects, so the offset is not committed, when the dead-letter write fails', async () => {
+    smsSvc.sendSms.mockRejectedValue(new Error('gateway down'));
+    deadLetter.mockRejectedValue(new Error('broker unavailable'));
+
+    await expect(
+      consumer.handle(
+        message('sms-topic', { id: 's2', recipient: '+254712345678', message: 'Hi' }),
+      ),
+    ).rejects.toThrow('broker unavailable');
+  });
 });

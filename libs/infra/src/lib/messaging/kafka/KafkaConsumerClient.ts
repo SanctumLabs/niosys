@@ -1,10 +1,5 @@
 import { injectable, unmanaged } from 'inversify';
-import {
-  ConsumerGlobalConfig,
-  ConsumerTopicConfig,
-  KafkaConsumer,
-  Message,
-} from 'node-rdkafka';
+import { ConsumerGlobalConfig, ConsumerTopicConfig, KafkaConsumer, Message } from 'node-rdkafka';
 import config from '@envConfig';
 import logger from '@logger';
 
@@ -72,7 +67,9 @@ export default class KafkaConsumerClient {
     this.running = true;
     while (this.running) {
       const messages = await new Promise<Message[]>((resolve, reject) => {
-        this.consumer.consume(batchSize, (error, batch) => (error ? reject(error) : resolve(batch)));
+        this.consumer.consume(batchSize, (error, batch) =>
+          error ? reject(error) : resolve(batch),
+        );
       });
 
       for (const message of messages) {
