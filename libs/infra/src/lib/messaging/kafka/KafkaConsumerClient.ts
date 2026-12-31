@@ -1,5 +1,10 @@
-import { injectable } from 'inversify';
-import { ConsumerGlobalConfig, ConsumerTopicConfig, KafkaConsumer } from 'node-rdkafka';
+import { injectable, unmanaged } from 'inversify';
+import {
+  ConsumerGlobalConfig,
+  ConsumerTopicConfig,
+  KafkaConsumer,
+  Message,
+} from 'node-rdkafka';
 import config from '@envConfig';
 import logger from '@logger';
 
@@ -7,7 +12,7 @@ const {
   broker: {
     kafka: {
       bootstrapServers,
-      consumer: { offsetReset },
+      consumer: { groupId: defaultGroupId, offsetReset },
       security: { protocol, saslMechanism, saslPassword, saslUsername },
     },
   },
@@ -16,8 +21,9 @@ const {
 @injectable()
 export default class KafkaConsumerClient {
   private consumer: KafkaConsumer;
+  private running = false;
 
-  constructor(groupId = 'niosys') {
+  constructor(@unmanaged() groupId: string = defaultGroupId) {
     const consumerConfig = this.createConsumerGlobalConfig(groupId);
     const topicConfig = this.createConsumerTopicConfig();
     this.consumer = new KafkaConsumer(consumerConfig, topicConfig);
@@ -41,6 +47,43 @@ export default class KafkaConsumerClient {
       logger.error(errMsg, error);
       throw new Error(errMsg);
     }
+  }
+
+  /** Connects and resolves once the consumer is ready */
+  connectAndWait(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.consumer.connect({}, (error) => {
+        if (error) {
+          logger.error(`KafkaConsumer failed to connect to ${bootstrapServers}`, error);
+          reject(error);
+          return;
+        }
+        resolve();
+      });
+    });
+  }
+
+  /**
+   * Reads messages one batch at a time and hands each to the handler in order. A message's offset is
+   * committed only after its handler has finished, so a crash before then re-delivers it.
+   */
+  // eslint-disable-next-line no-unused-vars -- parameter names in a function type
+  async consumeEach(handler: (message: Message) => Promise<void>, batchSize = 10): Promise<void> {
+    this.running = true;
+    while (this.running) {
+      const messages = await new Promise<Message[]>((resolve, reject) => {
+        this.consumer.consume(batchSize, (error, batch) => (error ? reject(error) : resolve(batch)));
+      });
+
+      for (const message of messages) {
+        await handler(message);
+        this.consumer.commitMessageSync(message);
+      }
+    }
+  }
+
+  stop() {
+    this.running = false;
   }
 
   subscribe(topics: string[] | RegExp[]) {
@@ -67,6 +110,8 @@ export default class KafkaConsumerClient {
     let defaultConfig: ConsumerGlobalConfig = {
       'bootstrap.servers': bootstrapServers,
       'group.id': groupId,
+      // Offsets are committed by consumeEach after each message is processed
+      'enable.auto.commit': false,
     };
 
     if (protocol) {

@@ -22,10 +22,14 @@ export default class ApnPushNotificationClient {
   private notificationClient: admin.app.App;
 
   constructor() {
-    this.notificationClient = admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-      projectId,
-    });
+    // Named app: the FCM client already initialises the default Firebase app in the same process
+    this.notificationClient = admin.initializeApp(
+      {
+        credential: admin.credential.applicationDefault(),
+        projectId,
+      },
+      'ios',
+    );
   }
 
   async sendToDevices(
