@@ -2,6 +2,8 @@
  * TypeORM data source used by the migration commands (`yarn db:migrate`, `yarn db:migrate:revert`,
  * `yarn db:migrate:generate`). It reads the same DB_* environment variables and defaults as the API.
  */
+// Load .env before the DB_* settings are read, as the API does
+import 'dotenv/config';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import db from '../../config/src/lib/env/db';
