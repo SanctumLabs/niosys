@@ -10,6 +10,7 @@ import services from './services';
 import email from './email';
 import monitoring from './monitoring';
 import kvdb from './kvdb';
+import delivery from './delivery';
 
 export default {
   db,
@@ -23,5 +24,6 @@ export default {
   kvdb,
   services,
   email,
-  monitoring
+  monitoring,
+  delivery,
 };

@@ -22,6 +22,9 @@ import {
   AndroidPnProducer,
   EmailService,
   SmsService,
+  LogEmailSvc,
+  LogSmsSvc,
+  LogPushSvc,
   EmailQueueSvcImpl,
   SmsQueueSvcImpl,
   AndroidPnQueueSvc,
@@ -62,9 +65,11 @@ if (config.env.environment === 'development') {
 }
 
 container.bind<SendEmail>(modules.SendEmail).to(SendEmail);
-container.bind<EmailSvc>(modules.EmailSvc).to(EmailService);
+// Channel delivery: real providers only when configured (see shared/config/src/lib/env/delivery.ts)
+const { delivery } = config;
+container.bind<EmailSvc>(modules.EmailSvc).to(delivery.email === 'provider' ? EmailService : LogEmailSvc);
 container.bind<SendSms>(modules.SendSms).to(SendSms);
-container.bind<SmsSvc>(modules.SmsSvc).to(SmsService);
+container.bind<SmsSvc>(modules.SmsSvc).to(delivery.sms === 'provider' ? SmsService : LogSmsSvc);
 container.bind<SendNotification>(modules.SendNotification).to(SendNotification);
 container.bind<RestClient>(modules.RestClient).to(RestClient);
 container.bind<DatabaseClient>(modules.PostgresDbClient).to(PostgresDbClient).inSingletonScope();
@@ -101,8 +106,12 @@ container
 container
   .bind<ApnPushNotificationClient>(modules.ApnPushNotificationClient)
   .to(ApnPushNotificationClient);
-container.bind<PushNotificationSvc>(modules.ApnNotificationSvc).to(ApnNotificationSvcImpl);
-container.bind<PushNotificationSvc>(modules.FcmNotificationSvc).to(FcmNotificationSvcImpl);
+container
+  .bind<PushNotificationSvc>(modules.ApnNotificationSvc)
+  .to(delivery.push === 'provider' ? ApnNotificationSvcImpl : LogPushSvc);
+container
+  .bind<PushNotificationSvc>(modules.FcmNotificationSvc)
+  .to(delivery.push === 'provider' ? FcmNotificationSvcImpl : LogPushSvc);
 container.bind<RedisClient>(modules.RedisClient).to(RedisClient).inSingletonScope();
 container.bind<KafkaProducerClient>(modules.KafkaProducerClient).to(KafkaProducerClient).inSingletonScope();
 container.bind<KafkaConsumerClient>(modules.KafkaConsumerClient).to(KafkaConsumerClient).inSingletonScope();
