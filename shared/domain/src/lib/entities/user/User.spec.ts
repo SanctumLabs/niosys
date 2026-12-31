@@ -7,6 +7,17 @@ import UserEmail from './UserEmail';
 import UserPhone from './UserPhone';
 
 describe('User', () => {
+  it('builds the full name without a missing middle name', () => {
+    const user = User.create({
+      name: { firstName: Name.create('Ada'), lastName: Name.create('Lovelace') },
+      emails: [UserEmail.create('ada@example.com', true)],
+      phoneNumbers: [],
+      devices: [],
+    });
+
+    expect(user.fullName).toEqual('Ada Lovelace');
+  });
+
   it('should create user successfully when UserProps has valid data', () => {
     const firstName = faker.name.firstName();
     const middleName = faker.name.middleName();

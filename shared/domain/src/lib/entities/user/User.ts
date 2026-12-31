@@ -61,7 +61,7 @@ export default class User extends AggregateRoot<UserProps> {
 
   get fullName(): string {
     const { firstName, middleName, lastName } = this.entity.name;
-    return `${firstName.value} ${middleName?.value} ${lastName.value}`;
+    return [firstName.value, middleName?.value, lastName.value].filter(Boolean).join(' ');
   }
 
   get firstName(): string {
