@@ -1,7 +1,8 @@
 import { injectable } from 'inversify';
 import config from '@envConfig';
 import ProducerSvcImpl from '../ProducerSvcImpl';
-import { PnMessage } from '../../../@types/MessageTypes';
+import { PushNotificationEntity } from '@domain';
+import { PushMessage, toPushMessage } from '../../messages';
 
 const {
   broker: {
@@ -14,12 +15,12 @@ const {
 } = config;
 
 @injectable()
-export default class AndroidPnProducerSvcImpl extends ProducerSvcImpl<PnMessage> {
+export default class AndroidPnProducerSvcImpl extends ProducerSvcImpl<PushMessage> {
   constructor() {
     super(name, partition as number);
   }
 
-  override async publish(message: PnMessage): Promise<unknown> {
-    return await super.publish(message);
+  override async publish(notification: PushNotificationEntity): Promise<unknown> {
+    return await this.send(toPushMessage(notification));
   }
 }

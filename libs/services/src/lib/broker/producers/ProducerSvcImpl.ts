@@ -19,7 +19,12 @@ export default abstract class ProducerSvcImpl<T> implements ProducerSvc {
     this.partition = partition;
   }
 
-  async publish(message: T): Promise<unknown> {
+  /** Subclasses map their domain input to the topic's message type before calling send. */
+  async publish(message: unknown): Promise<unknown> {
+    return this.send(message as T);
+  }
+
+  protected async send(message: T): Promise<unknown> {
     logger.info(`Publishing message ${message} to topic ${this.topicName}`);
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
