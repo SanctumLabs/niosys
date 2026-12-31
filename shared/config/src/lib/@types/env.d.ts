@@ -43,10 +43,16 @@ declare namespace NodeJS {
     readonly KAFKA_TOPIC_SMS_RETRY: string;
     readonly KAFKA_TOPIC_SMS_PARTITION: number;
     readonly KAFKA_TOPIC_SMS_DLT: string;
-    readonly KAFKA_TOPIC_PN: string;
+    readonly KAFKA_TOPIC_IOS_PN: string;
+    readonly KAFKA_TOPIC_ANDROID_PN: string;
     readonly KAFKA_TOPIC_PN_RETRY: string;
     readonly KAFKA_TOPIC_PN_PARTITION: number;
-    readonly KAFKA_TOPIC_PN_DLT: string;
+    readonly KAFKA_TOPIC_IOS_PN_DLT: string;
+    readonly KAFKA_TOPIC_ANDROID_PN_DLT: string;
+    readonly KAFKA_CONSUMER_GROUP_ID: string;
+    readonly EMAIL_DELIVERY: 'log' | 'provider';
+    readonly SMS_DELIVERY: 'log' | 'provider';
+    readonly PUSH_DELIVERY: 'log' | 'provider';
     readonly KAFKA_CONSUMER_TOPIC_OFFSET_RESET: 'smallest', 'earliest', 'beginning', 'largest', 'latest', 'end', 'error';
     readonly RABBITMQ_ENABLED: boolean;
     readonly RABBITMQ_QUEUE_HOST: string;

@@ -1,8 +1,8 @@
 import { injectable } from 'inversify';
 import config from '@envConfig';
-import { SmsV1 } from '@sanctumlabs/messageschema/dist/messages/notifications/sms/v1/events_pb';
 import ProducerSvcImpl from '../ProducerSvcImpl';
-import { SmsMessage } from '../../../@types/MessageTypes';
+import { Sms } from '@domain';
+import { SmsMessage, toSmsMessage } from '../../messages';
 
 const {
   broker: {
@@ -20,8 +20,7 @@ export default class SmsProducerSvcImpl extends ProducerSvcImpl<SmsMessage> {
     super(name, partition as number);
   }
 
-  override async publish(message: SmsMessage): Promise<unknown> {
-    new SmsV1();
-    return await super.publish(message);
+  override async publish(notification: Sms): Promise<unknown> {
+    return await this.send(toSmsMessage(notification));
   }
 }

@@ -1,7 +1,7 @@
 import { injectable } from 'inversify';
 import config from '@envConfig';
 import ProducerSvcImpl from '../ProducerSvcImpl';
-import { EmailNotificationMessage } from '../../../@types/MessageTypes';
+import { EmailNotification, EmailMessage, toEmailMessage } from '../../messages';
 
 const {
   broker: {
@@ -14,12 +14,12 @@ const {
 } = config;
 
 @injectable()
-export default class EmailProducerSvcImpl extends ProducerSvcImpl<EmailNotificationMessage> {
+export default class EmailProducerSvcImpl extends ProducerSvcImpl<EmailMessage> {
   constructor() {
     super(name, partition as number);
   }
 
-  override async publish(message: EmailNotificationMessage): Promise<unknown> {
-    return await super.publish(message);
+  override async publish(notification: EmailNotification): Promise<unknown> {
+    return await this.send(toEmailMessage(notification));
   }
 }
