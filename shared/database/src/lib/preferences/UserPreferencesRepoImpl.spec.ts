@@ -103,6 +103,20 @@ describe('UserPrefsRepository', () => {
         });
       });
 
+      it('looks preferences up by the user id (uid)', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+
+        await userPrefsRepository.findById(userId);
+
+        expect(mockDocumentRepository.findOne).toBeCalledWith({ uid: userId });
+      });
+
+      it('returns null when the user has no preferences', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(null);
+
+        await expect(userPrefsRepository.findById(userId)).resolves.toBeNull();
+      });
+
       it('should successfully find existing user preferences', async () => {
         mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
 
@@ -220,6 +234,20 @@ describe('UserPrefsRepository', () => {
       mockDocumentRepository.update.calledWith({
         identifier: id,
       }, mockUserPrefs);
+    });
+
+    it('updates the user\'s document with $set and leaves _id alone', async () => {
+      mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+      mockDocumentRepository.update.mockResolvedValue({} as never);
+
+      await userPrefsRepository.updateInfo(mockUserPrefs);
+
+      expect(mockDocumentRepository.findOne).toBeCalledWith({ uid: userId });
+      const [filter, update] = mockDocumentRepository.update.mock.calls[0];
+      expect(filter).toEqual({ uid: userId });
+      expect(Object.keys(update)).toEqual(['$set']);
+      expect(update).not.toHaveProperty(['$set', '_id']);
+      expect(update).toHaveProperty(['$set', 'emailPreferences']);
     });
   });
 
