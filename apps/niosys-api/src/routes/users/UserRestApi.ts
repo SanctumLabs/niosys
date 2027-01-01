@@ -96,8 +96,11 @@ export default class UserRestApi extends BaseRestApi {
       const prefs = await this.getUserPrefsSvc.execute(uid);
       return res.status(200).json({ data: toPreferencesDto(prefs) });
     } catch (error) {
+      if ((error as Error).name === 'USER_PREFERENCES_NOT_FOUND') {
+        return res.status(404).json({ message: `No preferences found for user ${uid}` });
+      }
       logger.error(`Failed to get preferences of user ${uid}`, error);
-      return res.status(404).json({ message: `No preferences found for user ${uid}` });
+      return res.status(500).json({ message: `Failed to get preferences of user ${uid}` });
     }
   }
 

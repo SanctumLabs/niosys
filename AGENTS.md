@@ -74,9 +74,11 @@ Set them with `PUT /api/users/:id/preferences`, for example:
 }
 ```
 
-Each email, phone number and device token must already belong to the user. The request replaces all of the
-user's preferences: a channel left out is cleared. They are stored in MongoDB (`user_preferences`, one
-document per user, keyed by `uid`). There are no defaults: a user without preferences gets
+Each email, phone number and device token must already belong to the user and may appear once per channel
+(a repeat is rejected with 400). The request replaces all of the user's preferences: a channel left out is
+cleared. They are stored in MongoDB (`user_preferences`, one document per user, keyed by `uid`). The API
+creates the collection's unique `uid_unique` index before its first preferences write (creating it fails if
+duplicate `uid`s already exist), and first-time writes upsert on `uid`. There are no defaults: a user without preferences gets
 `{"sent": false}` from the send endpoint.
 
 ### Database

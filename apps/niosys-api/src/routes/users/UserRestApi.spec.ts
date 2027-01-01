@@ -101,4 +101,40 @@ describe('UserRestApi', () => {
       await agent.put(`/api/users/${userId}/preferences`).send(body).expect(400);
     });
   });
+
+  describe('PUT /api/users/:id/preferences duplicates', () => {
+    it('returns 400 when a destination appears twice in a channel', async () => {
+      const email = faker.internet.email();
+
+      await agent
+        .put(`/api/users/${faker.datatype.uuid()}/preferences`)
+        .send({
+          email: [
+            { email, notificationType: 'ALERT', enabled: true },
+            { email, notificationType: 'PROMO', enabled: false },
+          ],
+        })
+        .expect(400);
+
+      expect(mockUpdateUserPrefs.execute).toBeCalledTimes(0);
+    });
+  });
+
+  describe('GET /api/users/:id/preferences', () => {
+    it('returns 404 when the user has no preferences', async () => {
+      const notFound = new Error('User preferences not found');
+      notFound.name = 'USER_PREFERENCES_NOT_FOUND';
+      mockGetUserPrefs.execute.mockRejectedValue(notFound);
+
+      await agent.get(`/api/users/${faker.datatype.uuid()}/preferences`).expect(404);
+    });
+
+    it('returns 500 when the lookup fails', async () => {
+      const failure = new Error('Failed to get preferences');
+      failure.name = 'UNKNOWN_EXCEPTION';
+      mockGetUserPrefs.execute.mockRejectedValue(failure);
+
+      await agent.get(`/api/users/${faker.datatype.uuid()}/preferences`).expect(500);
+    });
+  });
 });
