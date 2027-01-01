@@ -1,0 +1,40 @@
+# Labels added by .github/workflows/label.yml based on the files a pull request changes (actions/labeler v5).
+area:ci:
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+
+area:container:
+  - changed-files:
+      - any-glob-to-any-file: ['Dockerfile', '.dockerignore', 'docker-compose.yml', 'docker/**']
+
+area:ingest:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/niosys-api/**'
+
+area:channels:
+  - changed-files:
+      - any-glob-to-any-file: ['apps/consumer/**', 'libs/services/**']
+
+area:persistence:
+  - changed-files:
+      - any-glob-to-any-file: 'shared/database/**'
+
+area:config:
+  - changed-files:
+      - any-glob-to-any-file: ['shared/config/**', '.env.example']
+
+domain:
+  - changed-files:
+      - any-glob-to-any-file: 'shared/domain/**'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'yarn.lock']
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '**/*.md']
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.spec.ts', '**/*.test.ts']
