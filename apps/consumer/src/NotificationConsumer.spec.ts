@@ -143,4 +143,29 @@ describe('NotificationConsumer', () => {
       ),
     ).rejects.toThrow('broker unavailable');
   });
+
+  it.each([
+    ['email-topic', { id: 'e2', to: {}, subject: 'Hello', message: 'Hi' }, 'email-dlt'],
+    ['sms-topic', { id: 's3', message: 'Hi' }, 'sms-dlt'],
+    // a push record in the pre-#1450 entity shape: fields nested under entity
+    [
+      'android-pn-topic',
+      { _id: { value: 'p9' }, entity: { token: 't', title: 'T', message: 'M' } },
+      'android-dlt',
+    ],
+    ['iospn-topic', { id: 'p2', token: 'tok-1', title: '', message: 'Hi' }, 'ios-dlt'],
+  ])(
+    'dead-letters a %s message missing a required field without delivering it',
+    async (topic, payload, dlt) => {
+      const incomplete = message(topic, payload);
+
+      await consumer.handle(incomplete);
+
+      expect(emailSvc.sendEmail).not.toBeCalled();
+      expect(smsSvc.sendSms).not.toBeCalled();
+      expect(androidPushSvc.pushNotification).not.toBeCalled();
+      expect(iosPushSvc.pushNotification).not.toBeCalled();
+      expect(deadLetter).toBeCalledWith(dlt, incomplete);
+    },
+  );
 });

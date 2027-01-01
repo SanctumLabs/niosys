@@ -20,8 +20,24 @@ export type NotificationConsumerDeps = {
   deadLetter: DeadLetterPublisher;
 };
 
-// eslint-disable-next-line no-unused-vars -- parameter names in a function type
-type Route = { deadLetterTopic: string; deliver: (payload: never) => Promise<void> };
+type Route = {
+  deadLetterTopic: string;
+  /** Dotted paths that must hold a non-empty string, or the message is dead-lettered undelivered */
+  required: string[];
+  // eslint-disable-next-line no-unused-vars -- parameter names in a function type
+  deliver: (payload: never) => Promise<void>;
+};
+
+const missingField = (payload: object, paths: string[]): string | undefined =>
+  paths.find((path) => {
+    const value = path
+      .split('.')
+      .reduce<unknown>(
+        (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+        payload,
+      );
+    return typeof value !== 'string' || value.length === 0;
+  });
 
 /**
  * Routes each message from the notification topics to its channel's delivery service. A message that
@@ -45,6 +61,7 @@ export default class NotificationConsumer {
     this.routes = {
       [topics.email.name]: {
         deadLetterTopic: topics.email.deadLetterTopic,
+        required: ['to.email', 'subject', 'message'],
         deliver: ({ from, to, subject, message, attachments }: EmailMessage) =>
           emailSvc.sendEmail({
             from,
@@ -57,16 +74,19 @@ export default class NotificationConsumer {
       },
       [topics.sms.name]: {
         deadLetterTopic: topics.sms.deadLetterTopic,
+        required: ['recipient', 'message'],
         deliver: ({ sender, recipient, message }: SmsMessage) =>
           smsSvc.sendSms({ sender, recipient, message }),
       },
       [topics.androidPush.name]: {
         deadLetterTopic: topics.androidPush.deadLetterTopic,
+        required: ['token', 'title', 'message'],
         deliver: ({ token, title, message }: PushMessage) =>
           androidPushSvc.pushNotification({ token, title, message }),
       },
       [topics.iosPush.name]: {
         deadLetterTopic: topics.iosPush.deadLetterTopic,
+        required: ['token', 'title', 'message'],
         deliver: ({ token, title, message }: PushMessage) =>
           iosPushSvc.pushNotification({ token, title, message }),
       },
@@ -89,6 +109,10 @@ export default class NotificationConsumer {
       payload = JSON.parse((message.value || '').toString());
       if (typeof payload !== 'object' || payload === null) {
         throw new Error('message is not a JSON object');
+      }
+      const missing = missingField(payload, route.required);
+      if (missing) {
+        throw new Error(`message has no ${missing}`);
       }
     } catch (error) {
       logger.error(
