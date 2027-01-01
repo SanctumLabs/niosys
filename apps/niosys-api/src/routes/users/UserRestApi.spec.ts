@@ -2,18 +2,22 @@ import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
 import container from '@di/container';
 import types from '@di/modules';
-import { GetUserById, RegisterUser } from '@domain';
-import { createMockUser } from '@testUtils';
+import { GetUserById, GetUserPrefs, RegisterUser, UpdateUserPrefs } from '@domain';
+import { createMockUser, createMockUserPrefs } from '@testUtils';
 import logger from '@logger';
 import { agent } from '../../test/supertest.utils';
 
 describe('UserRestApi', () => {
   const mockRegisterUser = mock<RegisterUser>();
   const mockGetUserById = mock<GetUserById>();
+  const mockGetUserPrefs = mock<GetUserPrefs>();
+  const mockUpdateUserPrefs = mock<UpdateUserPrefs>();
 
   beforeAll(() => {
     container.rebind<RegisterUser>(types.RegisterUser).toConstantValue(mockRegisterUser);
     container.rebind<GetUserById>(types.GetUserById).toConstantValue(mockGetUserById);
+    container.rebind<GetUserPrefs>(types.GetUserPrefs).toConstantValue(mockGetUserPrefs);
+    container.rebind<UpdateUserPrefs>(types.UpdateUserPrefs).toConstantValue(mockUpdateUserPrefs);
   });
 
   beforeEach(() => {
@@ -55,6 +59,46 @@ describe('UserRestApi', () => {
       await agent.post('/api/users/register').send(payload).expect(200);
 
       expect(mockRegisterUser.execute).toBeCalledTimes(1);
+    });
+  });
+
+  describe('PUT /api/users/:id/preferences', () => {
+    const userId = faker.datatype.uuid();
+    const email = faker.internet.email();
+    const body = { email: [{ email, notificationType: 'ALERT', enabled: true }] };
+
+    it('sets the preferences and returns them', async () => {
+      mockUpdateUserPrefs.execute.mockResolvedValue(
+        createMockUserPrefs({
+          userId,
+          emailPrefs: [{ email, notificationType: 'ALERT', enabled: true }],
+          smsPrefs: [],
+          pushPrefs: [],
+        }),
+      );
+
+      const res = await agent.put(`/api/users/${userId}/preferences`).send(body).expect(200);
+
+      expect(mockUpdateUserPrefs.execute).toBeCalledTimes(1);
+      expect(mockUpdateUserPrefs.execute.mock.calls[0][0].userId).toEqual(userId);
+      expect(res.body.data.email).toEqual(body.email);
+    });
+
+    it('returns 400 without calling the use case for an invalid body', async () => {
+      await agent
+        .put(`/api/users/${userId}/preferences`)
+        .send({ email: [{ email: 'not-an-email', notificationType: 'ALERT', enabled: true }] })
+        .expect(400);
+
+      expect(mockUpdateUserPrefs.execute).toBeCalledTimes(0);
+    });
+
+    it('returns 400 when the use case rejects the preferences', async () => {
+      mockUpdateUserPrefs.execute.mockRejectedValue(
+        new Error(`User ${userId} does not have email`),
+      );
+
+      await agent.put(`/api/users/${userId}/preferences`).send(body).expect(400);
     });
   });
 });

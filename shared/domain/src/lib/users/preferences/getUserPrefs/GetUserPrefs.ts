@@ -34,6 +34,10 @@ export default class GetUserPrefs implements UseCase<string, UserPreferences> {
 
       return userPrefs;
     } catch (error) {
+      // Keep "no preferences" distinguishable from failures
+      if ((error as Error).name === 'USER_PREFERENCES_NOT_FOUND') {
+        throw error;
+      }
       throw new UserPreferencesException({
         name: 'UNKNOWN_EXCEPTION',
         message: `Failed to get preferences for user ${request}`,

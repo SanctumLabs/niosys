@@ -2,7 +2,7 @@ import types from '@di/modules';
 import { inject, injectable } from 'inversify';
 import logger from '@logger';
 import { SendNotificationError } from './exceptions';
-// import { Notification } from '../../entities';
+import { UserPreferences } from '../../entities';
 import GetUserPrefs from '../../users/preferences/getUserPrefs';
 import UseCase from '../../UseCase';
 import UserRepository from '../../users/UserRepository';
@@ -54,7 +54,18 @@ export default class SendNotification
     }
 
     try {
-      const userPrefs = await this.getUserPrefs.execute(userId);
+      let userPrefs: UserPreferences;
+      try {
+        userPrefs = await this.getUserPrefs.execute(userId);
+      } catch (error) {
+        if ((error as Error).name === 'USER_PREFERENCES_NOT_FOUND') {
+          return {
+            status: false,
+            message: `User ${userId} has no notification preferences (set them with PUT /api/users/${userId}/preferences); nothing was sent`,
+          };
+        }
+        throw error;
+      }
 
       const { emailPreferences, smsPreferences, pushPreferences } = userPrefs;
 

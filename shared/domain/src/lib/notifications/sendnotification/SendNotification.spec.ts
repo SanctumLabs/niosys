@@ -76,7 +76,11 @@ describe('SendNotification', () => {
       }),
     );
 
-    const response = await sendNotification.execute({ userId, notificationType, channels: { email } });
+    const response = await sendNotification.execute({
+      userId,
+      notificationType,
+      channels: { email },
+    });
 
     expect(response.status).toBe(true);
     expect(mockSendEmail.execute).toBeCalledTimes(2);
@@ -105,7 +109,11 @@ describe('SendNotification', () => {
       }),
     );
 
-    const response = await sendNotification.execute({ userId, notificationType, channels: { sms } });
+    const response = await sendNotification.execute({
+      userId,
+      notificationType,
+      channels: { sms },
+    });
 
     expect(response.status).toBe(true);
     expect(mockSendEmail.execute).toBeCalledTimes(0);
@@ -117,7 +125,11 @@ describe('SendNotification', () => {
       prefs({ emailPrefs: [{ email: faker.internet.email(), enabled: false, notificationType }] }),
     );
 
-    const response = await sendNotification.execute({ userId, notificationType, channels: { email } });
+    const response = await sendNotification.execute({
+      userId,
+      notificationType,
+      channels: { email },
+    });
 
     expect(response.status).toBe(false);
     expect(mockSendEmail.execute).toBeCalledTimes(0);
@@ -132,5 +144,21 @@ describe('SendNotification', () => {
     await expect(
       sendNotification.execute({ userId, notificationType, channels: { email } }),
     ).rejects.toThrowError();
+  });
+
+  it('reports that nothing was sent when the user has no preferences', async () => {
+    const notFound = new Error('User preferences not found');
+    notFound.name = 'USER_PREFERENCES_NOT_FOUND';
+    mockGetUserPrefs.execute.mockRejectedValue(notFound);
+
+    const response = await sendNotification.execute({
+      userId,
+      notificationType,
+      channels: { email },
+    });
+
+    expect(response.status).toBe(false);
+    expect(response.message).toContain('has no notification preferences');
+    expect(mockSendEmail.execute).toBeCalledTimes(0);
   });
 });
