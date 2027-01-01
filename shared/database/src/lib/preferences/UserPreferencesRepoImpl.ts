@@ -7,6 +7,12 @@ import { mapFromUserPrefsModelToUserPrefs, mapFromUserPrefsToUserPrefsModel } fr
 import DocumentRepository from '../DocumentRepository';
 import { convertArrayToMap } from '@utils';
 
+/**
+ * One preferences document per user: a unique index on uid, created once per process before the first
+ * write (createIndex is a no-op when the index already exists). Creating it fails if duplicate uids exist.
+ */
+let uidIndex: Promise<string> | undefined;
+
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   private repository: DocumentRepository<UserPreferenceModel>;
@@ -16,11 +22,32 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
     this.repository.setCollection("user_preferences")
   }
 
+  private ensureUidIndex(): Promise<string> {
+    if (!uidIndex) {
+      uidIndex = this.repository
+        .createIndex({ uid: 1 }, { unique: true, name: 'uid_unique' })
+        .catch((error) => {
+          uidIndex = undefined;
+          throw error;
+        });
+    }
+    return uidIndex;
+  }
+
+  /**
+   * Upserts on uid, so concurrent first-time writes for one user leave a single document (with the unique
+   * index, MongoDB retries the upsert that loses the race instead of inserting a second document).
+   */
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
-      const preferencesModel = mapFromUserPrefsToUserPrefsModel(userPrefs);
+      await this.ensureUidIndex();
+      const { identifier, createdOn, ...fields } = mapFromUserPrefsToUserPrefsModel(userPrefs);
 
-      await this.repository.save(preferencesModel);
+      await this.repository.update(
+        { uid: userPrefs.userId },
+        { $set: fields, $setOnInsert: { identifier, createdOn } },
+        { upsert: true },
+      );
       return userPrefs;
     } catch (error) {
       logger.error(`Failed to create user preferences for user ${userPrefs.userId}`, error);
