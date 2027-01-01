@@ -20,11 +20,11 @@ export type NotificationConsumerDeps = {
   deadLetter: DeadLetterPublisher;
 };
 
-// eslint-disable-next-line no-unused-vars -- parameter names in a function type
 type Route = {
   deadLetterTopic: string;
   /** Dotted paths that must hold a non-empty string, or the message is dead-lettered undelivered */
   required: string[];
+  // eslint-disable-next-line no-unused-vars -- parameter names in a function type
   deliver: (payload: never) => Promise<void>;
 };
 
