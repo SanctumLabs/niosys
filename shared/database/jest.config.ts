@@ -11,4 +11,5 @@ export default {
     ".(integration.spec|integration.test).[tj]s"
   ],
   setupFiles: ['../../scripts/tests/setup-tests.ts'],
+  coverageDirectory: '../../coverage/shared/database',
 };
