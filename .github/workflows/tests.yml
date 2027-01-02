@@ -16,6 +16,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    env:
+      # Secrets can't be read in a step's `if`, so the upload checks the token through this variable.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -34,10 +38,16 @@ jobs:
       env:
         CI: true
 
-    # Ref: https://github.com/codecov/codecov-action        
+    # Ref: https://github.com/codecov/codecov-action
     - name: Upload Test Coverage
+      if: env.CODECOV_TOKEN != ''
       uses: codecov/codecov-action@v2
       with:
+        token: ${{ env.CODECOV_TOKEN }}
         flags: unittests
         fail_ci_if_error: true
         verbose: true
+
+    - name: Skip Test Coverage Upload
+      if: env.CODECOV_TOKEN == ''
+      run: echo "::notice title=Coverage upload skipped::No CODECOV_TOKEN secret is set."
