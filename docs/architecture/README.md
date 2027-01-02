@@ -16,3 +16,4 @@ Code inspected read-only on 2026-10-07; no product code was changed. Findings ar
 | [07-issues-filed.md](07-issues-filed.md) | Index of GitHub issues created |
 | [08-v2-branch-analysis.md](08-v2-branch-analysis.md) | Every niosys-v2 branch: purpose, verdict, fold-in recommendation |
 | [09-v2-to-niosys-fold-in.md](09-v2-to-niosys-fold-in.md) | Parity matrix, hazards not to port, production invariants, sequencing |
+| [DIAGRAMS.md](DIAGRAMS.md) | The structure and send-flow diagrams behind the project page, and how to change them |

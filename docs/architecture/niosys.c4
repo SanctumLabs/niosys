@@ -1,0 +1,75 @@
+// niosys's structure. Exported to docs/diagrams/ by `make diagrams`; see DIAGRAMS.md in this folder.
+// Draw what is on develop: the Express API and the Kafka consumer. Redis and RabbitMQ clients exist but carry
+// no notification traffic, so they are left out.
+
+specification {
+  element person {
+    style {
+      shape person
+    }
+  }
+  element component
+  element queue {
+    style {
+      shape queue
+    }
+  }
+  element database {
+    style {
+      shape storage
+    }
+  }
+  element external {
+    style {
+      color secondary
+    }
+  }
+}
+
+model {
+  caller = person 'Calling service' {
+    description 'Registers users, their contacts and devices, sets their preferences, and asks for a notification'
+  }
+
+  api = component 'niosys-api' {
+    technology 'Express, Inversify'
+    description 'Validates the request, loads the user and their preferences, publishes one message per matching channel'
+  }
+  consumer = component 'consumer' {
+    technology 'Kafka consumer'
+    description 'One message at a time: deliver, or dead-letter, then commit'
+  }
+
+  stores = database 'PostgreSQL + MongoDB' {
+    description 'Postgres: users, emails, phones, devices (TypeORM migrations). Mongo: preferences, one document per user'
+  }
+  kafka = queue 'Kafka' {
+    description 'email, sms, android-pn and iospn topics, each with a dead-letter topic'
+  }
+
+  barua = external 'barua-pepe' {
+    description 'Email gateway (REST)'
+  }
+  ujumbe = external 'ujumbe' {
+    description 'SMS gateway (REST)'
+  }
+  fcm = external 'Firebase Cloud Messaging' {
+    description 'Push to Android and iOS'
+  }
+
+  caller -> api 'REST'
+  api -> stores 'users, contacts, devices, preferences'
+  api -> kafka 'one JSON message per channel'
+  kafka -> consumer 'consumed per topic'
+  consumer -> barua 'email, when EMAIL_DELIVERY=provider'
+  consumer -> ujumbe 'SMS, when SMS_DELIVERY=provider'
+  consumer -> fcm 'push, when PUSH_DELIVERY=provider'
+}
+
+views {
+  view index {
+    title 'niosys: a notification service'
+    include *
+    autoLayout TopBottom
+  }
+}
