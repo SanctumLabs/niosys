@@ -1,15 +1,15 @@
 import { faker } from '@faker-js/faker';
 import { mock } from 'jest-mock-extended';
-import { UserRepository } from '@domain';
-import { createMockDevice, createMockUser } from '@testUtils';
+import { createMockDevice } from '@testUtils';
 import logger from '@logger';
 import DeviceRepositoryImpl from './DeviceRepositoryImpl';
 import { createMockDeviceDatabaseEntity, createMockUserDatabaseEntity } from '../test/utils';
 import DatabaseRepository from '../DatabaseRepository';
 import DeviceModel from './Device.model';
+import UserModel from '../users/User.model';
 
 describe('DeviceRepository', () => {
-  const mockUserRepo = mock<UserRepository>();
+  const mockUserRepo = mock<DatabaseRepository<UserModel>>();
   const mockDatabaseRepo = mock<DatabaseRepository<DeviceModel>>();
   const deviceRepository = new DeviceRepositoryImpl(mockUserRepo, mockDatabaseRepo);
 
@@ -27,23 +27,19 @@ describe('DeviceRepository', () => {
       const token = faker.datatype.uuid();
       const userId = faker.datatype.uuid();
 
-      mockUserRepo.findById.mockRejectedValue(new Error('failed to find user'));
+      mockUserRepo.findOneBy.mockResolvedValue(null);
 
       const mockDevice = createMockDevice({ token, userId });
 
       await expect(deviceRepository.create(mockDevice)).rejects.toThrowError();
 
       expect(mockDatabaseRepo.save).toBeCalledTimes(0);
-      mockUserRepo.findById.calledWith(userId);
+      expect(mockUserRepo.findOneBy).toBeCalledWith({ uid: userId });
     });
 
     it('should successfully', async () => {
       const token = faker.datatype.uuid();
       const userId = faker.datatype.uuid();
-
-      const mockUser = createMockUser({ id: userId });
-
-      mockUserRepo.findById.mockResolvedValue(mockUser);
 
       const mockDevice = createMockDevice({ token, userId });
 
@@ -56,12 +52,14 @@ describe('DeviceRepository', () => {
         user: mockUserEntity,
       });
 
+      mockUserRepo.findOneBy.mockResolvedValue(mockUserEntity);
       mockDatabaseRepo.save.mockResolvedValue(mockDeviceEntity);
 
       await expect(deviceRepository.create(mockDevice)).resolves.toEqual(mockDevice);
 
-      mockUserRepo.findById.calledWith(userId);
-      mockDatabaseRepo.save.calledWith(mockDeviceEntity);
+      expect(mockUserRepo.findOneBy).toBeCalledWith({ uid: userId });
+      // The saved device references the stored user row, so it gets that row's id as foreign key
+      expect(mockDatabaseRepo.save.mock.calls[0][0].user).toBe(mockUserEntity);
     });
   });
 

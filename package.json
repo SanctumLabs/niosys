@@ -22,7 +22,10 @@
     "lint:fix": "nx run-many -t lint --exclude=niosys,consumer --fix",
     "watch:build": "npx tsc --watch",
     "watch:server": "nodemon",
-    "typeorm": "typeorm-ts-node-commonjs",
+    "typeorm": "TS_NODE_PROJECT=shared/database/tsconfig.lib.json typeorm-ts-node-commonjs",
+    "db:migrate": "yarn typeorm migration:run -d shared/database/src/data-source.ts",
+    "db:migrate:revert": "yarn typeorm migration:revert -d shared/database/src/data-source.ts",
+    "db:migrate:generate": "yarn typeorm migration:generate -d shared/database/src/data-source.ts",
     "docs": "typedoc --mode file --out docs --readme README.md --module commonjs"
   },
   "dependencies": {

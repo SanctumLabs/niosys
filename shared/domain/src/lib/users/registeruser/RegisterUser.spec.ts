@@ -142,4 +142,29 @@ describe('RegisterUser', () => {
     mockUserRepo.exists.calledWith(user);
     mockUserRepo.create.calledWith(user);
   });
+
+  it('registers the given email and phone number as the primary ones', async () => {
+    const email = faker.internet.email();
+    const phoneNumber = faker.phone.number('+48 91 ### ## ##');
+    const registerUserRequest = new RegisterUserRequest({
+      userId: faker.datatype.uuid(),
+      firstName: faker.name.firstName(),
+      lastName: faker.name.lastName(),
+      email,
+      phoneNumber,
+      deviceTokens: [],
+    });
+
+    mockUserRepo.exists.mockResolvedValue(false);
+    mockUserRepo.create.mockImplementation(async (user) => user);
+
+    const created = await registerUser.execute(registerUserRequest);
+
+    expect(created.emails.map(({ value, isPrimary }) => ({ value, isPrimary }))).toEqual([
+      { value: email, isPrimary: true },
+    ]);
+    expect(created.phoneNumbers?.map(({ value, isPrimary }) => ({ value, isPrimary }))).toEqual([
+      { value: phoneNumber, isPrimary: true },
+    ]);
+  });
 });

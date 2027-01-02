@@ -93,6 +93,11 @@ start-mongodb:
 	docker compose --profile mongo up
 .PHONY: start-mongodb
 
+# Starts PostgreSQL on localhost:5432 with the API's default credentials; then run `yarn db:migrate`
+start-postgres:
+	docker compose --profile postgres up
+.PHONY: start-postgres
+
 # Starts 3 Cockroach DB services and an initializer client
 start-cockroachdb:
 	docker compose --profile roachdb up

@@ -24,8 +24,9 @@ export default class RegisterUser implements UseCase<RegisterUserRequest, Promis
       const firstNameValue = Name.create(firstName);
       const middleNameValue = middleName ? Name.create(middleName) : undefined;
       const lastNameValue = Name.create(lastName);
-      const emailValue = UserEmail.create(email);
-      const phoneValue = phoneNumber ? UserPhone.create(phoneNumber) : undefined;
+      // The email and phone given at registration are the user's only ones, so they are primary.
+      const emailValue = UserEmail.create(email, true);
+      const phoneValue = phoneNumber ? UserPhone.create(phoneNumber, true) : undefined;
       const devicesValue = deviceTokens
         ? deviceTokens.map(({ token, type }) =>
             UserDevice.create({

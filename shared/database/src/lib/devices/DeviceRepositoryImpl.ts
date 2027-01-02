@@ -3,35 +3,37 @@ import types from '@di/modules';
 import logger from '@logger';
 import DeviceModel from './Device.model';
 import { mapDeviceModelToUserDevice } from './Mapper';
-import { UserDevice, DeviceRepository, UserRepository } from '@domain';
-import { mapFromUserToUserModel } from '../users/Mapper';
+import { UserDevice, DeviceRepository } from '@domain';
 import DatabaseRepository from '../DatabaseRepository';
+import UserModel from '../users/User.model';
 
 @injectable()
 export default class DeviceRepositoryImpl implements DeviceRepository {
   private deviceRepo: DatabaseRepository<DeviceModel>;
-  private userRepo: UserRepository;
+  private userRepo: DatabaseRepository<UserModel>;
 
   constructor(
-    @inject(types.UserRepository) userRepo: UserRepository,
+    @inject(types.UserDatabaseRepository) userDatabaseRepo: DatabaseRepository<UserModel>,
     @inject(types.DeviceDatabaseRepository) deviceDatabaseRepo: DatabaseRepository<DeviceModel>,
   ) {
     this.deviceRepo = deviceDatabaseRepo;
-    this.userRepo = userRepo;
+    this.userRepo = userDatabaseRepo;
     this.deviceRepo.setDbRepo(DeviceModel)
+    this.userRepo.setDbRepo(UserModel);
   }
 
   async create(device: UserDevice): Promise<UserDevice> {
     const { id, userId, token, type, lastLoggedInAt } = device;
 
-    const user = await this.userRepo.findById(userId);
+    // The stored row is needed (not a model rebuilt from the domain user) so the device gets the
+    // user's database id as its foreign key.
+    const userEntity = await this.userRepo.findOneBy({ uid: userId });
 
-    if (!user) {
+    if (!userEntity) {
       throw new Error(`User ${userId} does not exist`);
     }
 
     try {
-      const userEntity = mapFromUserToUserModel(user);
 
       const deviceEntity = new DeviceModel();
       deviceEntity.deviceId = id;

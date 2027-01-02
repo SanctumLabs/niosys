@@ -41,9 +41,22 @@ npx nx test domain               # one project
 yarn start                       # node dist/apps/niosys-api/app.js (PORT defaults to 3000)
 ```
 
+### Database
+
+PostgreSQL holds users, emails, phones and devices. The schema is created by TypeORM migrations in
+`shared/database/src/migrations`, run through the data source `shared/database/src/data-source.ts` (same
+`DB_*` env vars and defaults as the API):
+
+```sh
+make start-postgres              # docker compose --profile postgres up (localhost:5432, niosysdb/niosysUser)
+yarn db:migrate                  # apply pending migrations
+yarn db:migrate:revert           # undo the last migration
+yarn db:migrate:generate shared/database/src/migrations/<Name>   # after changing an entity
+```
+
 `yarn start` serves requests without any backing services, but every DB-backed route then returns 500.
-`docker-compose.yml` and the `Makefile` `start-*` targets provide Postgres/Cockroach, MongoDB, Redis, Kafka
-and RabbitMQ. Configuration is read from env vars (`.env` via dotenv). Defaults are in
+`docker-compose.yml` and the `Makefile` `start-*` targets also provide CockroachDB (not used by the API),
+MongoDB, Redis, Kafka and RabbitMQ. Configuration is read from env vars (`.env` via dotenv). Defaults are in
 `shared/config/src/lib/env`. Some names in `.env.example` don't match the code (#1367).
 
 ## Conventions
@@ -59,11 +72,12 @@ and RabbitMQ. Configuration is read from env vars (`.env` via dotenv). Defaults 
 
 - `apps/consumer` doesn't compile (stale aliases, missing DI bindings), so nothing consumes the Kafka
   topics. The workers were written for RabbitMQ queues while the API publishes to Kafka (#1378).
-- Nothing creates the Postgres schema (`migrations: []`, `synchronize: false`) (#1369).
 - No authentication on any endpoint (#1366). No persisted notification/delivery status, idempotency or
   retries on the send path (#1377, #1380).
 - Push notifications are published to both the Android and iOS topics with the same token (#1383).
-- A user without a preferences document can't be notified (#1372).
+- No API creates preferences, and a user without a preferences document can't be notified. The
+  preferences lookup matches the document's `identifier` against the user id, so a document is only found
+  when the two are equal (#1372).
 - The Dockerfile (Node 14, `build/server.js`) doesn't build the current app (#1364).
 - Library `build` targets (`@nrwl/js:tsc`) fail. Only `niosys-api` is built.
 - The broader plan and gap register are in `docs/architecture` and `docs/platform` (marked "Proposed").
