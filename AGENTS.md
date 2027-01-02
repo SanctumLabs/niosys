@@ -5,22 +5,23 @@
 `niosys` (Notification Input/Output) is a TypeScript notification service in an Nx monorepo. An Express API
 (Inversify for DI) takes a notification request for a user, looks up that user's channel preferences and
 publishes one message per enabled channel (email, SMS, Android/iOS push) to Kafka topics. Users, devices and
-email/phone records live in PostgreSQL (TypeORM). Preferences and notifications live in MongoDB. The worker
-app that is meant to consume the messages and call the email/SMS/push providers doesn't build (see Known gaps).
+email/phone records live in PostgreSQL (TypeORM). Preferences and notifications live in MongoDB. A consumer app
+reads those topics and hands each message to its channel's delivery service: barua-pepe (email), ujumbe (SMS)
+or Firebase Cloud Messaging (push), or a log-only stub, which is the default.
 
 ## Layout
 
 | Path | Kind | Contents |
 |---|---|---|
 | `apps/niosys-api` | app | Express API: `POST /api/users/register`, `GET /api/users/:id`, `POST /api/devices/register`, `GET /api/devices/:id`, `POST /api/notifications/send`, `GET /health` |
-| `apps/consumer` | app | Workers for email/SMS/push queues (RabbitMQ). Doesn't compile |
+| `apps/consumer` | app | Kafka consumer: reads `email-topic`, `sms-topic`, `android-pn-topic`, `iospn-topic` and delivers each message |
 | `apps/*-e2e` | app | Placeholder e2e projects |
 | `shared/domain` | lib | Entities and use cases (`SendNotification`, `SendEmail`, `SendSms`, `RegisterUser`, preferences, devices) |
 | `shared/core` | lib | Base entity/value-object classes and adapter interfaces (`ProducerSvc`, `Worker`, …) |
 | `shared/database` | lib | TypeORM (Postgres) and MongoDB repositories and models |
 | `shared/config` | lib | Env config (`shared/config/src/lib/env`) and the Inversify container (`lib/di`) |
 | `libs/infra` | lib | Clients: Postgres, MongoDB, Redis, Kafka, RabbitMQ, FCM/APNs, REST, logger |
-| `libs/services` | lib | Kafka producers per channel, RabbitMQ queue services, email/SMS/push services |
+| `libs/services` | lib | Kafka producers per channel and the topic message types (`broker/messages.ts`), email/SMS/push delivery services, unused RabbitMQ queue services |
 | `libs/utils`, `libs/telemetry`, `libs/test-utils` | lib | Helpers, telemetry, test mock factories |
 
 Libraries are imported through the path aliases in `tsconfig.base.json` (`@domain`, `@infra`, `@di/*`, …).
@@ -33,13 +34,32 @@ locally; Nx Cloud isn't needed.
 
 ```sh
 yarn install --frozen-lockfile   # compiles node-rdkafka natively
-yarn build                       # nx build niosys-api -> dist/apps/niosys-api
-yarn lint                        # nx run-many -t lint (excludes consumer)
+yarn build                       # API and consumer -> dist/apps/niosys-api, dist/apps/consumer
+yarn lint                        # nx run-many -t lint
 yarn test                        # nx run-many -t test (unit tests, no services needed)
 yarn test:coverage               # same, writes coverage/<project>
 npx nx test domain               # one project
 yarn start                       # node dist/apps/niosys-api/app.js (PORT defaults to 3000)
+yarn start:workers               # node dist/apps/consumer/index.js
 ```
+
+### Consumer and delivery
+
+The consumer (consumer group `KAFKA_CONSUMER_GROUP_ID`, default `niosys-consumer`) handles one message at a
+time and commits its offset only after it was handled. A message that can't be parsed, lacks a required
+field (email: `to.email`, `subject`, `message`; SMS: `recipient`, `message`; push: `token`, `title`,
+`message`) or can't be delivered is published to the topic's dead-letter topic (for example `email-dead-letter-topic`), and committed only once the
+broker has acknowledged that write. There are no retries. A new consumer group starts from the earliest offset
+(`KAFKA_CONSUMER_TOPIC_OFFSET_RESET`), so messages published before the consumer first runs are still handled. Each channel's delivery is set separately and defaults to `log`, which logs the message
+instead of calling a provider:
+
+| Variable | `log` (default) | `provider` |
+|---|---|---|
+| `EMAIL_DELIVERY` | logs recipient and subject | `POST` to barua-pepe at `EMAIL_API_URL` (basic auth `EMAIL_API_USER`/`EMAIL_API_PASSWORD`) |
+| `SMS_DELIVERY` | logs recipient | `POST` to ujumbe at `SMS_API_URL` (basic auth `SMS_API_USER`/`SMS_API_PASSWORD`) |
+| `PUSH_DELIVERY` | logs device token and title | Firebase Cloud Messaging for both Android and iOS topics (`FCM_PROJECT_ID`, Google application default credentials) |
+
+Kafka is reached at `KAFKA_BOOTSTRAP_SERVERS` (default `localhost:9092`; a `host:port` list, no scheme).
 
 ### Database
 
@@ -70,8 +90,10 @@ MongoDB, Redis, Kafka and RabbitMQ. Configuration is read from env vars (`.env` 
 
 ## Known gaps
 
-- `apps/consumer` doesn't compile (stale aliases, missing DI bindings), so nothing consumes the Kafka
-  topics. The workers were written for RabbitMQ queues while the API publishes to Kafka (#1378).
+- Delivery is at-least-once with no retries: a failed message goes straight to its dead-letter topic, and
+  nothing replays dead-letter topics or records delivery status (#1380).
+- The API reports success once messages are queued in its Kafka producer, without waiting for the broker to
+  confirm them (#1379, #1381).
 - No authentication on any endpoint (#1366). No persisted notification/delivery status, idempotency or
   retries on the send path (#1377, #1380).
 - Push notifications are published to both the Android and iOS topics with the same token (#1383).

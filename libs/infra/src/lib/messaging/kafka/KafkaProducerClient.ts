@@ -19,6 +19,12 @@ export default class KafkaProducerClient {
   constructor() {
     const config = this.createProducerGlobalConfig();
     this.producer = new Kafka.Producer(config);
+    // Delivery reports settle the promises returned by produceAndAwait (the callback travels as opaque)
+    this.producer.setPollInterval(100);
+    this.producer.on('delivery-report', (error, report) => {
+      const settle = report?.opaque;
+      if (typeof settle === 'function') settle(error);
+    });
   }
 
   connect() {
@@ -60,9 +66,28 @@ export default class KafkaProducerClient {
     }
   }
 
+  /** Produces a message and resolves once the broker has acknowledged it, rejecting if delivery failed */
+  produceAndAwait(
+    topic: string,
+    partition: number,
+    message: Buffer,
+    key?: Buffer | string | null,
+    timestamp?: number | null,
+  ): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const settle = (error: Error | null) => (error ? reject(error) : resolve());
+      try {
+        this.producer.produce(topic, partition, message, key, timestamp, settle);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
   private createProducerGlobalConfig(): ProducerGlobalConfig {
     let defaultConfig: ProducerGlobalConfig = {
       'bootstrap.servers': bootstrapServers,
+      dr_cb: true,
     };
 
     if (protocol) {

@@ -29,7 +29,8 @@ const KafkaPartition = (partition: string | undefined): number =>
   partition === undefined || partition === '' ? -1 : Number(partition);
 
 export default {
-    bootstrapServers: process.env.KAFKA_BOOTSTRAP_SERVERS || 'http://localhost:9092',
+    // host:port list; librdkafka does not accept an http:// scheme and silently drops messages with one
+    bootstrapServers: process.env.KAFKA_BOOTSTRAP_SERVERS || 'localhost:9092',
     partition: KafkaPartition(process.env.KAFKA_DEFAULT_PARTITION),
     security: {
       protocol: KafkaSecurityProtocol(process.env.KAFKA_SECURITY_PROTOCOL || undefined),
@@ -51,19 +52,21 @@ export default {
         deadLetterTopic: process.env.KAFKA_TOPIC_SMS_DLT || 'sms-dead-letter-topic',
       },
       iospn: { 
-        name: process.env.KAFKA_TOPIC_PN || 'iospn-topic', 
+        name: process.env.KAFKA_TOPIC_IOS_PN || 'iospn-topic', 
         partition: KafkaPartition(process.env.KAFKA_TOPIC_PN_PARTITION),
         retryTopic: process.env.KAFKA_TOPIC_PN_RETRY || 'iospn-topic-retry',
-        deadLetterTopic: process.env.KAFKA_TOPIC_PN_DLT || 'iospn-dead-letter-topic',
+        deadLetterTopic: process.env.KAFKA_TOPIC_IOS_PN_DLT || 'iospn-dead-letter-topic',
       },
       androidpn: {
-        name: process.env.KAFKA_TOPIC_PN || 'android-pn-topic', 
+        name: process.env.KAFKA_TOPIC_ANDROID_PN || 'android-pn-topic', 
         partition: KafkaPartition(process.env.KAFKA_TOPIC_PN_PARTITION),
         retryTopic: process.env.KAFKA_TOPIC_PN_RETRY || 'android-pn-topic-retry',
-        deadLetterTopic: process.env.KAFKA_TOPIC_PN_DLT || 'android-pn-dead-letter-topic',
+        deadLetterTopic: process.env.KAFKA_TOPIC_ANDROID_PN_DLT || 'android-pn-dead-letter-topic',
       }    
     },
     consumer: {
-      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'latest')
+      groupId: process.env.KAFKA_CONSUMER_GROUP_ID || 'niosys-consumer',
+      // earliest: a new consumer group also reads notifications published before it first started
+      offsetReset: KafkaAutoOffSetReset(process.env.KAFKA_CONSUMER_TOPIC_OFFSET_RESET || 'earliest')
     }
 }

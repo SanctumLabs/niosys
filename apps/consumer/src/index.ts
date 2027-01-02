@@ -5,31 +5,64 @@ import 'reflect-metadata';
 import 'module-alias/register';
 import container from '@di/container';
 import types from '@di/modules';
-import Worker from '@core/adapters/Worker';
+import config from '@envConfig';
+import logger from '@logger';
+import KafkaConsumerClient from '@kafkaConsumerClient';
+import KafkaProducerClient from '@kafkaProducerClient';
+import { EmailSvc, PushNotificationSvc, SmsSvc } from '@core';
+import NotificationConsumer from './NotificationConsumer';
 
-const emailWorker = container.get<Worker>(types.EmailWorker);
-emailWorker.consume();
+const {
+  delivery,
+  broker: {
+    kafka: { topics },
+  },
+} = config;
 
-const emailDltWorker = container.get<Worker>(types.EmailDltWorker);
-emailDltWorker.consume();
+async function main() {
+  const producer = container.get<KafkaProducerClient>(types.KafkaProducerClient);
+  producer.connect();
 
-const emailRetryWorker = container.get<Worker>(types.EmailRetryWorker);
-emailRetryWorker.consume();
+  const notificationConsumer = new NotificationConsumer({
+    topics: {
+      email: topics.email,
+      sms: topics.sms,
+      androidPush: topics.androidpn,
+      iosPush: topics.iospn,
+    },
+    emailSvc: container.get<EmailSvc>(types.EmailSvc),
+    smsSvc: container.get<SmsSvc>(types.SmsSvc),
+    androidPushSvc: container.get<PushNotificationSvc>(types.FcmNotificationSvc),
+    iosPushSvc: container.get<PushNotificationSvc>(types.ApnNotificationSvc),
+    deadLetter: (topic, message) =>
+      producer.produceAndAwait(
+        topic,
+        -1,
+        message.value || Buffer.from(''),
+        message.key,
+        Date.now(),
+      ),
+  });
 
-const pnWorker = container.get<Worker>(types.PnWorker);
-pnWorker.consume();
+  const consumer = container.get<KafkaConsumerClient>(types.KafkaConsumerClient);
+  await consumer.connectAndWait();
+  consumer.subscribe(notificationConsumer.topicNames);
+  const modes = `email=${delivery.email} sms=${delivery.sms} push=${delivery.push}`;
+  logger.info(`Consuming ${notificationConsumer.topicNames.join(', ')} with delivery ${modes}`);
 
-const pnDltWorker = container.get<Worker>(types.PnDltWorker);
-pnDltWorker.consume();
+  const shutdown = () => {
+    logger.info('Stopping consumer');
+    consumer.stop();
+    consumer.disconnect();
+    producer.disconnect();
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 
-const pnRetryWorker = container.get<Worker>(types.PnRetryWorker);
-pnRetryWorker.consume();
+  await consumer.consumeEach((message) => notificationConsumer.handle(message));
+}
 
-const smsWorker = container.get<Worker>(types.SmsWorker);
-smsWorker.consume();
-
-const smsDltWorker = container.get<Worker>(types.SmsDltWorker);
-smsDltWorker.consume();
-
-const smsRetryWorker = container.get<Worker>(types.SmsRetryWorker);
-smsRetryWorker.consume();
+main().catch((error) => {
+  logger.error('Consumer stopped on an error', error);
+  process.exit(1);
+});
