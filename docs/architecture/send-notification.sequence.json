@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "niosys: sending a notification",
+    "locale": "en",
+    "output": "docs/diagrams/send-notification.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/SanctumLabs/niosys",
+      "provider": "github",
+      "revision": "ebdc854940677960715dd480bb1bc934626283bd"
+    },
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "only when that case applies"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Calling service",
+      "sublabel": "no auth on the API",
+      "sources": [
+        {
+          "path": "apps/niosys-api/src/routes/notification/NotificationRestApi.ts",
+          "line": 20,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "niosys-api",
+      "sublabel": "SendNotification",
+      "sources": [
+        {
+          "path": "shared/domain/src/lib/notifications/sendnotification/SendNotification.ts",
+          "line": 43,
+          "end_line": 166
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres + Mongo",
+      "sublabel": "users, preferences",
+      "sources": [
+        {
+          "path": "shared/database/src/lib/preferences/UserPreferencesRepoImpl.ts",
+          "line": 59,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "kafka",
+      "type": "messagebus",
+      "label": "Kafka",
+      "sublabel": "topic per channel",
+      "sources": [
+        {
+          "path": "libs/services/src/lib/broker/producers/ProducerSvcImpl.ts",
+          "line": 27,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "cons",
+      "type": "backend",
+      "label": "consumer",
+      "sublabel": "one at a time",
+      "sources": [
+        {
+          "path": "apps/consumer/src/NotificationConsumer.ts",
+          "line": 98,
+          "end_line": 137
+        }
+      ]
+    },
+    {
+      "id": "prov",
+      "type": "external",
+      "label": "Provider",
+      "sublabel": "barua-pepe, ujumbe, FCM",
+      "sources": [
+        {
+          "path": "apps/consumer/src/index.ts",
+          "line": 22,
+          "end_line": 62
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 400,
+      "label": "Request"
+    },
+    {
+      "from": 410,
+      "to": 640,
+      "label": "Delivery (consumer)"
+    }
+  ],
+  "messages": [
+    {
+      "id": "post",
+      "from": "caller",
+      "to": "api",
+      "y": 180,
+      "label": "POST /api/notifications/send",
+      "variant": "emphasis",
+      "note": "userId, notificationType, content per channel",
+      "citations": [
+        {
+          "path": "apps/niosys-api/src/routes/notification/NotificationRestApi.ts",
+          "line": 20,
+          "end_line": 31
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "from": "api",
+      "to": "db",
+      "y": 235,
+      "label": "load user, then preferences",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "shared/domain/src/lib/notifications/sendnotification/SendNotification.ts",
+          "line": 46,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "from": "api",
+      "to": "caller",
+      "y": 285,
+      "label": "200 sent:false (no matching preference)",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "shared/domain/src/lib/notifications/sendnotification/SendNotification.ts",
+          "line": 62,
+          "end_line": 67
+        }
+      ]
+    },
+    {
+      "id": "pub",
+      "from": "api",
+      "to": "kafka",
+      "y": 330,
+      "label": "one JSON message per enabled channel",
+      "variant": "emphasis",
+      "note": "queued in the producer, not yet acknowledged",
+      "citations": [
+        {
+          "path": "shared/domain/src/lib/notifications/sendnotification/SendNotification.ts",
+          "line": 73,
+          "end_line": 151
+        }
+      ]
+    },
+    {
+      "id": "ok",
+      "from": "api",
+      "to": "caller",
+      "y": 380,
+      "label": "200 sent:true",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "apps/niosys-api/src/routes/notification/NotificationRestApi.ts",
+          "line": 42,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "from": "kafka",
+      "to": "cons",
+      "y": 435,
+      "label": "next message on a topic",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "libs/infra/src/lib/messaging/kafka/KafkaConsumerClient.ts",
+          "line": 66,
+          "end_line": 80
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "from": "cons",
+      "to": "prov",
+      "y": 490,
+      "label": "deliver (or log, the default)",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "apps/consumer/src/NotificationConsumer.ts",
+          "line": 127,
+          "end_line": 129
+        }
+      ]
+    },
+    {
+      "id": "dlq",
+      "from": "cons",
+      "to": "kafka",
+      "y": 545,
+      "label": "unreadable or failed: dead-letter topic, await ack",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "apps/consumer/src/NotificationConsumer.ts",
+          "line": 113,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "from": "cons",
+      "to": "kafka",
+      "y": 600,
+      "label": "commit the offset",
+      "variant": "default",
+      "note": "only after delivery or the dead-letter write",
+      "citations": [
+        {
+          "path": "libs/infra/src/lib/messaging/kafka/KafkaConsumerClient.ts",
+          "line": 75,
+          "end_line": 78
+        }
+      ]
+    }
+  ]
+}
