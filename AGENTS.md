@@ -13,7 +13,7 @@ or Firebase Cloud Messaging (push), or a log-only stub, which is the default.
 
 | Path | Kind | Contents |
 |---|---|---|
-| `apps/niosys-api` | app | Express API: `POST /api/users/register`, `GET /api/users/:id`, `POST /api/devices/register`, `GET /api/devices/:id`, `POST /api/notifications/send`, `GET /health` |
+| `apps/niosys-api` | app | Express API: `POST /api/users/register`, `GET /api/users/:id`, `GET`/`PUT /api/users/:id/preferences`, `POST /api/devices/register`, `GET /api/devices/:id`, `POST /api/notifications/send`, `GET /health` |
 | `apps/consumer` | app | Kafka consumer: reads `email-topic`, `sms-topic`, `android-pn-topic`, `iospn-topic` and delivers each message |
 | `apps/*-e2e` | app | Placeholder e2e projects |
 | `shared/domain` | lib | Entities and use cases (`SendNotification`, `SendEmail`, `SendSms`, `RegisterUser`, preferences, devices) |
@@ -61,6 +61,26 @@ instead of calling a provider:
 
 Kafka is reached at `KAFKA_BOOTSTRAP_SERVERS` (default `localhost:9092`; a `host:port` list, no scheme).
 
+### Preferences
+
+A notification goes only to channels where the user has an enabled preference for its `notificationType`.
+Set them with `PUT /api/users/:id/preferences`, for example:
+
+```json
+{
+  "email": [{ "email": "ada@example.com", "notificationType": "ALERT", "enabled": true }],
+  "sms": [{ "phoneNumber": "+254712345678", "notificationType": "ALERT", "enabled": true }],
+  "push": [{ "deviceToken": "tok-123", "notificationType": "ALERT", "enabled": true }]
+}
+```
+
+Each email, phone number and device token must already belong to the user and may appear once per channel
+(a repeat is rejected with 400). The request replaces all of the user's preferences: a channel left out is
+cleared. They are stored in MongoDB (`user_preferences`, one document per user, keyed by `uid`). The API
+creates the collection's unique `uid_unique` index before its first preferences write (creating it fails if
+duplicate `uid`s already exist), and first-time writes upsert on `uid`. There are no defaults: a user without preferences gets
+`{"sent": false}` from the send endpoint.
+
 ### Database
 
 PostgreSQL holds users, emails, phones and devices. The schema is created by TypeORM migrations in
@@ -97,9 +117,8 @@ MongoDB, Redis, Kafka and RabbitMQ. Configuration is read from env vars (`.env` 
 - No authentication on any endpoint (#1366). No persisted notification/delivery status, idempotency or
   retries on the send path (#1377, #1380).
 - Push notifications are published to both the Android and iOS topics with the same token (#1383).
-- No API creates preferences, and a user without a preferences document can't be notified. The
-  preferences lookup matches the document's `identifier` against the user id, so a document is only found
-  when the two are equal (#1372).
+- Preferences are stored keyed by address, phone number and device token, so each can have one
+  `notificationType` at a time.
 - The Dockerfile (Node 14, `build/server.js`) doesn't build the current app (#1364).
 - Library `build` targets (`@nrwl/js:tsc`) fail. Only `niosys-api` is built.
 - The broader plan and gap register are in `docs/architecture` and `docs/platform` (marked "Proposed").

@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import types from '@di/modules';
 import MongoDbClient from 'libs/infra/src/lib/database/mongodb';
-import { Collection, DeleteOptions, DeleteResult, Document, Filter, FindCursor, FindOptions, InsertOneOptions, InsertOneResult, OptionalUnlessRequiredId, UpdateFilter, UpdateOptions, UpdateResult } from 'mongodb';
+import { Collection, CreateIndexesOptions, DeleteOptions, IndexSpecification, DeleteResult, Document, Filter, FindCursor, FindOptions, InsertOneOptions, InsertOneResult, OptionalUnlessRequiredId, UpdateFilter, UpdateOptions, UpdateResult } from 'mongodb';
 
 @injectable()
 export default class DocumentRepository<Entity extends Document> {
@@ -15,6 +15,10 @@ export default class DocumentRepository<Entity extends Document> {
   setCollection(collectionName: string) {
     this.collection = this.mongoDbClient.repository<Entity>(collectionName);
   } 
+
+  async createIndex(spec: IndexSpecification, options?: CreateIndexesOptions): Promise<string> {
+    return await this.collection.createIndex(spec, options);
+  }
 
   async save(entity: OptionalUnlessRequiredId<Entity>, options?: InsertOneOptions | undefined): Promise<InsertOneResult> {
     return await this.collection.insertOne(entity, options);

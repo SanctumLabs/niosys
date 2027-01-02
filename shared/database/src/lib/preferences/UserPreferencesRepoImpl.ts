@@ -7,6 +7,12 @@ import { mapFromUserPrefsModelToUserPrefs, mapFromUserPrefsToUserPrefsModel } fr
 import DocumentRepository from '../DocumentRepository';
 import { convertArrayToMap } from '@utils';
 
+/**
+ * One preferences document per user: a unique index on uid, created once per process before the first
+ * write (createIndex is a no-op when the index already exists). Creating it fails if duplicate uids exist.
+ */
+let uidIndex: Promise<string> | undefined;
+
 @injectable()
 export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   private repository: DocumentRepository<UserPreferenceModel>;
@@ -16,11 +22,32 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
     this.repository.setCollection("user_preferences")
   }
 
+  private ensureUidIndex(): Promise<string> {
+    if (!uidIndex) {
+      uidIndex = this.repository
+        .createIndex({ uid: 1 }, { unique: true, name: 'uid_unique' })
+        .catch((error) => {
+          uidIndex = undefined;
+          throw error;
+        });
+    }
+    return uidIndex;
+  }
+
+  /**
+   * Upserts on uid, so concurrent first-time writes for one user leave a single document (with the unique
+   * index, MongoDB retries the upsert that loses the race instead of inserting a second document).
+   */
   async create(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
-      const preferencesModel = mapFromUserPrefsToUserPrefsModel(userPrefs);
+      await this.ensureUidIndex();
+      const { identifier, createdOn, ...fields } = mapFromUserPrefsToUserPrefsModel(userPrefs);
 
-      await this.repository.save(preferencesModel);
+      await this.repository.update(
+        { uid: userPrefs.userId },
+        { $set: fields, $setOnInsert: { identifier, createdOn } },
+        { upsert: true },
+      );
       return userPrefs;
     } catch (error) {
       logger.error(`Failed to create user preferences for user ${userPrefs.userId}`, error);
@@ -28,14 +55,15 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
     }
   }
 
+  /** Finds the preferences of the user with this id (the document's uid), or null if there are none */
   async findById(id: string): Promise<UserPreferences | null> {
     try {
       const userPrefs = await this.repository.findOne({
-        identifier: id,
+        uid: id,
       });
 
       if (!userPrefs) {
-        throw new Error(`UserPreferences ${id} does not exist`);
+        return null;
       }
 
       return mapFromUserPrefsModelToUserPrefs(userPrefs);
@@ -48,7 +76,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   async updateInfo(userPrefs: UserPreferences): Promise<UserPreferences> {
     try {
       const existingUserPreference = await this.repository.findOne({
-        identifier: userPrefs.id,
+        uid: userPrefs.userId,
       });
 
       if (!existingUserPreference) {
@@ -120,17 +148,15 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
         }
       })
 
-      const updatedUserPrefs: UserPreferenceModel = {
-        ...existingUserPreference,
+      // $set only what changes: updateOne needs update operators, and _id is immutable
+      const changes: Partial<UserPreferenceModel> = {
         emailPreferences: convertArrayToMap(updatedEmailPrefs, 'email'),
         smsPreferences: updatedSmsPrefs ? convertArrayToMap(updatedSmsPrefs, 'phoneNumber'): existingSmsPrefs,
         pushPreferences: updatedPushPrefs ? convertArrayToMap(updatedPushPrefs, 'deviceToken') : existingPushPrefs,
         updatedOn: new Date()
       }
 
-      await this.repository.update({ 
-        identifier: userPrefs.id
-      }, updatedUserPrefs)
+      await this.repository.update({ uid: userPrefs.userId }, { $set: changes });
 
       return userPrefs;
     } catch (error) {
@@ -142,13 +168,13 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   async remove(userPrefs: UserPreferences): Promise<void> {
     try {
       const existingUserPreference = await this.repository.findOne({
-        identifier: userPrefs.id,
+        uid: userPrefs.userId,
       });
 
       if (!existingUserPreference) {
         throw new Error(`UserPreference ${userPrefs} does not exist`)
       }
-      await this.repository.delete({ identifier: existingUserPreference.identifier });
+      await this.repository.delete({ uid: existingUserPreference.uid });
     } catch (error) {
       logger.error(`Failed to remove user preferences ${userPrefs}`, error);
       throw new Error(`Failed to remove user preferences. ${error}`);
@@ -158,7 +184,7 @@ export default class UserPreferencesRepoImpl implements UserPreferencesRepo {
   async exists(userPrefs: UserPreferences): Promise<boolean> {
     try {
       const existingUserPreference = await this.repository.findOne({
-        identifier: userPrefs.id,
+        uid: userPrefs.userId,
       });
   
       if (!existingUserPreference) {

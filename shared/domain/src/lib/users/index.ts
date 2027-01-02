@@ -1,7 +1,7 @@
 import GetUserById from './getuserbyid';
 import RegisterUser, { RegisterUserRequest } from './registeruser';
 import GetUserPrefs from './preferences/getUserPrefs';
-import UpdateUserPrefs from './preferences/updateUserPrefs';
+import UpdateUserPrefs, { UpdateUserPrefsRequest } from './preferences/updateUserPrefs';
 import UserPreferencesRepo from './UserPreferencesRepo';
 import UserRepository from './UserRepository';
 
@@ -11,6 +11,7 @@ export {
   RegisterUserRequest,
   GetUserPrefs,
   UpdateUserPrefs,
+  UpdateUserPrefsRequest,
   UserPreferencesRepo,
   UserRepository,
 };

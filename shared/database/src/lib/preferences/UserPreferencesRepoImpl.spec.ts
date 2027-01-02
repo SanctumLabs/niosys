@@ -4,7 +4,6 @@ import { createMockUserPrefs } from '@testUtils';
 import logger from '@logger';
 import UserPreferencesRepositoryImpl from './UserPreferencesRepoImpl';
 import { createMockUserPrefsModel } from '../test/utils';
-import { ObjectId } from 'mongodb';
 import DocumentRepository from '../DocumentRepository';
 import UserPreferenceModel from './UserPreference.model';
 
@@ -23,29 +22,35 @@ describe('UserPrefsRepository', () => {
 
   describe('create user preferences', () => {
     const mockUserPrefs = createMockUserPrefs({});
-    const mockUserPrefsEntity = createMockUserPrefsModel({ ...mockUserPrefs });
+
+    beforeEach(() => {
+      mockDocumentRepository.createIndex.mockResolvedValue('uid_unique');
+    });
+
+    it('ensures a unique uid index and upserts the document on uid', async () => {
+      mockDocumentRepository.update.mockResolvedValue({} as never);
+
+      await expect(userPrefsRepository.create(mockUserPrefs)).resolves.toEqual(mockUserPrefs);
+
+      expect(mockDocumentRepository.createIndex).toBeCalledWith(
+        { uid: 1 },
+        { unique: true, name: 'uid_unique' },
+      );
+      expect(mockDocumentRepository.save).not.toBeCalled();
+      const [filter, update, options] = mockDocumentRepository.update.mock.calls[0];
+      expect(filter).toEqual({ uid: mockUserPrefs.userId });
+      expect(options).toEqual({ upsert: true });
+      expect(update).toHaveProperty(['$set', 'uid'], mockUserPrefs.userId);
+      expect(update).toHaveProperty(['$setOnInsert', 'identifier'], mockUserPrefs.id);
+      expect(update).not.toHaveProperty(['$set', 'identifier']);
+    });
 
     it('should throw error when there is a failure', async () => {
-      mockDocumentRepository.save.mockRejectedValue(
+      mockDocumentRepository.update.mockRejectedValue(
         new Error('Failed to persist user preferences'),
       );
 
       await expect(userPrefsRepository.create(mockUserPrefs)).rejects.toThrowError();
-
-      expect(mockDocumentRepository.save).toBeCalledTimes(1);
-      mockDocumentRepository.save.calledWith(mockUserPrefsEntity);
-    });
-
-    it('should successfully create user preferences', async () => {
-      mockDocumentRepository.save.mockResolvedValue({
-        acknowledged: true,
-        insertedId: new ObjectId(),
-      });
-
-      await expect(userPrefsRepository.create(mockUserPrefs)).resolves.toEqual(mockUserPrefs);
-
-      expect(mockDocumentRepository.save).toBeCalledTimes(1);
-      mockDocumentRepository.save.calledWith(mockUserPrefsEntity);
     });
   });
 
@@ -103,6 +108,20 @@ describe('UserPrefsRepository', () => {
         });
       });
 
+      it('looks preferences up by the user id (uid)', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+
+        await userPrefsRepository.findById(userId);
+
+        expect(mockDocumentRepository.findOne).toBeCalledWith({ uid: userId });
+      });
+
+      it('returns null when the user has no preferences', async () => {
+        mockDocumentRepository.findOne.mockResolvedValue(null);
+
+        await expect(userPrefsRepository.findById(userId)).resolves.toBeNull();
+      });
+
       it('should successfully find existing user preferences', async () => {
         mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
 
@@ -139,7 +158,7 @@ describe('UserPrefsRepository', () => {
           identifier: id,
         });
       });
-    })
+    });
   });
 
   describe('update user preferences', () => {
@@ -217,9 +236,26 @@ describe('UserPrefsRepository', () => {
         identifier: id,
       });
 
-      mockDocumentRepository.update.calledWith({
-        identifier: id,
-      }, mockUserPrefs);
+      mockDocumentRepository.update.calledWith(
+        {
+          identifier: id,
+        },
+        mockUserPrefs,
+      );
+    });
+
+    it("updates the user's document with $set and leaves _id alone", async () => {
+      mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
+      mockDocumentRepository.update.mockResolvedValue({} as never);
+
+      await userPrefsRepository.updateInfo(mockUserPrefs);
+
+      expect(mockDocumentRepository.findOne).toBeCalledWith({ uid: userId });
+      const [filter, update] = mockDocumentRepository.update.mock.calls[0];
+      expect(filter).toEqual({ uid: userId });
+      expect(Object.keys(update)).toEqual(['$set']);
+      expect(update).not.toHaveProperty(['$set', '_id']);
+      expect(update).toHaveProperty(['$set', 'emailPreferences']);
     });
   });
 
@@ -273,8 +309,8 @@ describe('UserPrefsRepository', () => {
         identifier: id,
       });
 
-      expect(mockDocumentRepository.delete).toBeCalledTimes(0)
-    })
+      expect(mockDocumentRepository.delete).toBeCalledTimes(0);
+    });
 
     it('should throw error if there is a failure to remove preference', async () => {
       mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
@@ -287,18 +323,18 @@ describe('UserPrefsRepository', () => {
 
       mockDocumentRepository.findOne.calledWith({
         identifier: id,
-      });      
+      });
 
       mockDocumentRepository.delete.calledWith({
         identifier: id,
       });
-    })
+    });
 
     it('should remove preferences successfully', async () => {
       mockDocumentRepository.findOne.mockResolvedValue(mockUserPrefsEntity);
       mockDocumentRepository.delete.mockResolvedValue({
         acknowledged: true,
-        deletedCount: 1
+        deletedCount: 1,
       });
 
       await expect(userPrefsRepository.remove(mockUserPrefs)).resolves.toEqual(undefined);
@@ -308,11 +344,11 @@ describe('UserPrefsRepository', () => {
 
       mockDocumentRepository.findOne.calledWith({
         identifier: id,
-      });      
+      });
 
       mockDocumentRepository.delete.calledWith({
         identifier: id,
       });
-    })
-  })
+    });
+  });
 });

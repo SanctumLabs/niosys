@@ -24,3 +24,11 @@ declare type UserResponseDto = {
   updatedOn?: Date;
   devices?: UserDeviceDto[];
 };
+
+declare type PreferenceDto = { notificationType: string; enabled: boolean };
+
+declare type UserPreferencesDto = {
+  email: (PreferenceDto & { email: string })[];
+  sms?: (PreferenceDto & { phoneNumber: string })[];
+  push?: (PreferenceDto & { deviceToken: string })[];
+};
